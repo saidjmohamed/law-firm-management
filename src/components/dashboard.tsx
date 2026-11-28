@@ -251,7 +251,7 @@ export function Dashboard() {
       {/* عنوان لوحة المكتب */}
       <section className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="mb-1 text-xs font-semibold tracking-wide text-primary">LAW FIRM · OVERVIEW</p>
+          <p className="mb-1 text-sm font-medium text-muted-foreground">إدارة المكتب</p>
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">نظرة عامة على المكتب</h1>
           <p className="mt-1 text-sm text-muted-foreground">ملخص القضايا، النشاط اليومي، والمواعيد القانونية</p>
         </div>
@@ -357,7 +357,7 @@ export function Dashboard() {
             setSelectedCaseId(null);
             setActiveSection('cases');
           }}
-          className="bg-gradient-primary hover:shadow-elevated touch-target btn-luxe"
+          className="touch-target"
         >
           <Plus className="w-4 h-4 ml-2" />
           إضافة قضية
@@ -759,10 +759,10 @@ function StatCard({
   };
 
   return (
-    <Card className="group stat-card-hover overflow-hidden rounded-2xl border-border/70 bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+    <Card className="group overflow-hidden rounded-xl border-border bg-card transition-colors hover:border-primary/40">
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${iconClasses[color]}`}>
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconClasses[color]}`}>
             <Icon className="w-6 h-6" />
           </div>
           <div className="min-w-0 flex-1">
@@ -793,8 +793,8 @@ function TaskStatBox({ label, value, icon: Icon, color, onClick }: {
     emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
   };
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="w-full rounded-xl text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-      <Card className="stat-card-hover hover:shadow-elevated cursor-pointer">
+    <button type="button" onClick={onClick} aria-label={label} className="min-h-12 w-full rounded-xl text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+      <Card className="cursor-pointer">
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${colors[color]}`}>

@@ -153,13 +153,13 @@ function CalendarMonthView() {
     <div className="space-y-5">
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-3 shadow-sm sm:p-4" aria-label="التنقل بين أشهر التقويم">
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" aria-label="الشهر السابق" onClick={() => changeMonth(-1)}>
+          <Button variant="outline" size="icon" className="h-11 w-11" aria-label="الشهر السابق" onClick={() => changeMonth(-1)}>
             <ChevronRight className="h-4 w-4" />
           </Button>
           <div className="min-w-36 text-center">
             <h2 className="text-lg font-bold text-foreground">{ARABIC_MONTHS[month]} {year}</h2>
           </div>
-          <Button variant="outline" size="icon" aria-label="الشهر التالي" onClick={() => changeMonth(1)}>
+          <Button variant="outline" size="icon" className="h-11 w-11" aria-label="الشهر التالي" onClick={() => changeMonth(1)}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
         </div>
@@ -175,7 +175,7 @@ function CalendarMonthView() {
           </div>
           <div className="grid grid-cols-7 gap-1.5">
             {days.map((day, index) => {
-              if (day === null) return <div key={`empty-${index}`} className="min-h-24 sm:min-h-32 rounded-lg bg-muted/40" aria-hidden="true" />;
+              if (day === null) return <div key={`empty-${index}`} className="min-h-[88px] sm:min-h-32 rounded-lg bg-muted/40" aria-hidden="true" />;
               const key = dateKey(day);
               const daySessions = sessionsByDate[key] || [];
               const dayDelays = delaysByDate[key] || [];
@@ -189,7 +189,7 @@ function CalendarMonthView() {
                   key={key}
                   type="button"
                   aria-pressed={isSelected}
-                  aria-label={`${day} ${ARABIC_MONTHS[month]}: ${daySessions.length} جلسات، ${dayDelays.length} تأجيلات`}
+                  aria-label={`${day} ${ARABIC_MONTHS[month]}: ${daySessions.length} جلسات، ${dayDelays.length} تأجيلات، ${dayTasks.length} مهام، ${dayCaseEvents.length} مواعيد ملف`}
                   onClick={() => setSelectedDate(isSelected ? null : key)}
                   className={`group min-h-24 min-w-0 rounded-xl border p-1.5 text-right transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-32 sm:p-2
                     ${isSelected ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/20' : 'border-border/70 bg-card hover:border-primary/30 hover:bg-muted/40 hover:shadow-sm'}
@@ -204,7 +204,7 @@ function CalendarMonthView() {
                       const linkedCase = (cases || []).find((item: any) => item.id === session.caseId);
                       const number = session.caseNumber || linkedCase?.caseNumber || 'جلسة';
                       return (
-                        <div key={session.id ?? `session-${i}`} className="truncate rounded-md bg-primary/10 px-1 py-1 text-[9px] leading-tight text-primary sm:text-[11px]" title={`${number} — ${session.time || 'دون توقيت'}`}>
+                        <div key={session.id ?? `session-${i}`} className="truncate rounded-md bg-primary/10 px-1 py-1 text-[11px] leading-tight text-primary sm:text-[11px]" title={`${number} — ${session.time || 'دون توقيت'}`}>
                           <span className="font-bold">{number}</span>
                           {session.time && <span className="mr-1 opacity-80">{session.time}</span>}
                           <span className="hidden sm:inline"> · {linkedCase?.subject || session.court || 'جلسة'}</span>
