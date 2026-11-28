@@ -762,7 +762,7 @@ function StatCard({
     <Card className="group overflow-hidden rounded-xl border-border bg-card transition-colors hover:border-primary/40">
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${iconClasses[color]}`}>
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconClasses[color]}`}>
             <Icon className="w-6 h-6" />
           </div>
           <div className="min-w-0 flex-1">
