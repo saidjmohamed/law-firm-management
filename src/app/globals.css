@@ -38,6 +38,9 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -49,6 +52,9 @@
   --background: #f3f6fb;
   --foreground: #17243a;
   --card: #ffffff;
+  --surface-container-low: #f7f9fc;
+  --surface-container: #eef3f9;
+  --surface-container-high: #e6edf6;
   --card-foreground: #17243a;
   --popover: #ffffff;
   --popover-foreground: #17243a;
@@ -79,42 +85,6 @@
   --sidebar-accent-foreground: #1f4d91;
   --sidebar-border: #e1e8f1;
   --sidebar-ring: #4d83c7;
-}
-
-.dark {
-  color-scheme: dark;
-  --background: #171c19;
-  --foreground: #e9eee9;
-  --card: #202722;
-  --card-foreground: #e9eee9;
-  --popover: #202722;
-  --popover-foreground: #e9eee9;
-  --primary: #a8c0b2;
-  --primary-foreground: #18231d;
-  --secondary: #29322d;
-  --secondary-foreground: #e5ebe6;
-  --muted: #29322d;
-  --muted-foreground: #a4afa7;
-  --accent: #303d35;
-  --accent-foreground: #e6eee8;
-  --destructive: #d87970;
-  --destructive-foreground: #211817;
-  --border: #354139;
-  --input: #3b4940;
-  --ring: #9ab6a6;
-  --chart-1: #a8c0b2;
-  --chart-2: #819e8d;
-  --chart-3: #c5a77a;
-  --chart-4: #9ba69e;
-  --chart-5: #d28b82;
-  --sidebar: #1c231f;
-  --sidebar-foreground: #e9eee9;
-  --sidebar-primary: #a8c0b2;
-  --sidebar-primary-foreground: #18231d;
-  --sidebar-accent: #29352e;
-  --sidebar-accent-foreground: #e6eee8;
-  --sidebar-border: #354139;
-  --sidebar-ring: #9ab6a6;
 }
 
 @layer base {
@@ -172,12 +142,8 @@ select {
 [data-slot="card"] {
   border-color: var(--border);
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgb(24 35 29 / 4%);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-
-[data-slot="card"]:hover {
-  box-shadow: 0 3px 10px rgb(24 35 29 / 5%);
+  box-shadow: none;
+  transition: border-color 150ms ease;
 }
 
 [data-slot="card-header"] {
@@ -258,6 +224,9 @@ th {
   --background: #111a29;
   --foreground: #eaf0f8;
   --card: #19263a;
+  --surface-container-low: #1d2b40;
+  --surface-container: #22324a;
+  --surface-container-high: #293b55;
   --card-foreground: #eaf0f8;
   --popover: #19263a;
   --popover-foreground: #eaf0f8;

@@ -99,7 +99,7 @@ export function AppShell({ children }: AppShellProps) {
                 setMobileOpen(false);
               }}
               className={cn(
-                'group flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-right text-[15px] font-medium',
+                'group flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-right text-[15px] font-medium',
                 isActive
                   ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm ring-1 ring-primary/10'
                   : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground'
