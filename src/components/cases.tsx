@@ -2157,7 +2157,7 @@ export function Cases() {
             <Button variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>
               إلغاء
             </Button>
-            <Button onClick={saveCase} className="bg-teal-600 hover:bg-teal-700">
+            <Button onClick={() => saveCase()} className="bg-teal-600 hover:bg-teal-700">
               {editingCase ? 'تحديث' : 'حفظ'}
             </Button>
           </DialogFooter>
