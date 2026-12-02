@@ -5,8 +5,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
 
 const ibmPlex = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600"],
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-ibm-plex-arabic",
   display: "swap",
 });
@@ -33,8 +33,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#355c50" },
-    { media: "(prefers-color-scheme: dark)", color: "#171c19" },
+    { media: "(prefers-color-scheme: light)", color: "#1e3a5f" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -47,8 +47,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
-      <body className={`${ibmPlex.className} ${ibmPlex.variable} antialiased bg-background text-foreground font-sans`}>
+    <html lang="ar" dir="rtl" className={ibmPlex.variable} suppressHydrationWarning>
+      <body className={`${ibmPlex.className} antialiased bg-background text-foreground font-sans`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
@@ -56,7 +56,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
-          <Toaster position="top-center" richColors />
+          <Toaster position="top-center" richColors dir="rtl" />
         </ThemeProvider>
       </body>
     </html>

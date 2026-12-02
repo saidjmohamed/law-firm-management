@@ -74,7 +74,8 @@ export async function PUT(
       } else if (body.status !== 'completed') {
         cleanData.completedAt = null;
       }
-    
+    }
+
     const task = await prisma.task.update({
       where: { id: parseInt(id) },
       data: cleanData,

@@ -113,6 +113,11 @@ export function PaymentsManager() {
   }
 
   async function savePayment() {
+    const amt = Number(formData.amount);
+    if (!Number.isFinite(amt) || amt <= 0) {
+      toast.error('يرجى إدخال مبلغ صحيح أكبر من الصفر');
+      return;
+    }
     try {
       const now = new Date();
       if (editingPayment?.id) {

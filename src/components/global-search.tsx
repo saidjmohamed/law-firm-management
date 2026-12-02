@@ -89,6 +89,7 @@ export function GlobalSearch() {
   const sessionItems = useMemo(() => {
     return sessions.map((s: any) => ({
       id: s.id!,
+      caseId: s.caseId ?? null,
       value: `${s.caseNumber || ''} ${s.court || ''} ${s.chamber || ''} ${s.notes || ''} ${s.result || ''} ${formatDate(s.date)}`,
       title: `${s.caseNumber || '—'} — ${formatDate(s.date)}`,
       subtitle: `${s.court || ''} ${s.chamber || ''}`,
@@ -119,7 +120,7 @@ export function GlobalSearch() {
   const quickItems: { label: string; section: Section; icon: React.ElementType; keywords: string }[] = [
     { label: 'القضايا', section: 'cases', icon: Briefcase, keywords: 'قضية قضايا' },
     { label: 'الأطراف الذين نمثلهم', section: 'represented-parties', icon: Users, keywords: 'أطراف نمثلهم' },
-    { label: 'الجلسات', section: 'cases', icon: Calendar, keywords: 'جلسة جلسات محكمة' },
+    { label: 'الجلسات والتقويم', section: 'calendar', icon: Calendar, keywords: 'جلسة جلسات محكمة تقويم' },
     { label: 'الهيئات القضائية', section: 'courts', icon: Scale, keywords: 'محكمة مجلس هيئة' },
     { label: 'المدفوعات', section: 'payments', icon: Banknote, keywords: 'دفع مدفوعات أتعاب' },
     { label: 'المحامون', section: 'lawyers', icon: BookOpen, keywords: 'محامي محامون نقابة دفتر' },
@@ -147,7 +148,7 @@ export function GlobalSearch() {
           {/* القضايا */}
           {caseItems.length > 0 && (
             <CommandGroup heading="القضايا">
-              {caseItems.slice(0, 15).map(item => (
+              {caseItems.map(item => (
                 <CommandItem
                   key={`case-${item.id}`}
                   value={item.value}
@@ -169,11 +170,11 @@ export function GlobalSearch() {
           {/* الجلسات */}
           {sessionItems.length > 0 && (
             <CommandGroup heading="الجلسات">
-              {sessionItems.slice(0, 10).map(item => (
+              {sessionItems.map(item => (
                 <CommandItem
                   key={`session-${item.id}`}
                   value={item.value}
-                  onSelect={() => handleSelect('session', item.id)}
+                  onSelect={() => handleSelect('session', item.caseId)}
                 >
                   <Calendar className="w-4 h-4 ml-2 shrink-0 text-amber-600" />
                   <div className="min-w-0 flex-1">
@@ -191,7 +192,7 @@ export function GlobalSearch() {
           {/* الهيئات القضائية */}
           {courtItems.length > 0 && (
             <CommandGroup heading="الهيئات القضائية">
-              {courtItems.slice(0, 8).map(item => (
+              {courtItems.map(item => (
                 <CommandItem
                   key={`court-${item.id}`}
                   value={item.value}
@@ -213,7 +214,7 @@ export function GlobalSearch() {
           {/* المحامون */}
           {lawyerItems.length > 0 && (
             <CommandGroup heading="المحامون">
-              {lawyerItems.slice(0, 10).map(item => (
+              {lawyerItems.map(item => (
                 <CommandItem
                   key={`lawyer-${item.id}`}
                   value={item.value}

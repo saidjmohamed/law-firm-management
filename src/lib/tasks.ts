@@ -141,7 +141,7 @@ export function getTaskUrgency(task: {
 }): TaskUrgency {
   if (task.status === 'completed') return 'completed';
   const targetKey = calendarKey(task.legalDeadline ?? task.dueDate);
-  if (!targetKey) return task.priority === 'high' | task.priority === 'urgent' ?  'urgent' : 'normal';
+  if (!targetKey) return task.priority === 'high' || task.priority === 'urgent' ?  'urgent' : 'normal';
   const diffDays = keyToUtcDay(targetKey) - keyToUtcDay(todayKey());
   if (diffDays < 0) return 'overdue';
   if (diffDays === 0) return 'today';

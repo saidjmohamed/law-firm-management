@@ -169,7 +169,7 @@ function CalendarMonthView() {
                         </div>
                       );
                     })}
-                    {total > 3 && <p className="truncate px-1 text-[9px] text-muted-foreground">+{(total - 3).toLocaleString('ar-DZ')} مواعيد أخرى</p>}
+                    {(() => { const shown = Math.min(daySessions.length, 2) + Math.min(dayDelays.length, 1); return total > shown ? <p className="truncate px-1 text-[9px] text-muted-foreground">+{(total - shown).toLocaleString('ar-DZ')} مواعيد أخرى</p> : null; })()}
                   </div>
                 </button>
               );

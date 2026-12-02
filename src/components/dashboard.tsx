@@ -201,7 +201,7 @@ export function Dashboard() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Card key={i} className="stat-card-hover">
               <CardContent className="p-4">
@@ -254,7 +254,7 @@ export function Dashboard() {
       <FlashNotifications />
 
       {/* بطاقات الإحصائيات */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4">
         <StatCard
           title="إجمالي القضايا"
           value={(totalCases).toLocaleString('en-US')}
@@ -318,7 +318,7 @@ export function Dashboard() {
               </div>
             </div>
             <div className="text-center p-2 rounded-lg hover:bg-background/60 transition-colors">
-              <p className="text-[11px] text-muted-foreground mb-1.5">المتبقي التحصيل</p>
+              <p className="text-[11px] text-muted-foreground mb-1.5">المتبقي للتحصيل</p>
               <div className="flex items-center justify-center gap-1">
                 <ArrowDownLeft className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <p className={`text-lg font-extrabold tabular-nums ${totalRemaining > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>

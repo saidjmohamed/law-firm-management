@@ -150,7 +150,7 @@ export function FlashNotifications() {
         details: tomorrowSessions.length > 0
           ? `${tomorrowSessions.length} منها غداً`
           : undefined,
-        action: () => setActiveSection('cases'),
+        action: () => setActiveSection('calendar'),
       });
     }
 
