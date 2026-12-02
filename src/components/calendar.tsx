@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { useSessions, useCases, useDelays } from '@/lib/api';
+import { useSessions, useCases, useDelays, useTasks } from '@/lib/api';
 import { ARABIC_MONTHS } from '@/lib/constants';
 import { useAppStore } from '@/lib/store';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,6 +18,8 @@ type CalendarSession = {
   notes?: string; caseId?: number;
 };
 type CalendarDelay = { id?: number; delayDate?: string; reason?: string; notes?: string; caseId?: number };
+type CalendarTask = { id?: number; title?: string; description?: string; dueDate?: string; legalDeadline?: string; status?: string; relatedCaseId?: number; sourceType?: string };
+type CalendarCaseEvent = { id: string; caseId: number; caseNumber?: string; subject?: string; date: string; eventType: 'firstSession' | 'deliberation' | 'judgment' };
 
 const STATUS_LABELS: Record<string, string> = {
   scheduled: 'مجدولة', completed: 'مكتملة', postponed: 'مؤجلة', cancelled: 'ملغاة',
@@ -49,6 +51,7 @@ function CalendarMonthView() {
   const { sessions } = useSessions();
   const { cases } = useCases();
   const { delays } = useDelays();
+  const { tasks } = useTasks();
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -75,6 +78,50 @@ function CalendarMonthView() {
     return map;
   }, [delays]);
 
+  // بعض المواعيد محفوظة مباشرة داخل ملف القضية، ولا يلزم أن يكون لها سجل جلسة مستقل.
+  // لا نكرر الموعد إذا كان موجوداً بالفعل في جدول الجلسات لنفس القضية والتاريخ.
+  const caseEventsByDate = useMemo(() => {
+    const map: Record<string, CalendarCaseEvent[]> = {};
+    (cases || []).forEach((item: any) => {
+      if (item.status === 'مؤرشفة') return;
+      const milestones: Array<[string, CalendarCaseEvent['eventType']]> = [
+        [item.firstSessionDate, 'firstSession'],
+        [item.delibDate, 'deliberation'],
+        [item.judgmentDate, 'judgment'],
+      ];
+      milestones.forEach(([rawDate, eventType]) => {
+        const key = calendarDateKey(rawDate);
+        if (!key) return;
+        const alreadyHasSession = (sessions || []).some((session: CalendarSession) =>
+          session.caseId === item.id && calendarDateKey(session.date) === key
+        );
+        const alreadyHasMilestone = (map[key] || []).some(event =>
+          event.caseId === item.id && event.eventType === eventType
+        );
+        if (alreadyHasSession || alreadyHasMilestone) return;
+        (map[key] ||= []).push({
+          id: `case-${item.id}-${eventType}-${key}`,
+          caseId: item.id,
+          caseNumber: item.caseNumber,
+          subject: item.subject,
+          date: key,
+          eventType,
+        });
+      });
+    });
+    return map;
+  }, [cases, sessions]);
+
+  const tasksByDate = useMemo(() => {
+    const map: Record<string, CalendarTask[]> = {};
+    (tasks || []).forEach((task: CalendarTask) => {
+      if (task.status === 'completed' || task.sourceType === 'session') return;
+      const key = calendarDateKey(task.legalDeadline || task.dueDate);
+      if (key) (map[key] ||= []).push(task);
+    });
+    return map;
+  }, [tasks]);
+
   const days = useMemo(() => [
     ...Array.from({ length: startOffset }, () => null as number | null),
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
@@ -84,7 +131,9 @@ function CalendarMonthView() {
   const dateKey = (day: number) => `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   const selectedSessions = selectedDate ? (sessionsByDate[selectedDate] || []) : [];
   const selectedDelays = selectedDate ? (delaysByDate[selectedDate] || []) : [];
-  const selectedEventsCount = selectedSessions.length + selectedDelays.length;
+  const selectedTasks = selectedDate ? (tasksByDate[selectedDate] || []) : [];
+  const selectedCaseEvents = selectedDate ? (caseEventsByDate[selectedDate] || []) : [];
+  const selectedEventsCount = selectedSessions.length + selectedDelays.length + selectedTasks.length + selectedCaseEvents.length;
 
   function changeMonth(offset: number) {
     setCurrentDate(new Date(year, month + offset, 1));
@@ -101,47 +150,49 @@ function CalendarMonthView() {
   }
 
   return (
-    <div className="space-y-4">
-      <section className="flex flex-wrap items-center justify-between gap-3" aria-label="التنقل بين أشهر التقويم">
+    <div className="space-y-5">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-3 shadow-sm sm:p-4" aria-label="التنقل بين أشهر التقويم">
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" aria-label="الشهر السابق" onClick={() => changeMonth(-1)}>
+          <Button variant="outline" size="icon" className="h-11 w-11" aria-label="الشهر السابق" onClick={() => changeMonth(-1)}>
             <ChevronRight className="h-4 w-4" />
           </Button>
           <div className="min-w-36 text-center">
             <h2 className="text-lg font-bold text-foreground">{ARABIC_MONTHS[month]} {year}</h2>
           </div>
-          <Button variant="outline" size="icon" aria-label="الشهر التالي" onClick={() => changeMonth(1)}>
+          <Button variant="outline" size="icon" className="h-11 w-11" aria-label="الشهر التالي" onClick={() => changeMonth(1)}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
         </div>
         <Button variant="secondary" onClick={goToToday}>العودة إلى اليوم</Button>
       </section>
 
-      <Card className="overflow-hidden border-border shadow-none">
-        <CardContent className="p-2 sm:p-4">
-          <div className="mb-2 grid grid-cols-7 gap-1" role="row">
+      <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
+        <CardContent className="p-3 sm:p-4">
+          <div className="mb-2 grid grid-cols-7 gap-1.5" role="row">
             {['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'].map(day => (
               <div key={day} className="py-2 text-center text-xs font-semibold text-muted-foreground">{day}</div>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid grid-cols-7 gap-1.5">
             {days.map((day, index) => {
-              if (day === null) return <div key={`empty-${index}`} className="min-h-24 sm:min-h-32 rounded-lg bg-muted/40" aria-hidden="true" />;
+              if (day === null) return <div key={`empty-${index}`} className="min-h-[88px] sm:min-h-32 rounded-lg bg-muted/40" aria-hidden="true" />;
               const key = dateKey(day);
               const daySessions = sessionsByDate[key] || [];
               const dayDelays = delaysByDate[key] || [];
+              const dayTasks = tasksByDate[key] || [];
+              const dayCaseEvents = caseEventsByDate[key] || [];
               const isToday = key === todayKey;
               const isSelected = key === selectedDate;
-              const total = daySessions.length + dayDelays.length;
+              const total = daySessions.length + dayDelays.length + dayTasks.length + dayCaseEvents.length;
               return (
                 <button
                   key={key}
                   type="button"
                   aria-pressed={isSelected}
-                  aria-label={`${day} ${ARABIC_MONTHS[month]}: ${daySessions.length} جلسات، ${dayDelays.length} تأجيلات`}
+                  aria-label={`${day} ${ARABIC_MONTHS[month]}: ${daySessions.length} جلسات، ${dayDelays.length} تأجيلات، ${dayTasks.length} مهام، ${dayCaseEvents.length} مواعيد ملف`}
                   onClick={() => setSelectedDate(isSelected ? null : key)}
-                  className={`group min-h-24 sm:min-h-32 min-w-0 rounded-lg border p-1.5 text-right transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-2
-                    ${isSelected ? 'border-primary bg-primary/8' : 'border-border bg-card hover:bg-muted/60'}
+                  className={`group min-h-24 min-w-0 rounded-xl border p-1.5 text-right transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-32 sm:p-2
+                    ${isSelected ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/20' : 'border-border/70 bg-card hover:border-primary/30 hover:bg-muted/40 hover:shadow-sm'}
                     ${isToday ? 'ring-1 ring-inset ring-primary/60' : ''}`}
                 >
                   <div className="mb-1 flex items-center justify-between gap-1">
@@ -153,7 +204,7 @@ function CalendarMonthView() {
                       const linkedCase = (cases || []).find((item: any) => item.id === session.caseId);
                       const number = session.caseNumber || linkedCase?.caseNumber || 'جلسة';
                       return (
-                        <div key={session.id ?? `session-${i}`} className="truncate rounded-md bg-primary/10 px-1 py-1 text-[9px] leading-tight text-primary sm:text-[11px]" title={`${number} — ${session.time || 'دون توقيت'}`}>
+                        <div key={session.id ?? `session-${i}`} className="truncate rounded-md bg-primary/10 px-1 py-1 text-[11px] leading-tight text-primary sm:text-[11px]" title={`${number} — ${session.time || 'دون توقيت'}`}>
                           <span className="font-bold">{number}</span>
                           {session.time && <span className="mr-1 opacity-80">{session.time}</span>}
                           <span className="hidden sm:inline"> · {linkedCase?.subject || session.court || 'جلسة'}</span>
@@ -169,7 +220,9 @@ function CalendarMonthView() {
                         </div>
                       );
                     })}
-                    {(() => { const shown = Math.min(daySessions.length, 2) + Math.min(dayDelays.length, 1); return total > shown ? <p className="truncate px-1 text-[9px] text-muted-foreground">+{(total - shown).toLocaleString('ar-DZ')} مواعيد أخرى</p> : null; })()}
+                    {dayTasks.slice(0, 1).map((task, i) => <div key={task.id || ('task-' + i)} className="truncate rounded-md bg-violet-100 px-1 py-1 text-[9px] text-violet-900 dark:bg-violet-900/30 dark:text-violet-200 sm:text-[11px]">{task.title || 'مهمة قانونية'}</div>)}
+                    {dayCaseEvents.slice(0, 1).map(event => <div key={event.id} className="truncate rounded-md bg-sky-100 px-1 py-1 text-[9px] text-sky-900 dark:bg-sky-900/30 dark:text-sky-200 sm:text-[11px]">{event.eventType === 'firstSession' ? 'أول جلسة' : event.eventType === 'deliberation' ? 'مداولة' : 'حكم'} · {event.caseNumber || 'قضية'}</div>)}
+                    {total > 3 && <p className="truncate px-1 text-[9px] text-muted-foreground">+{(total - 3).toLocaleString('ar-DZ')} مواعيد أخرى</p>}
                   </div>
                 </button>
               );
@@ -178,7 +231,7 @@ function CalendarMonthView() {
         </CardContent>
       </Card>
 
-      <section aria-live="polite" className="space-y-3">
+      <section aria-live="polite" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-5 w-5 text-primary" />
@@ -189,16 +242,16 @@ function CalendarMonthView() {
         </div>
 
         {!selectedDate ? (
-          <Card className="border-dashed shadow-none"><CardContent className="p-6 text-center text-sm text-muted-foreground">اختر يوماً من التقويم لعرض جميع تفاصيل جلساته وتأجيلاته والقضايا المرتبطة بها.</CardContent></Card>
+          <Card className="border-dashed shadow-none"><CardContent className="p-6 text-center text-sm text-muted-foreground">اختر يوماً لعرض تفاصيل الجلسات والتأجيلات والمهام القانونية المرتبطة بالقضايا.</CardContent></Card>
         ) : selectedEventsCount === 0 ? (
-          <Card className="shadow-none"><CardContent className="p-6 text-center text-sm text-muted-foreground">لا توجد جلسات أو تأجيلات مسجلة في هذا اليوم.</CardContent></Card>
+          <Card className="shadow-none"><CardContent className="p-6 text-center text-sm text-muted-foreground">لا توجد جلسات أو تأجيلات أو مهام مسجلة في هذا اليوم.</CardContent></Card>
         ) : (
           <div className="grid gap-3 xl:grid-cols-2">
             {selectedSessions.map((session, index) => {
               const caseData = (cases || []).find((item: any) => item.id === session.caseId);
               const status = session.status || 'scheduled';
               return (
-                <Card key={session.id ?? `session-detail-${index}`} className="border-border shadow-none">
+                <Card key={session.id ?? `session-detail-${index}`} className="rounded-2xl border-border/70 shadow-sm">
                   <CardContent className="space-y-3 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -221,6 +274,24 @@ function CalendarMonthView() {
                   </CardContent>
                 </Card>
               );
+            })}
+
+            {selectedCaseEvents.map(event => (
+              <Card key={event.id} className="rounded-2xl border-sky-200 shadow-sm">
+                <CardContent className="space-y-2 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div><p className="text-xs text-muted-foreground">موعد مسجل في ملف القضية</p><h4 className="font-bold">{event.caseNumber || 'قضية'}</h4></div>
+                    <Badge variant="secondary">{event.eventType === 'firstSession' ? 'أول جلسة' : event.eventType === 'deliberation' ? 'مداولة' : 'النطق بالحكم'}</Badge>
+                  </div>
+                  {event.subject && <p className="text-sm text-muted-foreground">{event.subject}</p>}
+                  <p className="text-sm">التاريخ: {event.date.split('-').reverse().join('/')}</p>
+                  <Button variant="outline" onClick={() => openCase(event.caseId)}><FolderOpen className="ml-2 h-4 w-4" />فتح ملف القضية</Button>
+                </CardContent>
+              </Card>
+            ))}
+            {selectedTasks.map((task, index) => {
+              const caseData = (cases || []).find((item: any) => item.id === task.relatedCaseId);
+              return <Card key={task.id || ('task-' + index)} className="rounded-2xl border-violet-200 shadow-sm"><CardContent className="space-y-3 p-4"><div className="flex items-start justify-between gap-2"><div><p className="text-xs text-muted-foreground">إجراء / مهمة قانونية</p><h4 className="font-bold">{task.title || 'مهمة دون عنوان'}</h4></div><Badge>{task.status === 'in_progress' ? 'قيد الإنجاز' : 'معلقة'}</Badge></div>{caseData && <p className="text-sm font-semibold">القضية: {caseData.caseNumber} — {caseData.subject}</p>}{task.description && <p className="text-sm text-muted-foreground">{task.description}</p>}{task.legalDeadline && <p className="text-sm font-semibold text-destructive">الأجل القانوني: {calendarDateKey(task.legalDeadline)?.split('-').reverse().join('/')}</p>}{task.relatedCaseId && <Button variant="outline" onClick={() => openCase(task.relatedCaseId)}><FolderOpen className="ml-2 h-4 w-4" />فتح ملف القضية</Button>}</CardContent></Card>;
             })}
             {selectedDelays.map((delay, index) => {
               const caseData = (cases || []).find((item: any) => item.id === delay.caseId);
