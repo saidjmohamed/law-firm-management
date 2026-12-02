@@ -12,10 +12,14 @@ export function PwaInstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [installed, setInstalled] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const [isIos, setIsIos] = useState(false);
 
   useEffect(() => {
     setIsIos(/iphone|ipad|ipod/i.test(window.navigator.userAgent));
+    if (window.sessionStorage.getItem("pwa-prompt-dismissed") === "1") {
+      setDismissed(true);
+    }
     if (window.matchMedia("(display-mode: standalone)").matches ||
         (window.navigator as Navigator & { standalone?: boolean }).standalone) {
       setInstalled(true);
@@ -57,27 +61,47 @@ export function PwaInstallPrompt() {
     setInstallEvent(null);
   };
 
-  if (installed) return null;
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      window.sessionStorage.setItem("pwa-prompt-dismissed", "1");
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  if (installed || dismissed) return null;
 
   return (
     <>
-      <button
-        type="button"
-        onClick={install}
-        className="fixed bottom-4 left-4 z-[60] inline-flex min-h-11 items-center gap-2 rounded-full bg-[#355c50] px-4 py-2 text-sm font-semibold text-white shadow-lg transition hover:bg-[#29483f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355c50] focus-visible:ring-offset-2"
-        aria-label="تثبيت تطبيق الشامل على الجهاز"
-      >
-        <Download className="h-4 w-4" />
-        تثبيت التطبيق
-      </button>
+      <div className="fixed bottom-4 left-4 z-40 inline-flex items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-1 ring-border/20">
+        <button
+          type="button"
+          onClick={install}
+          className="inline-flex min-h-10 items-center gap-2 rounded-s-full ps-4 pe-2.5 py-2 text-xs font-semibold transition hover:opacity-90"
+          aria-label="تثبيت تطبيق الشامل على الجهاز"
+        >
+          <Download className="h-3.5 w-3.5" />
+          <span>تثبيت التطبيق</span>
+        </button>
+        <button
+          type="button"
+          onClick={dismiss}
+          className="inline-flex h-10 w-8 items-center justify-center rounded-e-full border-s border-primary-foreground/20 transition hover:bg-black/15"
+          aria-label="إخفاء زر التثبيت"
+          title="إخفاء"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
 
       {showHelp && (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-4 sm:items-center" dir="rtl">
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 backdrop-blur-[2px] p-4 sm:items-center" dir="rtl">
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="pwa-install-title"
-            className="w-full max-w-sm rounded-2xl bg-background p-5 text-foreground shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl"
           >
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 id="pwa-install-title" className="text-base font-bold">تثبيت الشامل على جهازك</h2>
@@ -94,7 +118,7 @@ export function PwaInstallPrompt() {
                 افتح قائمة المتصفح (⋮ أو ⋯)، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، حدّث الصفحة وتأكد من استعمال متصفح يدعم تثبيت التطبيقات.
               </p>
             )}
-            <button type="button" onClick={() => setShowHelp(false)} className="mt-4 w-full rounded-xl bg-[#355c50] px-4 py-3 text-sm font-semibold text-white">
+            <button type="button" onClick={() => setShowHelp(false)} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
               فهمت
             </button>
           </section>
