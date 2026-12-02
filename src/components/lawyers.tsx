@@ -127,10 +127,13 @@ export function Lawyers() {
     parties?.forEach((p: any) => {
       if (p.lawyerName?.trim()) names.add(p.lawyerName.trim());
     });
-    // استبعاد الأسماء الموجودة بالفعل في دفتر المحامين
+    // استبعاد الأسماء الموجودة بالفعل في دفتر المحامين وتطبيق البحث
     const lawyerNames = new Set(lawyers.map((l: Lawyer) => l.name?.trim()).filter(Boolean));
-    return Array.from(names).filter(n => !lawyerNames.has(n));
-  }, [parties, lawyers]);
+    const q = searchTerm.trim().toLowerCase();
+    return Array.from(names)
+      .filter(n => !lawyerNames.has(n))
+      .filter(n => !q || n.toLowerCase().includes(q));
+  }, [parties, lawyers, searchTerm]);
 
   const filteredLawyers = useMemo(() => {
     return lawyers.filter((l: Lawyer) =>
@@ -649,7 +652,7 @@ export function Lawyers() {
                                 className="tabular-nums cursor-pointer hover:text-teal-600 transition-colors"
                                 onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(lawyer.phone!); toast.success('تم نسخ رقم الهاتف'); }}
                               >
-                                {lawyer.phone}
+                                <span dir="ltr">{lawyer.phone}</span>
                                 <span className="text-[9px] text-muted-foreground/60 mr-0.5">نسخ</span>
                               </span>
                             )}

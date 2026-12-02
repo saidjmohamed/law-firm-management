@@ -15,6 +15,7 @@ export function SettingsManager() {
   const { settings, isLoading } = useSettings();
 
   // Local edits track only changes; displayed value falls back to server data
+  const [isSaving, setIsSaving] = useState(false);
   const [localEdits, setLocalEdits] = useState<Record<string, string>>({});
 
   const lawyerName = localEdits.lawyerName ?? getSettingValue(settings, 'lawyerName');
@@ -23,16 +24,22 @@ export function SettingsManager() {
   const lawyerPhone = localEdits.lawyerPhone ?? getSettingValue(settings, 'lawyerPhone');
 
   async function saveSettings() {
+    if (isSaving) return;
+    setIsSaving(true);
     try {
-      await updateSetting('lawyerName', lawyerName);
-      await updateSetting('lawyerTitle', lawyerTitle);
-      await updateSetting('lawyerAddress', lawyerAddress);
-      await updateSetting('lawyerPhone', lawyerPhone);
+      await Promise.all([
+        updateSetting('lawyerName', lawyerName),
+        updateSetting('lawyerTitle', lawyerTitle),
+        updateSetting('lawyerAddress', lawyerAddress),
+        updateSetting('lawyerPhone', lawyerPhone),
+      ]);
       setLocalEdits({});
       toast.success('تم حفظ الإعدادات بنجاح');
     } catch (err) {
       toast.error('حدث خطأ أثناء حفظ الإعدادات');
       console.error(err);
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -81,7 +88,7 @@ export function SettingsManager() {
               placeholder="رقم الهاتف"
             />
           </div>
-          <Button onClick={saveSettings} className="bg-teal-600 hover:bg-teal-700">
+          <Button onClick={saveSettings} disabled={isSaving} className="bg-primary text-primary-foreground hover:bg-primary/90">
             <Save className="w-4 h-4 ml-2" />
             حفظ الإعدادات
           </Button>

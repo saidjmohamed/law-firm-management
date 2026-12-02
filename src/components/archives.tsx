@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useArchives, updateCase, deleteArchive } from '@/lib/api';
+import { useArchives, useCases, updateCase, deleteArchive } from '@/lib/api';
 import { STATUS_COLORS, formatDate } from '@/lib/constants';
 import { useAppStore } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,7 +47,22 @@ export function ArchivesManager() {
   const [restoreConfirm, setRestoreConfirm] = useState<number | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
 
-  const { archives } = useArchives();
+  const { archives: rawArchives } = useArchives();
+  const { cases } = useCases();
+  const archives = React.useMemo(() => {
+    const archivedCaseIds = new Set(rawArchives.map((a) => a.caseId).filter(Boolean));
+    const fallbackArchived = (cases || [])
+      .filter((c: any) => c.status === 'مؤرشفة' && !archivedCaseIds.has(c.id))
+      .map((c: any) => ({
+        id: -(c.id || 0),
+        caseId: c.id,
+        caseData: JSON.stringify(c),
+        archiveDate: c.updatedAt || c.createdAt,
+        createdAt: c.createdAt,
+        isVirtual: true,
+      }));
+    return [...rawArchives, ...fallbackArchived];
+  }, [rawArchives, cases]);
 
   const selectedArchive = archives.find((a) => a.id === viewingArchive);
   const archiveData = selectedArchive ? (() => {
@@ -69,14 +84,19 @@ export function ArchivesManager() {
       updatedAt: new Date(),
     });
 
-    // حذف من الأرشيف
-    await deleteArchive(archiveId);
+    // حذف من الأرشيف إذا كان سجلاً فعلياً
+    if (archiveId > 0) await deleteArchive(archiveId);
     setRestoreConfirm(null);
     toast.success('تم استعادة القضية من الأرشيف');
   }
 
   async function handleDeleteArchive(archiveId: number) {
-    await deleteArchive(archiveId);
+    if (archiveId > 0) {
+      await deleteArchive(archiveId);
+    } else {
+      const arch = archives.find((a) => a.id === archiveId);
+      if (arch?.caseId) await updateCase(arch.caseId, { status: 'جارية', updatedAt: new Date() });
+    }
     setDeleteConfirm(null);
     setViewingArchive(null);
     toast.success('تم حذف الأرشيف');

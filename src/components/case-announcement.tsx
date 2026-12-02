@@ -116,7 +116,7 @@ ${others.length ? `<div class="party"><strong>أطراف أخرى:</strong> ${pa
       } else {
         const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob); const a = document.createElement('a');
-        a.href = url; a.download = `إعلان-تأسيس-${caseData.caseNumber || 'case'}.html`;
+        a.href = url; a.download = `إعلان-تأسيس-${String(caseData.caseNumber || 'case').replace(/[\\/:*?"<>|]/g, '-')}.html`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         toast.success('تم تحميل إعلان التأسيس');
       }

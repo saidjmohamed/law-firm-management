@@ -508,13 +508,13 @@ export function Cases() {
     setCumulativeMode(false);
   }
 
-  async function saveCase() {
+  async function saveCase(force = false) {
     try {
     // تنظيف البيانات من الحقول العلاقية قبل الإرسال
     const { parties: _p, delays: _d, sessions: _s, payments: _pay, archives: _a, createdAt: _ca, updatedAt: _ua, ...cleanFormData } = formData as any;
 
     // كشف تكرار رقم القضية (فقط عند الإضافة)
-    if (!editingCase?.id && !forceSaveCase) {
+    if (!editingCase?.id && !forceSaveCase && !force) {
       const dupes = findDuplicateCaseNumbers(formData.caseNumber || '', cases || [], editingCase?.id);
       if (dupes.length > 0) {
         setCaseDuplicateWarning(dupes);
@@ -1702,14 +1702,14 @@ export function Cases() {
                 <DuplicateAlert
                   duplicates={caseDuplicateWarning}
                   entityType="قضية"
-                  onForceProceed={() => { setForceSaveCase(true); saveCase(); }}
+                  onForceProceed={() => { setForceSaveCase(true); saveCase(true); }}
                   onDismiss={() => setCaseDuplicateWarning(null)}
                 />
               ) : caseNumberDuplicates.length > 0 && !editingCase?.id ? (
                 <DuplicateAlert
                   duplicates={caseNumberDuplicates}
                   entityType="قضية"
-                  onForceProceed={() => { setForceSaveCase(true); saveCase(); }}
+                  onForceProceed={() => { setForceSaveCase(true); saveCase(true); }}
                   onDismiss={() => setCaseDuplicateWarning(null)}
                   extraInfo="يوجد قضية بنفس الرقم:"
                 />
