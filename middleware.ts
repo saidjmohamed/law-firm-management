@@ -1,42 +1,41 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+const AUTH_SECRET = process.env.AUTH_SECRET;
+const SECRET_KEY = AUTH_SECRET ? new TextEncoder().encode(AUTH_SECRET) : null;
 
-const COOKIE_NAME = "lawfirm-auth";
-
-async function hasValidAdminToken(request: NextRequest): Promise<boolean> {
-  const token = request.cookies.get(COOKIE_NAME)?.value;
-  const secret = process.env.AUTH_SECRET;
-  if (!token || !secret) return false;
-
+async function verifyAuthToken(token: string | undefined): Promise<boolean> {
+  if (!token || !SECRET_KEY) return false;
   try {
-    const { payload } = await jwtVerify(
-      token,
-      new TextEncoder().encode(secret),
-      { algorithms: ["HS256"] }
-    );
+    const { payload } = await jwtVerify(token, SECRET_KEY, {
+      algorithms: ["HS256"],
+    });
     return payload.authenticated === true && payload.role === "admin";
   } catch {
     return false;
   }
 }
 
-function clearAuthCookie(response: NextResponse) {
-  response.cookies.set(COOKIE_NAME, "", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "lax",
-    maxAge: 0,
-    path: "/",
-  });
-  return response;
-}
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const authToken = request.cookies.get("lawfirm-auth")?.value;
+  const hasAuth = await verifyAuthToken(authToken);
 
-  // مسارات المصادقة وواجهة MCP لها آلياتها الخاصة.
-  if (pathname.startsWith("/api/auth") || pathname.startsWith("/api/mcp")) {
+  if (pathname === "/login") {
+    if (hasAuth) {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+    const response = NextResponse.next();
+    if (authToken) {
+      response.cookies.delete("lawfirm-auth");
+    }
+    return response;
+  }
+
+  if (
+    pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/api/mcp")
+  ) {
     return NextResponse.next();
   }
 
@@ -48,24 +47,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const authenticated = await hasValidAdminToken(request);
-
-  if (pathname === "/login") {
-    if (authenticated) {
-      return NextResponse.redirect(new URL("/", request.url));
+  if (!hasAuth) {
+    const response = NextResponse.redirect(new URL("/login", request.url));
+    if (authToken) {
+      response.cookies.delete("lawfirm-auth");
     }
-    return clearAuthCookie(NextResponse.next());
+    return response;
   }
-
-  if (!authenticated) {
-    if (pathname.startsWith("/api/")) {
-      return clearAuthCookie(
-        NextResponse.json({ error: "غير مصرح. يرجى تسجيل الدخول." }, { status: 401 })
-      );
-    }
-    return clearAuthCookie(NextResponse.redirect(new URL("/login", request.url)));
-  }
-
   return NextResponse.next();
 }
 

@@ -134,45 +134,50 @@ export function Dashboard() {
     })
     .slice(0, 10);
 
-  // أجندة المكتب خلال 30 يوماً: كل جلسة وتأجيل وإجراء قانوني يظهر كسجل مستقل.
+  // القضايا القادمة في 7 أيام — على أساس آخر تاريخ لكل قضية
   const allUpcoming = (() => {
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const horizon = new Date(today); horizon.setDate(horizon.getDate() + 30); horizon.setHours(23, 59, 59, 999);
-    const active = cases.filter((c: any) => c.status !== 'مؤرشفة');
     const result: any[] = [];
-    const add = (entry: any, raw: any) => {
-      if (!raw) return;
-      const date = new Date(typeof raw === 'string' && raw.length === 10 ? raw + 'T12:00:00' : raw);
-      if (!Number.isNaN(date.getTime()) && date >= today && date <= horizon) result.push({ ...entry, date, delayDate: date });
-    };
-    (sessions || []).forEach((x: any) => {
-      if (x.status === 'completed' || x.status === 'cancelled') return;
-      const c = active.find((v: any) => v.id === x.caseId); if (!c) return;
-      add({ id: 'session-' + x.id, caseId: c.id, caseData: c, source: 'session', reason: 'جلسة قضائية', court: x.court || c.courtName, time: x.time, detail: x.chamber || x.notes }, x.date);
+
+    cases.filter((c: any) => c.status !== 'مؤرشفة').forEach((c: any) => {
+      const allDates: { date: Date; source: string; label: string; sourceData: any }[] = [];
+
+      const caseDelays = delays.filter((d: any) => d.caseId === c.id && d.delayDate);
+      caseDelays.forEach((d: any) => {
+        const dd = new Date(d.delayDate);
+        if (!isNaN(dd.getTime())) allDates.push({ date: dd, source: 'delay', label: d.reason || 'تأجيل', sourceData: d });
+      });
+
+      const caseSessions = sessions.filter((s: any) => s.caseId === c.id && s.date);
+      caseSessions.forEach((s: any) => {
+        const sd = new Date(s.date);
+        if (!isNaN(sd.getTime())) allDates.push({ date: sd, source: 'session', label: 'جلسة', sourceData: s });
+      });
+
+      if (c.delibDate) {
+        const dd = new Date(c.delibDate);
+        if (!isNaN(dd.getTime())) allDates.push({ date: dd, source: 'delib', label: 'مداولة', sourceData: c });
+      }
+
+      if (allDates.length === 0) return;
+
+      const latest = allDates.sort((a, b) => b.date.getTime() - a.date.getTime())[0];
+
+      if (latest.date >= todayStart && latest.date <= nextWeekDate) {
+        result.push({
+          id: latest.sourceData.id,
+          caseId: c.id,
+          caseData: c,
+          delayDate: latest.date,
+          date: latest.date,
+          reason: latest.label,
+          source: latest.source,
+        });
+      }
     });
-    (delays || []).forEach((x: any) => {
-      const c = active.find((v: any) => v.id === x.caseId); if (!c) return;
-      add({ id: 'delay-' + x.id, caseId: c.id, caseData: c, source: 'delay', reason: x.reason || 'موعد مؤجل', detail: x.notes, court: c.courtName }, x.delayDate);
-    });
-    (tasks || []).forEach((x: any) => {
-      if (x.status === 'completed' || x.sourceType === 'session') return;
-      const c = active.find((v: any) => v.id === x.relatedCaseId); if (!c) return;
-      add({ id: 'task-' + x.id, caseId: c.id, caseData: c, source: 'task', reason: x.title || 'إجراء قانوني واجب', detail: x.description, court: c.courtName, taskStatus: x.status, legalDeadline: x.legalDeadline }, x.legalDeadline || x.dueDate);
-    });
-    active.forEach((c: any) => {
-      const addDate = (field: string, label: string) => {
-        const value = c[field]; if (!value) return;
-        const key = String(value).slice(0, 10);
-        if ((sessions || []).some((x: any) => x.caseId === c.id && x.status !== 'cancelled' && String(x.date || '').slice(0, 10) === key)) return;
-        add({ id: 'case-' + c.id + '-' + field, caseId: c.id, caseData: c, source: 'case', reason: label, court: c.courtName }, value);
-      };
-      addDate('firstSessionDate', 'أول جلسة مسجلة بملف القضية');
-      addDate('delibDate', 'تاريخ المداولة');
-      addDate('judgmentDate', 'تاريخ الحكم');
-    });
-    const unique = new Map<string, any>(); result.forEach(x => unique.set(String(x.id), x));
-    return [...unique.values()].sort((x, y) => x.date.getTime() - y.date.getTime());
+
+    return result.sort((a, b) => new Date(a.delayDate).getTime() - new Date(b.delayDate).getTime());
   })();
+
   // حساب الأيام المتبقية
   function daysUntil(dateStr: string | Date) {
     let target: Date;
@@ -196,7 +201,7 @@ export function Dashboard() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Card key={i} className="stat-card-hover">
               <CardContent className="p-4">
@@ -211,7 +216,7 @@ export function Dashboard() {
             </Card>
           ))}
         </div>
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid md:grid-cols-2 gap-6">
           <Card>
             <CardHeader className="pb-3">
               <Skeleton className="h-5 w-40" />
@@ -248,21 +253,8 @@ export function Dashboard() {
       {/* تنبيهات فورية في الأعلى — ثابتة دائماً */}
       <FlashNotifications />
 
-      {/* عنوان لوحة المكتب */}
-      <section className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="mb-1 text-sm font-medium text-muted-foreground">إدارة المكتب</p>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">نظرة عامة على المكتب</h1>
-          <p className="mt-1 text-sm text-muted-foreground">ملخص القضايا، النشاط اليومي، والمواعيد القانونية</p>
-        </div>
-        <Badge variant="outline" className="rounded-full px-3 py-1.5 text-xs">
-          <Calendar className="ml-1.5 h-3.5 w-3.5" />
-          متابعة المكتب
-        </Badge>
-      </section>
-
-      {/* بطاقات الإحصائيات — تنظيم مستوحى من Square UI */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+      {/* بطاقات الإحصائيات */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4">
         <StatCard
           title="إجمالي القضايا"
           value={(totalCases).toLocaleString('en-US')}
@@ -326,7 +318,7 @@ export function Dashboard() {
               </div>
             </div>
             <div className="text-center p-2 rounded-lg hover:bg-background/60 transition-colors">
-              <p className="text-[11px] text-muted-foreground mb-1.5">المتبقي التحصيل</p>
+              <p className="text-[11px] text-muted-foreground mb-1.5">المتبقي للتحصيل</p>
               <div className="flex items-center justify-center gap-1">
                 <ArrowDownLeft className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <p className={`text-lg font-extrabold tabular-nums ${totalRemaining > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
@@ -357,7 +349,7 @@ export function Dashboard() {
             setSelectedCaseId(null);
             setActiveSection('cases');
           }}
-          className="touch-target"
+          className="bg-gradient-primary hover:shadow-elevated touch-target btn-luxe"
         >
           <Plus className="w-4 h-4 ml-2" />
           إضافة قضية
@@ -381,7 +373,7 @@ export function Dashboard() {
       </div>
 
       {/* ============== Widget: المهام والإجراءات ============== */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <TaskStatBox
           label="مهام متأخرة" value={taskStats.overdue}
           icon={AlertTriangle} color="red"
@@ -543,11 +535,11 @@ export function Dashboard() {
 
       {/* القضايا القادمة في 7 أيام — بطاقات كبيرة */}
       {allUpcoming.length > 0 && (
-        <Card className="overflow-hidden rounded-2xl border-amber-200/70 shadow-sm dark:border-amber-800/40">
+        <Card className="border-amber-200 dark:border-amber-800/40">
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-bold flex items-center gap-2">
               <Calendar className="w-4 h-4 text-amber-500" />
-              أجندة القضايا والإجراءات القادمة (30 يوماً)
+              القضايا القادمة (7 أيام)
               <Badge variant="secondary" className="text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
                 {allUpcoming.length.toLocaleString('en-US')}
               </Badge>
@@ -564,7 +556,7 @@ export function Dashboard() {
                 const isUrgent = days <= 1;
                 return (
                   <div
-                    key={item.id}
+                    key={`${item.source}-${item.id}`}
                     className={`p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-[1.02] ${
                       isToday
                         ? 'bg-destructive/5 border-destructive/35 hover:border-destructive/60'
@@ -621,9 +613,6 @@ export function Dashboard() {
                         <span className="truncate font-medium">{item.reason || item.court || '—'}</span>
                       </div>
                     )}
-                    {item.time && <p className="mt-1 text-xs text-muted-foreground">الساعة: {item.time}</p>}
-                    {item.detail && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{item.detail}</p>}
-                    {item.taskStatus && <Badge variant="outline" className="mt-2">{item.taskStatus === 'in_progress' ? 'قيد الإنجاز' : 'معلقة'}</Badge>}
                     {caseData?.courtName && (
                       <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                         <Scale className="w-4 h-4 shrink-0" />
@@ -640,11 +629,11 @@ export function Dashboard() {
 
       {/* لا توجد قضايا قادمة — إظهار رسالة */}
       {allUpcoming.length === 0 && (
-        <Card className="rounded-2xl border-dashed shadow-sm">
+        <Card className="border-gray-200 dark:border-gray-800/40">
           <CardContent className="py-8 text-center">
             <Calendar className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-base font-medium text-muted-foreground">لا توجد قضايا أو إجراءات قادمة خلال 30 يوماً</p>
-            <p className="text-sm text-muted-foreground/70 mt-1">ستظهر هنا الجلسات والتأجيلات والآجال والمهام القانونية المرتبطة بملفات القضايا</p>
+            <p className="text-base font-medium text-muted-foreground">لا توجد قضايا قادمة خلال 7 أيام</p>
+            <p className="text-sm text-muted-foreground/70 mt-1">ستظهر هنا القضايا المؤجلة والجلسات القادمة</p>
           </CardContent>
         </Card>
       )}
@@ -751,23 +740,23 @@ function StatCard({
   color: string;
 }) {
   const iconClasses: Record<string, string> = {
-    teal: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300',
-    emerald: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-    amber: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-    gray: 'bg-muted text-muted-foreground',
-    blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+    teal: 'bg-secondary text-secondary-foreground',
+    emerald: 'bg-secondary text-secondary-foreground',
+    amber: 'bg-secondary text-secondary-foreground',
+    gray: 'bg-secondary text-secondary-foreground',
+    blue: 'bg-secondary text-secondary-foreground',
   };
 
   return (
-    <Card className="group overflow-hidden rounded-xl border-border bg-card transition-colors hover:border-primary/40">
-      <CardContent className="p-4">
-        <div className="flex items-start gap-3">
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconClasses[color]}`}>
+    <Card className="stat-card-hover border-border shadow-sm hover:border-primary/40">
+      <CardContent className="p-5">
+        <div className="flex items-start gap-3.5">
+          <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${iconClasses[color]}`}>
             <Icon className="w-6 h-6" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="mb-1 truncate text-xs font-medium leading-relaxed text-muted-foreground">{title}</p>
-            <p className="truncate text-xl font-extrabold leading-tight tracking-tight text-foreground tabular-nums">{value}</p>
+            <p className="text-[13px] text-muted-foreground truncate leading-relaxed mb-1">{title}</p>
+            <p className="text-lg font-extrabold truncate tabular-nums text-foreground leading-tight">{value}</p>
           </div>
         </div>
       </CardContent>
@@ -793,8 +782,8 @@ function TaskStatBox({ label, value, icon: Icon, color, onClick }: {
     emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
   };
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="min-h-12 w-full rounded-xl text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-      <Card className="cursor-pointer">
+    <button type="button" onClick={onClick} aria-label={label} className="w-full rounded-xl text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+      <Card className="stat-card-hover hover:shadow-elevated cursor-pointer">
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${colors[color]}`}>

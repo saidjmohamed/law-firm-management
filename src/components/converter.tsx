@@ -19,6 +19,10 @@ import { toast } from 'sonner';
 
 type ConverterTab = 'html' | 'text' | 'media';
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+}
+
 export function Converter() {
   const [activeTab, setActiveTab] = useState<ConverterTab>('html');
 
@@ -51,16 +55,17 @@ export function Converter() {
 </head>
 <body>
   <div class="toolbar">
-    <span>تحويل: ${htmlUrl}</span>
+    <span>تحويل: ${escapeHtml(htmlUrl)}</span>
     <button onclick="window.print()">طباعة / حفظ كـ PDF</button>
   </div>
-  <iframe src="${htmlUrl}" onload="this.style.height=this.contentDocument.body.scrollHeight+'px'"></iframe>
+  <iframe src="${escapeHtml(htmlUrl)}" onload="this.style.height=this.contentDocument.body.scrollHeight+'px'"></iframe>
 </body>
 </html>`;
 
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
     toast.success('تم فتح صفحة التحويل');
   }
 
@@ -72,14 +77,14 @@ export function Converter() {
 
     // Build a printable HTML document from text
     const paragraphs = textContent.split('\n').map(line =>
-      line.trim() ? `<p style="margin:0 0 8px 0;">${line}</p>` : '<br/>'
+      line.trim() ? `<p style="margin:0 0 8px 0;">${escapeHtml(line)}</p>` : '<br/>'
     ).join('');
 
     const html = `<!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="UTF-8">
-  <title>${textFileName}</title>
+  <title>${escapeHtml(textFileName)}</title>
   <style>
     @page { size: A4; margin: 20mm; }
     body {
@@ -97,16 +102,15 @@ export function Converter() {
       padding-bottom: 8px;
     }
     .content { white-space: pre-wrap; }
-    .no-print { display: none; }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
 <body>
   <div class="no-print" style="padding:8px 16px;background:#1a5276;color:#fff;display:flex;justify-content:space-between;align-items:center;">
-    <span>${textFileName}</span>
+    <span>${escapeHtml(textFileName)}</span>
     <button onclick="window.print()" style="background:#fff;color:#1a5276;border:none;padding:6px 16px;border-radius:4px;cursor:pointer;font-size:14px;">طباعة / حفظ كـ PDF</button>
   </div>
-  <h1>${textFileName}</h1>
+  <h1>${escapeHtml(textFileName)}</h1>
   <div class="content">${paragraphs}</div>
 </body>
 </html>`;

@@ -8,8 +8,12 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+const numericId = parseInt(id, 10);
+if (isNaN(numericId) || numericId <= 0 || String(numericId) !== id) {
+return NextResponse.json({ error: 'Invalid payment ID' }, { status: 400 });
+}
     const payment = await prisma.payment.findUnique({
-      where: { id: parseInt(id) },
+      where: { id:numericId },
       include: {
         case: {
           select: {
@@ -38,37 +42,47 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await request.json();
+    const numericId = parseInt(id, 10);
+    if (isNaN(numericId) || numericId <= 0 || String(numericId) !== id) {
+      return NextResponse.json({ error: 'Invalid payment ID' }, { status: 400 });
+    }
 
+    // جلب بيانات الدفعة قبل التحديث لإعادة حساب paidAmount
+  
+    // تنظيف البيانات - فقط الحقول المسموح بتحديثها
     const { id: _id, createdAt: _ca, updatedAt: _ua, case: _case, ...updateData } = body;
     if (updateData.amount !== undefined && updateData.amount !== null) {
       updateData.amount = parseInt(String(updateData.amount));
+      if (isNaN(updateData.amount) || updateData.amount <= 0) {
+        return NextResponse.json({ error: 'Amount must be a positive number' }, { status: 400 });
+      }
     }
     if (updateData.date !== undefined) {
       updateData.date = toDateOrNull(updateData.date);
     }
     if (updateData.caseId !== undefined) {
-      updateData.caseId = updateData.caseId === '' || updateData.caseId === null
-        ? null
-        : parseInt(String(updateData.caseId));
+      updateData.caseId = updateData.caseId === '' ? null : updateData.caseId;
     }
-
     const payment = await prisma.$transaction(async (tx) => {
-      const oldPayment = await tx.payment.findUnique({ where: { id: parseInt(id) } });
-      if (!oldPayment) return null;
+      const oldPayment = await tx.payment.findUnique({
+        where: { id: numericId },
+      });
 
-      const updated = await tx.payment.update({
-        where: { id: parseInt(id) },
+      const updatedPayment = await tx.payment.update({
+        where: { id: numericId },
         data: updateData,
       });
 
-      // عند نقل الدفعة أو تغيير نوعها، أعد حساب رصيد القضية القديمة والجديدة معاً.
-      const affectedCaseIds = [...new Set(
-        [oldPayment.caseId, updated.caseId].filter((caseId): caseId is number => caseId !== null)
-      )];
+      const caseIds = new Set(
+        [oldPayment?.caseId, updatedPayment.caseId].filter(Boolean) as number[]
+      );
 
-      for (const caseId of affectedCaseIds) {
+      for (const caseId of caseIds) {
         const totalPaid = await tx.payment.aggregate({
-          where: { caseId, type: 'income' },
+          where: {
+            caseId,
+            type: 'income',
+          },
           _sum: { amount: true },
         });
         await tx.case.update({
@@ -77,12 +91,8 @@ export async function PUT(
         });
       }
 
-      return updated;
+      return updatedPayment;
     });
-
-    if (!payment) {
-      return NextResponse.json({ error: 'Payment not found' }, { status: 404 });
-    }
 
     return NextResponse.json(payment);
   } catch (error) {
@@ -98,15 +108,26 @@ export async function DELETE(
   try {
     const { id } = await params;
 
-    const result = await prisma.$transaction(async (tx) => {
-      const payment = await tx.payment.findUnique({ where: { id: parseInt(id) } });
-      if (!payment) return null;
+      const numericId = parseInt(id, 10);
+    if (isNaN(numericId) || numericId <= 0 || String(numericId) !== id) {
+      return NextResponse.json({ error: 'Invalid payment ID' }, { status: 400 });
+    }
 
-      await tx.payment.delete({ where: { id: parseInt(id) } });
+    await prisma.$transaction(async (tx) => {
+      const payment = await tx.payment.findUnique({
+        where: { id: numericId },
+      });
 
-      if (payment.caseId && payment.type === 'income') {
+      await tx.payment.delete({
+        where: { id: numericId },
+      });
+
+      if (payment?.caseId && payment.type === 'income') {
         const totalPaid = await tx.payment.aggregate({
-          where: { caseId: payment.caseId, type: 'income' },
+          where: {
+            caseId: payment.caseId,
+            type: 'income',
+          },
           _sum: { amount: true },
         });
         await tx.case.update({
@@ -114,14 +135,7 @@ export async function DELETE(
           data: { paidAmount: totalPaid._sum.amount || 0 },
         });
       }
-
-      return payment;
     });
-
-    if (!result) {
-      return NextResponse.json({ error: 'Payment not found' }, { status: 404 });
-    }
-
     return NextResponse.json({ message: 'Payment deleted' });
   } catch (error) {
     console.error('Error deleting payment:', error);

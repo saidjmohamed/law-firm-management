@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Component } from 'react';
+import React, { Component, useEffect } from 'react';
 import { useAppStore } from '@/lib/store';
 import { AppShell } from '@/components/app-shell';
 import { Dashboard } from '@/components/dashboard';
@@ -65,7 +65,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 onClick={this.handleReset}
-                className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold rounded-xl transition-all shadow-md flex items-center gap-2 text-sm"
+                className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl transition-all shadow-md flex items-center gap-2 text-sm"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>إعادة المحاولة</span>
@@ -90,7 +90,7 @@ function LoadingScreen() {
     <div dir="rtl" className="min-h-screen flex items-center justify-center bg-background text-foreground font-sans">
       <div className="flex flex-col items-center space-y-4">
         <div className="relative">
-          <Loader2 className="w-12 h-12 text-amber-500 animate-spin" />
+          <Loader2 className="w-12 h-12 text-primary animate-spin" />
         </div>
         <p className="text-sm font-medium text-muted-foreground animate-pulse">
           جاري تحميل منظومة إدارة مكتب المحاماة...
@@ -102,6 +102,12 @@ function LoadingScreen() {
 
 function AppContent() {
   const { activeSection } = useAppStore();
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [activeSection]);
 
   const renderactiveSection = () => {
     switch (activeSection) {
@@ -140,9 +146,9 @@ function AppContent() {
 
   return (
     <AppShell>
-      <main className="w-full h-full min-h-[calc(100vh-4rem)] bg-background">
+      <div className="w-full">
         {renderactiveSection()}
-      </main>
+      </div>
     </AppShell>
   );
 }

@@ -31,7 +31,7 @@ function escapeHtml(value: unknown): string {
   })[char] || char);
 }
 
-export function CasePrintButton({ caseData, parties, delays, sessions }: CasePrintProps) {
+export function CasePrintButton({ caseData, parties, delays, sessions, courtPhones }: CasePrintProps) {
   const [loading, setLoading] = React.useState(false);
   const { settings } = useSettings();
 
@@ -54,11 +54,11 @@ export function CasePrintButton({ caseData, parties, delays, sessions }: CasePri
         : '<div class="empty">لا توجد أطراف مسجلة</div>';
       const court = [caseData.councilName, caseData.courtName].filter(Boolean).join(' — ');
       const html = `<!DOCTYPE html>
-<html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>بطاقة المجلد — ${escapeHtml(caseData.caseNumber)}</title>
+<html dir="rtl" lang="ar"><head><meta charset="UTF-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><title>بطاقة المجلد — ${escapeHtml(caseData.caseNumber)}</title>
 <style>
 @page{size:A4 portrait;margin:9mm}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
-body{font-family:Tahoma,"Arial",sans-serif;color:#111;background:#fff;font-size:11.5px;line-height:1.5}
+body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,"Arial",sans-serif;color:#111;background:#fff;font-size:11.5px;line-height:1.6}
 .sheet{min-height:270mm;border:1.5px solid #111;padding:7mm;display:flex;flex-direction:column;gap:8px}\n.section{break-inside:avoid;page-break-inside:avoid}\n.head,.main-title{break-inside:avoid;page-break-inside:avoid}
 .head{text-align:center;border-bottom:3px double #111;padding:0 0 8px}
 .head h1{font-size:19px;margin:0 0 2px;font-weight:800}.head h2{font-size:12px;margin:0 0 3px;font-weight:600}
@@ -91,7 +91,7 @@ body{font-family:Tahoma,"Arial",sans-serif;color:#111;background:#fff;font-size:
 <div class="field"><span class="label">الولاية:</span><span class="value">${escapeHtml(wilayaName)}</span></div>
 <div class="field"><span class="label">الجهة:</span><span class="value">${escapeHtml(court)}</span></div>
 <div class="field"><span class="label">الغرفة / القسم:</span><span class="value">${escapeHtml(caseData.chamber)} ${caseData.chamberNumber ? ' — رقم '+escapeHtml(caseData.chamberNumber) : ''}</span></div>
-<div class="field"><span class="label">هاتف قاعة المحامين:</span><span class="value">${escapeHtml(caseData.barPhone)}</span></div>
+<div class="field"><span class="label">هاتف قاعة المحامين:</span><span class="value" dir="ltr">${escapeHtml(caseData.barPhone)}</span></div>${courtPhones ? `<div class="field"><span class="label">هواتف الجهة القضائية:</span><span class="value" dir="ltr">${escapeHtml(courtPhones)}</span></div>` : ''}
 </div></section>
 <section class="section"><div class="section-title">أطراف القضية</div>${partyHtml}</section>
 ${sessions.length ? `<section class="section"><div class="section-title">الجلسات المسجلة</div>${sessions.map((s, i) => `<div class="party-line"><b>الجلسة ${i + 1} — ${escapeHtml(formatDate(s.date))}${s.time ? '، ' + escapeHtml(s.time) : ''}</b><br>${[s.court, s.chamber, s.roomNumber ? 'القاعة ' + s.roomNumber : '', s.status, s.result, s.notes].filter(Boolean).map(escapeHtml).join(' — ')}</div>`).join('')}</section>` : ''}\n${delays.length ? `<section class="section"><div class="section-title">التأجيلات</div>${delays.map((d, i) => `<div class="party-line"><b>التأجيل ${i + 1} — ${escapeHtml(formatDate(d.delayDate))}</b><br>${[d.reason, d.notes].filter(Boolean).map(escapeHtml).join(' — ') || '—'}</div>`).join('')}</section>` : ''}\n${caseData.notes ? `<section class="section"><div class="section-title">ملاحظات مختصرة</div><div class="notes">${escapeHtml(caseData.notes)}</div></section>` : ''}
@@ -100,8 +100,15 @@ ${sessions.length ? `<section class="section"><div class="section-title">الج�
 
       const printWindow = window.open('', '_blank');
       if (printWindow) {
-        printWindow.onload = () => { printWindow.focus(); printWindow.print(); };
-        printWindow.document.write(html); printWindow.document.close();
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+        let printed = false;
+        const triggerPrint = () => { if (printed) return; printed = true; printWindow.focus(); printWindow.print(); };
+        if (printWindow.document.fonts && printWindow.document.fonts.ready) {
+          printWindow.document.fonts.ready.then(() => setTimeout(triggerPrint, 150)).catch(() => setTimeout(triggerPrint, 300));
+        }
+        setTimeout(triggerPrint, 900);
         toast.success('تم تجهيز بطاقة القضية للطباعة');
       } else {
         const blob = new Blob([html], { type: 'text/html;charset=utf-8' });

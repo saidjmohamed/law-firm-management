@@ -55,12 +55,12 @@ export function DelaysManager() {
   const { delays } = useDelays();
   const { cases } = useCases();
 
-  const now = new Date();
+  const startOfToday = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }, []);
 
   const filteredDelays = useMemo(() => {
     let filtered = [...delays];
     if (filterUpcoming) {
-      filtered = filtered.filter((d) => d.delayDate && new Date(d.delayDate) >= now);
+      filtered = filtered.filter((d) => d.delayDate && new Date(d.delayDate) >= startOfToday);
     }
     return filtered.sort((a, b) => {
       const da = a.delayDate ? new Date(a.delayDate as any).getTime() : 0;
@@ -103,6 +103,10 @@ export function DelaysManager() {
           toast.error('يرجى اختيار القضية');
           return;
         }
+        if (!formData.delayDate) {
+          toast.error('يرجى تحديد تاريخ التأجيل');
+          return;
+        }
         await createDelay({
           caseId: formData.caseId,
           delayDate: formData.delayDate,
@@ -126,6 +130,7 @@ export function DelaysManager() {
   async function handleDeleteDelay(id: number) {
     try {
       await deleteDelay(id);
+      await mutate('/api/cases');
       toast.success('تم حذف التأجيل');
     } catch (error) {
       console.error('Delete delay error:', error);
@@ -136,7 +141,7 @@ export function DelaysManager() {
   const isUpcoming = (date?: string | Date | null) => {
     if (!date) return false;
     const d = new Date(date);
-    return !isNaN(d.getTime()) && d >= now;
+    return !isNaN(d.getTime()) && d >= startOfToday;
   };
 
   return (
