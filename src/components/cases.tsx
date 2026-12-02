@@ -1235,7 +1235,7 @@ export function Cases() {
                             </span>
                           )}
                         </div>
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <div className="text-center p-1.5 bg-teal-50 dark:bg-teal-900/20 rounded">
                             <p className="text-[10px] text-muted-foreground">الأتعاب</p>
                             <p className="text-xs font-extrabold text-teal-700 dark:text-teal-400 tabular-nums">{formatCurrency(pFees)}</p>
@@ -1255,7 +1255,7 @@ export function Cases() {
                 </div>
               ) : null}
               {/* الإجمالي */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                 <div className="text-center p-3 bg-teal-50 dark:bg-teal-900/20 rounded-lg">
                   <p className="text-xs text-muted-foreground">إجمالي الأتعاب</p>
                   <p className="text-sm font-extrabold text-teal-700 dark:text-teal-400 tabular-nums">{formatCurrency(selectedCase.totalFees)}</p>

@@ -168,12 +168,23 @@ function CalendarMonthView() {
 
       <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
         <CardContent className="p-3 sm:p-4">
-          <div className="mb-2 grid grid-cols-7 gap-1.5" role="row">
-            {['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'].map(day => (
-              <div key={day} className="py-2 text-center text-xs font-semibold text-muted-foreground">{day}</div>
+          <div className="mb-1.5 grid grid-cols-7 gap-1 sm:gap-1.5" role="row">
+            {[
+              { full: 'السبت', short: 'سبت' },
+              { full: 'الأحد', short: 'أحد' },
+              { full: 'الإثنين', short: 'إثن' },
+              { full: 'الثلاثاء', short: 'ثلا' },
+              { full: 'الأربعاء', short: 'أرب' },
+              { full: 'الخميس', short: 'خمي' },
+              { full: 'الجمعة', short: 'جمع' },
+            ].map(day => (
+              <div key={day.full} className="py-1.5 text-center text-[10px] sm:text-xs font-semibold text-muted-foreground">
+                <span className="hidden sm:inline">{day.full}</span>
+                <span className="sm:hidden">{day.short}</span>
+              </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {days.map((day, index) => {
               if (day === null) return <div key={`empty-${index}`} className="min-h-[88px] sm:min-h-32 rounded-lg bg-muted/40" aria-hidden="true" />;
               const key = dateKey(day);
@@ -321,7 +332,7 @@ function CalendarMonthView() {
 export function CalendarView() {
   return (
     <Tabs defaultValue="calendar" dir="rtl" className="space-y-4">
-      <TabsList className="grid h-auto w-full grid-cols-3">
+      <TabsList className="grid h-auto w-full grid-cols-3 text-xs sm:text-sm">
         <TabsTrigger value="calendar" className="py-2">التقويم العام</TabsTrigger>
         <TabsTrigger value="sessions" className="py-2">الجلسات</TabsTrigger>
         <TabsTrigger value="deadlines" className="py-2">الآجال والتأجيلات</TabsTrigger>

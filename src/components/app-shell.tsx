@@ -210,14 +210,14 @@ export function AppShell({ children }: AppShellProps) {
           </div>
 
           <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
-            <div className="w-40 sm:w-64">
+            <div className="w-auto sm:w-64">
               <GlobalSearch />
             </div>
             <DailyTasksDialog />
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="min-h-[calc(100vh-68px)] min-w-0 flex-1 bg-background p-4 outline-none sm:p-6 lg:p-8">
+        <main id="main-content" tabIndex={-1} className="min-h-[calc(100vh-68px)] min-w-0 flex-1 bg-background p-3 outline-none sm:p-6 lg:p-8">
           <div className="mx-auto w-full max-w-7xl">
             {children}
           </div>

@@ -517,13 +517,13 @@ export function Dashboard() {
                   <BarChart
                     data={casesByNature.slice(0, 8)}
                     layout="vertical"
-                    margin={{ top: 6, right: 16, left: 8, bottom: 6 }}
+                    margin={{ top: 6, right: 8, left: 0, bottom: 6 }}
                   >
                     <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
                     <YAxis
                       type="category"
                       dataKey="nature"
-                      width={110}
+                      width={86}
                       tick={{ fontSize: 12 }}
                     />
                     <RechartsTooltip

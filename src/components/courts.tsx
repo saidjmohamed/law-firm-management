@@ -1296,14 +1296,14 @@ export function CourtsManager() {
                         <div className="flex-1 h-px bg-border" />
                       </div>
                     )}
-                    <div className="flex items-center justify-between p-2.5 rounded-lg border hover:bg-muted/50 transition-colors">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between p-2.5 rounded-lg border hover:bg-muted/50 transition-colors">
                       <div className="min-w-0 flex-1">
                         <p className="font-bold text-sm truncate">{c.name}</p>
                         {c.wilayaName && (
                           <p className="text-xs text-muted-foreground">{c.wilayaName}</p>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 flex-wrap justify-end shrink-0 mr-2">
+                      <div className="flex items-center gap-2 flex-wrap justify-start sm:justify-end">
                         {c.parsedPhones.map((phone: string, i: number) => (
                           <a
                             key={i}

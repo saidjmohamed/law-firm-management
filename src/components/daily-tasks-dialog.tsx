@@ -133,7 +133,7 @@ export function DailyTasksDialog() {
 
         <div className="space-y-4 py-2">
           {/* ملخص سريع */}
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <SummaryBox
               label="متأخرة"
               value={stats.overdue}

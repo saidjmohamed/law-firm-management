@@ -272,7 +272,7 @@ export function TasksManager() {
               مهمة جديدة
             </Button>
 
-            <div className="flex-1 min-w-[200px] relative">
+            <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] relative">
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="search"
@@ -285,8 +285,8 @@ export function TasksManager() {
             </div>
 
             {/* مبدّل العرض */}
-            <Tabs value={view} onValueChange={(v) => setView(v as any)}>
-              <TabsList>
+            <Tabs value={view} onValueChange={(v) => setView(v as any)} className="w-full sm:w-auto">
+              <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto">
                 <TabsTrigger value="list"><ListChecks className="w-4 h-4" /> قائمة</TabsTrigger>
                 <TabsTrigger value="table"><TableIcon className="w-4 h-4" /> جدول</TabsTrigger>
                 <TabsTrigger value="kanban"><LayoutGrid className="w-4 h-4" /> كانبان</TabsTrigger>

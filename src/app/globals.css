@@ -122,6 +122,10 @@
   * {
     border-color: var(--border);
   }
+  html, body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
   html {
     direction: rtl;
     text-rendering: optimizeLegibility;
