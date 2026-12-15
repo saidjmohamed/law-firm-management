@@ -865,6 +865,28 @@ export function Cases() {
               <span className="text-muted-foreground">الجهة القضائية: <strong className="font-semibold text-foreground">{[selectedCase.councilName, selectedCase.courtName].filter(Boolean).join(' — ') || 'غير محددة'}</strong></span>
               <span className="text-muted-foreground">المتبقي من الأتعاب: <strong className="font-semibold text-foreground">{formatCurrency(remaining)}</strong></span>
             </div>
+            {(selectedCase.judgment?.trim() || selectedCase.caseResult) &&
+              (selectedCase.status === 'جارية' || selectedCase.status === 'للجدولة') && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30">
+                  <p className="text-xs sm:text-sm font-medium text-amber-900 dark:text-amber-200">
+                    تم تسجيل منطوق حكم أو نتيجة لهذه القضية بينما حالتها ما زالت «{selectedCase.status}».
+                  </p>
+                  <Button
+                    size="sm"
+                    className="h-8 bg-amber-600 hover:bg-amber-700 text-white text-xs"
+                    onClick={async () => {
+                      try {
+                        await updateCase(selectedCase.id, { status: 'مفصول فيها' });
+                        toast.success('تم تحديث حالة القضية إلى «مفصول فيها»');
+                      } catch {
+                        toast.error('فشل في تحديث حالة القضية');
+                      }
+                    }}
+                  >
+                    تحديث الحالة إلى «مفصول فيها»
+                  </Button>
+                </div>
+              )}
           </CardContent>
         </Card>
 
@@ -1470,7 +1492,18 @@ export function Cases() {
                           الحالة: {c.status}
                         </span>
                       )}
+                      {(c.judgment?.trim() || c.caseResult) && (c.status === 'جارية' || c.status === 'للجدولة') && (
+                        <span className="inline-flex items-center rounded-full border border-amber-400 bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-200">
+                          حكم مسجّل — الحالة لم تُحدّث
+                        </span>
+                      )}
                     </div>
+
+                    {c.subject?.trim() && (
+                      <p className="text-sm font-semibold text-foreground/85 line-clamp-2">
+                        الموضوع: {c.subject}
+                      </p>
+                    )}
 
                     <div className="text-sm sm:text-base font-extrabold leading-relaxed text-foreground">
                       <span>الجهة القضائية: </span>
@@ -2110,6 +2143,23 @@ export function Cases() {
                     </SelectContent>
                   </Select>
                 </div>
+                {(formData.judgment?.trim() || formData.caseResult) &&
+                  (formData.status === 'جارية' || formData.status === 'للجدولة') && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 dark:border-amber-800 dark:bg-amber-950/30">
+                      <span className="text-xs text-amber-900 dark:text-amber-200">
+                        أدخلت منطوق حكم/نتيجة بينما الحالة «{formData.status}». هل تريد تغييرها إلى «مفصول فيها»؟
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-7 text-xs border-amber-400 text-amber-900 hover:bg-amber-100 dark:text-amber-200"
+                        onClick={() => setFormData({ ...formData, status: 'مفصول فيها' })}
+                      >
+                        تغيير إلى «مفصول فيها»
+                      </Button>
+                    </div>
+                  )}
                 <div>
                   <Label className="text-xs">ملاحظات</Label>
                   <Textarea

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { normalizeCaseNumber } from '@/lib/utils';
 import { AlertTriangle, X, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -217,11 +218,12 @@ export function findDuplicateCaseNumbers(
   excludeId?: number
 ): any[] {
   const duplicates: any[] = [];
-  if (!caseNumber?.trim()) return duplicates;
+  const normalizedTarget = normalizeCaseNumber(caseNumber);
+  if (!normalizedTarget) return duplicates;
 
   for (const c of existingCases) {
     if (excludeId && c.id === excludeId) continue;
-    if (c.caseNumber?.trim() === caseNumber.trim()) {
+    if (normalizeCaseNumber(c.caseNumber) === normalizedTarget) {
       duplicates.push(c);
     }
   }

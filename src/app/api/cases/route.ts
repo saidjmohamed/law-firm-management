@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { toDateOrNull } from '@/lib/date-utils';
+import { normalizeCaseNumber } from '@/lib/utils';
 
 export async function GET() {
   try {
@@ -26,16 +27,33 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    // كشف التكرارات - البحث عن قضية بنفس رقم القضية
-    if (body.caseNumber?.trim()) {
-      const existingCase = await prisma.case.findFirst({
+    // كشف التكرارات الذكي (مع توحيد الأصفار البادئة والأرقام مثل 26/01770 و 26/1770)
+    const normalizedInput = normalizeCaseNumber(body.caseNumber);
+    if (normalizedInput && !body.forceDuplicate) {
+      const existingCases = await prisma.case.findMany({
         where: {
-          caseNumber: body.caseNumber.trim(),
+          caseNumber: { not: '' },
+        },
+        select: {
+          id: true,
+          caseNumber: true,
+          subject: true,
         },
       });
+      const existingCase = existingCases.find(
+        (c) => normalizeCaseNumber(c.caseNumber) === normalizedInput
+      );
       if (existingCase) {
         return NextResponse.json(
-          { error: 'قضية بنفس الرقم موجودة بالفعل', duplicate: true, existingRecord: { id: existingCase.id, caseNumber: existingCase.caseNumber, subject: existingCase.subject } },
+          {
+            error: `قضية بنفس الرقم موجودة بالفعل (${existingCase.caseNumber})`,
+            duplicate: true,
+            existingRecord: {
+              id: existingCase.id,
+              caseNumber: existingCase.caseNumber,
+              subject: existingCase.subject,
+            },
+          },
           { status: 409 }
         );
       }

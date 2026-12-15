@@ -29,6 +29,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { WILAYAS } from '@/lib/constants';
+import { normalizeCaseNumber } from '@/lib/utils';
 type EntityType = 'party' | 'lawyer' | 'judicialBody' | 'case';
 
 interface DuplicateGroup {
@@ -137,12 +138,13 @@ export function DuplicateScanner() {
       }
     });
 
-    // 6. تكرار أرقام القضايا
+    // 6. تكرار أرقام القضايا (مع توحيد الأصفار البادئة والأرقام العربية مثل 26/01770 و 26/1770)
     const caseNumMap: Record<string, any[]> = {};
     cases?.forEach((c: any) => {
-      if (!c.caseNumber?.trim()) return;
-      if (!caseNumMap[c.caseNumber.trim()]) caseNumMap[c.caseNumber.trim()] = [];
-      caseNumMap[c.caseNumber.trim()].push(c);
+      const normalizedKey = normalizeCaseNumber(c.caseNumber);
+      if (!normalizedKey) return;
+      if (!caseNumMap[normalizedKey]) caseNumMap[normalizedKey] = [];
+      caseNumMap[normalizedKey].push(c);
     });
     Object.entries(caseNumMap).forEach(([key, items]) => {
       if (items.length > 1) {
@@ -278,6 +280,14 @@ export function DuplicateScanner() {
                           )}
                           {item.subject && (
                             <span className="text-xs text-muted-foreground truncate">{item.subject}</span>
+                          )}
+                          {(item.councilName || item.courtName) && (
+                            <span className="text-xs text-muted-foreground">
+                              {[item.councilName, item.courtName].filter(Boolean).join(' / ')}
+                            </span>
+                          )}
+                          {item.status && (
+                            <Badge variant="outline" className="text-[10px]">{item.status}</Badge>
                           )}
                           {item.wilayaId && (
                             <span className="text-xs text-muted-foreground">

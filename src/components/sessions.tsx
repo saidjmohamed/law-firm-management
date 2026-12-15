@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useSessions, createSession, updateSession, deleteSession } from '@/lib/api';
-import { SESSION_STATUSES, formatDate } from '@/lib/constants';
+import { useSessions, useCases, useDelays, createSession, updateSession, deleteSession } from '@/lib/api';
+import { SESSION_STATUSES } from '@/lib/constants';
+import { buildGoogleCalendarUrl, exportRowsToCsv } from '@/lib/utils';
 import { SelectWithCustom } from '@/components/ui/select-with-custom';
 import { useAppStore } from '@/lib/store';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,11 +24,12 @@ import { toast } from 'sonner';
 import {
   Plus,
   Calendar,
-  Clock,
-  MapPin,
   Pencil,
   Trash2,
   Filter,
+  Download,
+  CalendarPlus,
+  ExternalLink,
 } from 'lucide-react';
 
 interface Session {
@@ -44,6 +46,26 @@ interface Session {
   caseId?: number;
   createdAt?: Date;
   updatedAt?: Date;
+}
+
+type HearingSource = 'session' | 'first_session' | 'delay' | 'deliberation';
+
+interface UnifiedHearing {
+  uid: string;
+  source: HearingSource;
+  dateKey: string;
+  dateValue: string;
+  time?: string;
+  caseId?: number;
+  caseNumber?: string;
+  subject?: string;
+  court?: string;
+  chamber?: string;
+  roomNumber?: string;
+  status?: string;
+  result?: string;
+  notes?: string;
+  rawSession?: Session;
 }
 
 function getCalendarDateKey(value?: string | Date | null): string | null {
@@ -71,44 +93,168 @@ const STATUS_BADGE_CLASSES: Record<string, string> = {
   cancelled: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
 };
 
+const SOURCE_LABELS: Record<HearingSource, string> = {
+  session: 'جلسة مسجلة',
+  first_session: 'أول جلسة',
+  delay: 'تأجيل',
+  deliberation: 'مداولة',
+};
+
+const SOURCE_BADGE_CLASSES: Record<HearingSource, string> = {
+  session: 'bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800',
+  first_session: 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800',
+  delay: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
+  deliberation: 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800',
+};
+
 export function Sessions() {
   const { setSelectedCaseId, setActiveSection } = useAppStore();
   const [showForm, setShowForm] = useState(false);
   const [editingSession, setEditingSession] = useState<Session | null>(null);
   const [formData, setFormData] = useState<Partial<Session>>({});
   const [showAll, setShowAll] = useState(false);
+  const [sourceFilter, setSourceFilter] = useState<'all' | HearingSource>('all');
 
   const { sessions } = useSessions();
+  const { cases } = useCases();
+  const { delays } = useDelays();
 
   const todayStr = getCalendarDateKey(new Date())!;
 
-  // لا نحوّل تاريخ YYYY-MM-DD إلى UTC؛ التاريخ القضائي يوم محلي وليس لحظة زمنية.
+  // توحيد جميع المواعيد القضائية من: الجلسات المسجلة + أول جلسة + المداولات + التأجيلات المؤرخة
+  const unifiedHearings = useMemo<UnifiedHearing[]>(() => {
+    const items: UnifiedHearing[] = [];
+    const caseById = new Map<number, any>();
+    for (const c of cases || []) {
+      if (c.id) caseById.set(c.id, c);
+    }
+
+    // 1. الجلسات المسجلة يدوياً
+    for (const s of sessions || []) {
+      const dateKey = getCalendarDateKey(s.date as any) || 'بدون تاريخ';
+      const linkedCase = s.caseId ? caseById.get(s.caseId) : null;
+      const courtLabel =
+        s.court ||
+        [linkedCase?.councilName, linkedCase?.courtName].filter(Boolean).join(' / ') ||
+        undefined;
+      items.push({
+        uid: `session-${s.id}`,
+        source: 'session',
+        dateKey,
+        dateValue: (s.date as any) || '',
+        time: s.time,
+        caseId: s.caseId,
+        caseNumber: s.caseNumber || linkedCase?.caseNumber,
+        subject: linkedCase?.subject,
+        court: courtLabel,
+        chamber: s.chamber || linkedCase?.chamber,
+        roomNumber: s.roomNumber,
+        status: s.status || 'scheduled',
+        result: s.result,
+        notes: s.notes,
+        rawSession: s,
+      });
+    }
+
+    // 2. أول جلسة والمداولة من بطاقات القضايا غير المؤرشفة
+    for (const c of cases || []) {
+      const isArchived = c.status === 'مؤرشفة' || c.status === 'مفصول فيها';
+      const courtLabel = [c.councilName, c.courtName].filter(Boolean).join(' / ') || undefined;
+
+      const firstKey = getCalendarDateKey(c.firstSessionDate as any);
+      if (firstKey && (!isArchived || showAll)) {
+        items.push({
+          uid: `first-${c.id}-${firstKey}`,
+          source: 'first_session',
+          dateKey: firstKey,
+          dateValue: c.firstSessionDate,
+          caseId: c.id,
+          caseNumber: c.caseNumber,
+          subject: c.subject,
+          court: courtLabel,
+          chamber: c.chamber,
+          status: isArchived ? 'completed' : 'scheduled',
+        });
+      }
+
+      const delibKey = getCalendarDateKey(c.delibDate as any);
+      if (delibKey && (!isArchived || showAll)) {
+        items.push({
+          uid: `delib-${c.id}-${delibKey}`,
+          source: 'deliberation',
+          dateKey: delibKey,
+          dateValue: c.delibDate,
+          caseId: c.id,
+          caseNumber: c.caseNumber,
+          subject: c.subject,
+          court: courtLabel,
+          chamber: c.chamber,
+          status: isArchived ? 'completed' : 'scheduled',
+        });
+      }
+    }
+
+    // 3. التأجيلات المؤرخة
+    for (const d of delays || []) {
+      const delayKey = getCalendarDateKey(d.delayDate as any);
+      if (!delayKey) continue;
+      const linkedCase = d.caseId ? caseById.get(d.caseId) : null;
+      const courtLabel = [linkedCase?.councilName, linkedCase?.courtName].filter(Boolean).join(' / ') || undefined;
+      items.push({
+        uid: `delay-${d.id}`,
+        source: 'delay',
+        dateKey: delayKey,
+        dateValue: d.delayDate,
+        caseId: d.caseId,
+        caseNumber: linkedCase?.caseNumber || d.case?.caseNumber,
+        subject: linkedCase?.subject || d.case?.subject,
+        court: courtLabel,
+        chamber: linkedCase?.chamber,
+        status: 'postponed',
+        notes: [d.reason, d.notes].filter(Boolean).join(' — ') || undefined,
+      });
+    }
+
+    return items;
+  }, [sessions, cases, delays, showAll]);
+
+  const filteredBySource = useMemo(() => {
+    if (sourceFilter === 'all') return unifiedHearings;
+    return unifiedHearings.filter((item) => item.source === sourceFilter);
+  }, [unifiedHearings, sourceFilter]);
+
   const upcomingSessions = useMemo(() => {
-    return [...sessions]
-      .filter((session) => {
-        const key = getCalendarDateKey(session.date as any);
-        return Boolean(key && key >= todayStr && session.status !== 'completed' && session.status !== 'cancelled');
+    return [...filteredBySource]
+      .filter((item) => {
+        return (
+          item.dateKey !== 'بدون تاريخ' &&
+          item.dateKey >= todayStr &&
+          item.status !== 'completed' &&
+          item.status !== 'cancelled'
+        );
       })
       .sort((a, b) => {
-        const dateOrder = (getCalendarDateKey(a.date as any) || '').localeCompare(getCalendarDateKey(b.date as any) || '');
+        const dateOrder = a.dateKey.localeCompare(b.dateKey);
         return dateOrder || (a.time || '').localeCompare(b.time || '');
       });
-  }, [sessions, todayStr]);
+  }, [filteredBySource, todayStr]);
 
   const allSessionsSorted = useMemo(() => {
-    return [...sessions].sort((a, b) => {
-      const dateOrder = (getCalendarDateKey(b.date as any) || '').localeCompare(getCalendarDateKey(a.date as any) || '');
+    return [...filteredBySource].sort((a, b) => {
+      if (a.dateKey === 'بدون تاريخ' && b.dateKey !== 'بدون تاريخ') return 1;
+      if (b.dateKey === 'بدون تاريخ' && a.dateKey !== 'بدون تاريخ') return -1;
+      const dateOrder = b.dateKey.localeCompare(a.dateKey);
       return dateOrder || (a.time || '').localeCompare(b.time || '');
     });
-  }, [sessions]);
+  }, [filteredBySource]);
 
   const displaySessions = showAll ? allSessionsSorted : upcomingSessions;
 
   const groupedSessions = useMemo(() => {
-    const groups: Record<string, typeof displaySessions> = {};
-    for (const session of displaySessions) {
-      const key = getCalendarDateKey(session.date as any) || 'بدون تاريخ';
-      (groups[key] ||= []).push(session);
+    const groups: Record<string, UnifiedHearing[]> = {};
+    for (const item of displaySessions) {
+      const key = item.dateKey || 'بدون تاريخ';
+      (groups[key] ||= []).push(item);
     }
     return groups;
   }, [displaySessions]);
@@ -157,19 +303,41 @@ export function Sessions() {
     }
   }
 
-  const todaySessions = upcomingSessions.filter(s => getCalendarDateKey(s.date as any) === todayStr);
+  function handleExportCsv() {
+    if (displaySessions.length === 0) {
+      toast.error('لا توجد جلسات لتصديرها');
+      return;
+    }
+    exportRowsToCsv(
+      `جدول-الجلسات-${todayStr}.csv`,
+      ['التاريخ', 'الوقت', 'النوع', 'رقم القضية', 'الموضوع', 'الجهة القضائية', 'الغرفة/القسم', 'ملاحظات/سبب التأجيل'],
+      displaySessions.map((item) => [
+        item.dateKey,
+        item.time || '',
+        SOURCE_LABELS[item.source],
+        item.caseNumber || '',
+        item.subject || '',
+        item.court || '',
+        item.chamber || '',
+        item.notes || item.result || '',
+      ])
+    );
+    toast.success('تم تصدير جدول الجلسات (CSV)');
+  }
+
+  const todaySessions = upcomingSessions.filter((s) => s.dateKey === todayStr);
 
   return (
     <div className="space-y-4">
       {/* شريط الأدوات */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Button onClick={openAddForm} className="bg-teal-600 hover:bg-teal-700 shrink-0 h-10">
             <Plus className="w-4 h-4 ml-1" />
             إضافة جلسة
           </Button>
           <Button
-            variant={showAll ? "default" : "outline"}
+            variant={showAll ? 'default' : 'outline'}
             size="sm"
             onClick={() => setShowAll(!showAll)}
             className="h-10"
@@ -177,14 +345,43 @@ export function Sessions() {
             <Filter className="w-3 h-3 ml-1" />
             {showAll ? 'القادمة فقط' : 'عرض الكل'}
           </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportCsv}
+            className="h-10"
+          >
+            <Download className="w-3.5 h-3.5 ml-1" />
+            تصدير CSV
+          </Button>
         </div>
         <div className="flex-1" />
         <div className="text-sm text-muted-foreground">
           {showAll
-            ? `${sessions.length.toLocaleString('en-US')} جلسة`
-            : `${upcomingSessions.length.toLocaleString('en-US')} جلسة قادمة`
-          }
+            ? `${displaySessions.length.toLocaleString('en-US')} موعد قضائي`
+            : `${upcomingSessions.length.toLocaleString('en-US')} موعد قادم`}
         </div>
+      </div>
+
+      {/* فلاتر مصدر الموعد */}
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {([
+          { id: 'all', label: 'كل المصادر' },
+          { id: 'delay', label: 'التأجيلات' },
+          { id: 'first_session', label: 'أول جلسة' },
+          { id: 'deliberation', label: 'المداولات' },
+          { id: 'session', label: 'جلسات مسجلة' },
+        ] as const).map((tab) => (
+          <Button
+            key={tab.id}
+            variant={sourceFilter === tab.id ? 'default' : 'outline'}
+            size="sm"
+            className="h-8 text-xs"
+            onClick={() => setSourceFilter(tab.id)}
+          >
+            {tab.label}
+          </Button>
+        ))}
       </div>
 
       {/* تنبيه جلسات اليوم */}
@@ -193,40 +390,47 @@ export function Sessions() {
           <CardContent className="p-3">
             <div className="flex items-center gap-2 mb-2">
               <Calendar className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span className="text-sm font-bold text-teal-700 dark:text-teal-300">جلسات اليوم ({todaySessions.length.toLocaleString('en-US')})</span>
+              <span className="text-sm font-bold text-teal-700 dark:text-teal-300">
+                مواعيد اليوم ({todaySessions.length.toLocaleString('en-US')})
+              </span>
             </div>
             <div className="space-y-1.5">
-              {todaySessions.map((session) => (
+              {todaySessions.map((item) => (
                 <div
-                  key={session.id}
+                  key={item.uid}
                   role="button"
-                  tabIndex={session.caseId ? 0 : -1}
-                  aria-label={`فتح القضية المرتبطة بالجلسة ${session.caseNumber || ''}`}
+                  tabIndex={item.caseId ? 0 : -1}
+                  aria-label={`فتح القضية المرتبطة بالموعد ${item.caseNumber || ''}`}
                   className="flex items-center justify-between rounded-lg bg-white p-3 text-right transition-shadow hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-background"
                   onClick={() => {
-                    if (session.caseId) {
-                      setSelectedCaseId(session.caseId);
+                    if (item.caseId) {
+                      setSelectedCaseId(item.caseId);
                       setActiveSection('cases');
                     }
                   }}
                   onKeyDown={(event) => {
-                    if (session.caseId && (event.key === 'Enter' || event.key === ' ')) {
+                    if (item.caseId && (event.key === 'Enter' || event.key === ' ')) {
                       event.preventDefault();
-                      setSelectedCaseId(session.caseId);
+                      setSelectedCaseId(item.caseId);
                       setActiveSection('cases');
                     }
                   }}
                 >
                   <div className="min-w-0 flex-1">
-                    <span className="text-sm font-medium">{session.caseNumber || '—'}</span>
-                    <div className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
-                      {session.court && <span>{session.court}</span>}
-                      {session.chamber && <span>• {session.chamber}</span>}
-                      {session.time && <span>• {session.time}</span>}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-medium">{item.caseNumber || '—'}</span>
+                      <Badge variant="outline" className={`text-[10px] ${SOURCE_BADGE_CLASSES[item.source]}`}>
+                        {SOURCE_LABELS[item.source]}
+                      </Badge>
+                    </div>
+                    <div className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5 flex-wrap">
+                      {item.court && <span>{item.court}</span>}
+                      {item.chamber && <span>• {item.chamber}</span>}
+                      {item.time && <span>• {item.time}</span>}
                     </div>
                   </div>
-                  <Badge className={`${STATUS_BADGE_CLASSES[session.status || 'scheduled'] || ''} text-xs`}>
-                    {STATUS_LABELS[session.status || 'scheduled']}
+                  <Badge className={`${STATUS_BADGE_CLASSES[item.status || 'scheduled'] || ''} text-xs`}>
+                    {STATUS_LABELS[item.status || 'scheduled']}
                   </Badge>
                 </div>
               ))}
@@ -235,9 +439,9 @@ export function Sessions() {
         </Card>
       )}
 
-      {/* الجلسات مج.grouped */}
+      {/* المواعيد مجمّعة حسب التاريخ */}
       <div className="space-y-4">
-        {Object.entries(groupedSessions).map(([date, dateSessions]) => {
+        {Object.entries(groupedSessions).map(([date, dateHearings]) => {
           const sessionDate = date === 'بدون تاريخ' ? null : new Date(`${date}T12:00:00`);
           const isToday = date === todayStr;
           const isPast = date !== 'بدون تاريخ' && date < todayStr;
@@ -245,42 +449,124 @@ export function Sessions() {
             <div key={date}>
               <h3 className={`text-sm font-semibold mb-2 flex items-center gap-2 ${isToday ? 'text-teal-700 dark:text-teal-400' : isPast ? 'text-muted-foreground' : 'text-foreground'}`}>
                 <span>{isToday ? 'اليوم' : sessionDate ? <DateDisplay value={sessionDate} /> : 'بدون تاريخ'}</span>
-                <Badge variant="outline" className="text-[10px]">{dateSessions.length.toLocaleString('en-US')}</Badge>
+                <Badge variant="outline" className="text-[10px]">{dateHearings.length.toLocaleString('en-US')}</Badge>
               </h3>
               <div className="space-y-2">
-                {dateSessions.map((session) => (
-                  <Card key={session.id} className={`hover:shadow-sm transition-shadow ${isToday ? 'border-teal-200 dark:border-teal-800' : ''}`}>
-                    <CardContent className="p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-medium">{session.caseNumber || '—'}</span>
-                            <Badge className={`${STATUS_BADGE_CLASSES[session.status || 'scheduled'] || ''} text-xs`}>
-                              {STATUS_LABELS[session.status || 'scheduled']}
-                            </Badge>
+                {dateHearings.map((item) => {
+                  const gcalUrl = item.dateKey !== 'بدون تاريخ'
+                    ? buildGoogleCalendarUrl({
+                        title: `${SOURCE_LABELS[item.source]} — قضية ${item.caseNumber || 'بدون رقم'}`,
+                        date: item.dateKey,
+                        time: item.time,
+                        location: [item.court, item.chamber].filter(Boolean).join(' - '),
+                        details: [
+                          item.subject ? `الموضوع: ${item.subject}` : '',
+                          item.notes ? `التفاصيل: ${item.notes}` : '',
+                        ]
+                          .filter(Boolean)
+                          .join('\n'),
+                      })
+                    : null;
+
+                  return (
+                    <Card
+                      key={item.uid}
+                      className={`hover:shadow-sm transition-shadow ${isToday ? 'border-teal-200 dark:border-teal-800' : ''} ${item.caseId ? 'cursor-pointer' : ''}`}
+                      onClick={() => {
+                        if (item.caseId) {
+                          setSelectedCaseId(item.caseId);
+                          setActiveSection('cases');
+                        }
+                      }}
+                    >
+                      <CardContent className="p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-sm font-bold">{item.caseNumber || '—'}</span>
+                              <Badge variant="outline" className={`text-[11px] ${SOURCE_BADGE_CLASSES[item.source]}`}>
+                                {SOURCE_LABELS[item.source]}
+                              </Badge>
+                              {item.source === 'session' && (
+                                <Badge className={`${STATUS_BADGE_CLASSES[item.status || 'scheduled'] || ''} text-xs`}>
+                                  {STATUS_LABELS[item.status || 'scheduled']}
+                                </Badge>
+                              )}
+                            </div>
+                            {item.subject && (
+                              <p className="text-xs font-medium text-foreground/85 mt-1 truncate">
+                                {item.subject}
+                              </p>
+                            )}
+                            <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground flex-wrap">
+                              {item.court && <span>{item.court}</span>}
+                              {item.chamber && <span>• {item.chamber}</span>}
+                              {item.time && <span>• {item.time}</span>}
+                              {item.roomNumber && <span>• قاعة {item.roomNumber}</span>}
+                            </div>
+                            {item.notes && (
+                              <p className="text-xs mt-1 text-amber-700 dark:text-amber-400">
+                                {item.source === 'delay' ? `سبب التأجيل: ${item.notes}` : item.notes}
+                              </p>
+                            )}
+                            {item.result && (
+                              <p className="text-xs mt-1 text-muted-foreground">النتيجة: {item.result}</p>
+                            )}
                           </div>
-                          <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground flex-wrap">
-                            {session.court && <span>{session.court}</span>}
-                            {session.chamber && <span>• {session.chamber}</span>}
-                            {session.time && <span>• {session.time}</span>}
-                            {session.roomNumber && <span>• قاعة {(session.roomNumber).toLocaleString('en-US')}</span>}
+                          <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                            {gcalUrl && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-2 text-[11px] gap-1"
+                                asChild
+                              >
+                                <a href={gcalUrl} target="_blank" rel="noopener noreferrer" title="إضافة إلى تقويم قوقل">
+                                  <CalendarPlus className="w-3.5 h-3.5 text-teal-600" />
+                                  <span className="hidden sm:inline">تقويم قوقل</span>
+                                </a>
+                              </Button>
+                            )}
+                            {item.caseId && item.source !== 'session' && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7"
+                                title="فتح ملف القضية"
+                                onClick={() => {
+                                  setSelectedCaseId(item.caseId!);
+                                  setActiveSection('cases');
+                                }}
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </Button>
+                            )}
+                            {item.rawSession && (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7"
+                                  onClick={() => openEditForm(item.rawSession!)}
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 text-destructive"
+                                  onClick={() => item.rawSession?.id && handleDeleteSession(item.rawSession.id)}
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
+                              </>
+                            )}
                           </div>
-                          {session.result && (
-                            <p className="text-xs mt-1 text-muted-foreground">النتيجة: {session.result}</p>
-                          )}
                         </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditForm(session)}>
-                            <Pencil className="w-3 h-3" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => session.id && handleDeleteSession(session.id)}>
-                            <Trash2 className="w-3 h-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             </div>
           );
@@ -291,11 +577,11 @@ export function Sessions() {
             <CardContent className="p-8 text-center">
               <Calendar className="w-12 h-12 mx-auto text-muted-foreground/30 mb-3" />
               <p className="text-muted-foreground">
-                {showAll ? 'لا توجد جلسات مسجلة' : 'لا توجد جلسات قادمة'}
+                {showAll ? 'لا توجد مواعيد قضائية مسجلة' : 'لا توجد مواعيد قادمة'}
               </p>
               {!showAll && (
                 <Button variant="link" className="mt-2" onClick={() => setShowAll(true)}>
-                  عرض كل الجلسات
+                  عرض كل المواعيد
                 </Button>
               )}
             </CardContent>
@@ -303,7 +589,7 @@ export function Sessions() {
         )}
       </div>
 
-      {/* نافذة إضافة/تعديل */}
+      {/* نافذة إضافة/تعديل جلسة */}
       <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) resetForm(); }}>
         <DialogContent className="max-w-lg" dir="rtl">
           <DialogHeader>
@@ -372,6 +658,7 @@ export function Sessions() {
                     { value: 'الغرفة البحرية', label: 'الغرفة البحرية' },
                     { value: 'القسم المدني', label: 'القسم المدني' },
                     { value: 'قسم الجنح', label: 'قسم الجنح' },
+                    { value: 'قسم المخالفات', label: 'قسم المخالفات' },
                     { value: 'القسم الاستعجالي', label: 'القسم الاستعجالي' },
                     { value: 'قسم شؤون الأسرة', label: 'قسم شؤون الأسرة' },
                     { value: 'القسم الاجتماعي', label: 'القسم الاجتماعي' },

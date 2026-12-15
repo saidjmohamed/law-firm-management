@@ -249,7 +249,7 @@ export function ArchivesManager() {
       {archives.length > 0 ? (
         <div className="space-y-2">
           {archives.map((archive) => {
-            let data: { caseNumber?: string; subject?: string; courtName?: string } = {};
+            let data: { caseNumber?: string; subject?: string; councilName?: string; courtName?: string; chamber?: string; caseNature?: string } = {};
             try {
               data = JSON.parse(archive.caseData);
             } catch { /* ignore */ }
@@ -263,11 +263,19 @@ export function ArchivesManager() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <Archive className="w-4 h-4 text-gray-400" />
-                        <span className="text-sm font-medium">{data.caseNumber || '—'}</span>
+                        <span className="text-sm font-bold">{data.caseNumber || '—'}</span>
+                        {data.caseNature && (
+                          <Badge variant="secondary" className="text-[10px]">{data.caseNature}</Badge>
+                        )}
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1 truncate">{data.subject || '—'}</p>
+                      <p className="text-xs font-medium text-foreground/85 mt-1 truncate">الموضوع: {data.subject || 'غير محدد'}</p>
+                      {(data.councilName || data.courtName || data.chamber) && (
+                        <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                          {[data.councilName, data.courtName, data.chamber].filter(Boolean).join(' / ')}
+                        </p>
+                      )}
                     </div>
                     <div className="text-left mr-3">
                       <Badge variant="outline" className="text-xs"><DateDisplay value={archive.archiveDate} /></Badge>

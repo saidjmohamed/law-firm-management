@@ -167,7 +167,14 @@ export async function createDelay(data: Record<string, unknown>) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error('فشل في إنشاء الأجل');
+  if (!res.ok) {
+    let errMsg = 'فشل في إنشاء الأجل';
+    try {
+      const errBody = await res.json();
+      if (errBody?.error) errMsg = errBody.error;
+    } catch { /* ignore */ }
+    throw new Error(errMsg);
+  }
   const result = await res.json();
   await mutate('/api/delays');
   await mutate('/api/cases');
