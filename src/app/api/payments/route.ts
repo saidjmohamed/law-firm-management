@@ -40,6 +40,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid caseId' }, { status: 400 });
     }
 
+    if (numericCaseId !== null) {
+      const parent = await prisma.case.findUnique({ where: { id: numericCaseId }, select: { id: true } });
+      if (!parent) return NextResponse.json({ error: 'القضية المرتبطة غير موجودة' }, { status: 400 });
+    }
     const payment = await prisma.$transaction(async (tx) => {
     const payment = await tx.payment.create({
       data: {

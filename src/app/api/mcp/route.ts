@@ -512,7 +512,8 @@ function constantTimeEqual(a: string, b: string): boolean {
 }
 
 export async function POST(request: NextRequest) {
-  const authHeader = request.headers.get('x-api-key');
+  const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  const authHeader = request.headers.get('x-api-key') || bearer || null;
   // رفض الطلب إذا لم يُعرف MCP_API_KEY أو إذا لم يتطابق المفتاح
   if (!API_KEY || !authHeader || !constantTimeEqual(authHeader, API_KEY)) {
     return new Response(

@@ -44,6 +44,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const parent = await prisma.case.findUnique({ where: { id: numericCaseId }, select: { id: true } });
+    if (!parent) return NextResponse.json({ error: 'القضية المرتبطة غير موجودة' }, { status: 400 });
     const parsedDate = toDateOrNull(delayDate);
     if (!parsedDate) {
       return NextResponse.json(

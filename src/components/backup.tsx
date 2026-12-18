@@ -266,7 +266,8 @@ export function BackupManager() {
         for (const delay of data.delays) {
           const oldId = delay.id;
           const cleaned = cleanRecord(delay);
-          if (cleaned.caseId && caseIdMap.has(cleaned.caseId)) cleaned.caseId = caseIdMap.get(cleaned.caseId);
+          if (cleaned.caseId && !caseIdMap.has(cleaned.caseId)) continue;
+          if (cleaned.caseId) cleaned.caseId = caseIdMap.get(cleaned.caseId);
           const res = await fetch('/api/delays', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cleaned) });
           if (res.ok) {
             const created = await res.json().catch(() => null);
@@ -282,7 +283,8 @@ export function BackupManager() {
           const oldId = session.id;
           const cleaned = cleanRecord(session);
           cleaned.skipAutoTask = true;
-          if (cleaned.caseId && caseIdMap.has(cleaned.caseId)) cleaned.caseId = caseIdMap.get(cleaned.caseId);
+          if (cleaned.caseId && !caseIdMap.has(cleaned.caseId)) continue;
+          if (cleaned.caseId) cleaned.caseId = caseIdMap.get(cleaned.caseId);
           const res = await fetch('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cleaned) });
           if (res.ok) {
             const created = await res.json().catch(() => null);
@@ -296,9 +298,8 @@ export function BackupManager() {
       if (Array.isArray(data.payments)) {
         for (const payment of data.payments) {
           const cleaned = cleanRecord(payment);
-          if (cleaned.caseId && caseIdMap.has(cleaned.caseId)) {
-            cleaned.caseId = caseIdMap.get(cleaned.caseId);
-          }
+          if (cleaned.caseId && !caseIdMap.has(cleaned.caseId)) continue;
+          if (cleaned.caseId) cleaned.caseId = caseIdMap.get(cleaned.caseId);
           if (await postJson('/api/payments', cleaned)) importedCounts.payments++;
         }
       }
@@ -307,7 +308,8 @@ export function BackupManager() {
       if (Array.isArray(data.parties)) {
         for (const party of data.parties) {
           const cleaned = cleanRecord(party);
-          if (cleaned.caseId && caseIdMap.has(cleaned.caseId)) cleaned.caseId = caseIdMap.get(cleaned.caseId);
+          if (cleaned.caseId && !caseIdMap.has(cleaned.caseId)) continue;
+          if (cleaned.caseId) cleaned.caseId = caseIdMap.get(cleaned.caseId);
           if (cleaned.lawyerId && lawyerIdMap.has(cleaned.lawyerId)) cleaned.lawyerId = lawyerIdMap.get(cleaned.lawyerId);
           if (await postJson('/api/parties', cleaned)) importedCounts.parties++;
         }

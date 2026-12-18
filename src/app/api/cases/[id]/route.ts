@@ -10,7 +10,7 @@ const ALLOWED_FIELDS = [
   'caseNumber', 'subject', 'caseNature', 'litigationStage', 'origCaseNumber',
   'customStage', 'status', 'wilayaId', 'judiciaryType', 'courtLevel', 'courtId',
   'chamber', 'chamberNumber', 'councilName', 'courtName', 'totalFees',
-  'paidAmount', 'registrationDate', 'firstSessionDate', 'delibDate',
+  'registrationDate', 'firstSessionDate', 'delibDate',
   'judgmentDate', 'barPhone', 'lawyer', 'notes', 'judgment', 'caseResult',
 ];
 
@@ -21,7 +21,7 @@ function normalizeUpdateData(data: Record<string, any>): Record<string, any> {
   }
 
   // تحويل الأرقام
-  for (const f of ['wilayaId', 'totalFees', 'paidAmount', 'chamberNumber', 'courtId']) {
+  for (const f of ['wilayaId', 'totalFees', 'chamberNumber', 'courtId']) {
     if (out[f] !== undefined && out[f] !== null && out[f] !== '') {
       out[f] = parseInt(String(out[f]));
       if (isNaN(out[f])) delete out[f];

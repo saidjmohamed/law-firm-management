@@ -80,6 +80,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (data.relatedCaseId) {
+      const parent = await prisma.case.findUnique({ where: { id: Number(data.relatedCaseId) }, select: { id: true } });
+      if (!parent) return NextResponse.json({ error: 'القضية المرتبطة غير موجودة' }, { status: 400 });
+    }
     const task = await prisma.task.create({ data: data as any });
 
     return NextResponse.json(task, { status: 201 });

@@ -27,6 +27,13 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
+    if (!String(body.caseNumber || '').trim() && !String(body.subject || '').trim()) {
+      return NextResponse.json(
+        { error: 'يرجى إدخال رقم القضية أو موضوعها على الأقل' },
+        { status: 400 }
+      );
+    }
+
     // كشف التكرارات الذكي (مع توحيد الأصفار البادئة والأرقام مثل 26/01770 و 26/1770)
     const normalizedInput = normalizeCaseNumber(body.caseNumber);
     if (normalizedInput && !body.forceDuplicate) {
