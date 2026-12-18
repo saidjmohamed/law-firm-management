@@ -149,41 +149,41 @@ export function PaymentsManager() {
     <div className="space-y-4">
       {/* بطاقات الملخص */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Card>
+        <Card className="transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
                 <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">الإيرادات</p>
-                <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{formatCurrency(totalIncome)}</p>
+                <p className="text-xs font-medium text-muted-foreground">الإيرادات</p>
+                <p className="font-display text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{formatCurrency(totalIncome)}</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
                 <TrendingDown className="w-4 h-4 text-red-600 dark:text-red-400" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">المصروفات</p>
-                <p className="text-sm font-bold text-red-700 dark:text-red-400">{formatCurrency(totalExpense)}</p>
+                <p className="text-xs font-medium text-muted-foreground">المصروفات</p>
+                <p className="font-display text-xl font-bold tabular-nums text-red-700 dark:text-red-400">{formatCurrency(totalExpense)}</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-gold/40 transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center">
-                <DollarSign className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary">
+                <DollarSign className="h-5 w-5 text-gold" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">الصافي</p>
-                <p className={`text-sm font-bold ${netAmount >= 0 ? 'text-teal-700 dark:text-teal-400' : 'text-red-700 dark:text-red-400'}`}>{formatCurrency(netAmount)}</p>
+                <p className="text-xs font-medium text-muted-foreground">الصافي</p>
+                <p className={`font-display text-xl font-bold tabular-nums ${netAmount >= 0 ? 'text-primary' : 'text-red-700 dark:text-red-400'}`}>{formatCurrency(netAmount)}</p>
               </div>
             </div>
           </CardContent>
@@ -192,17 +192,17 @@ export function PaymentsManager() {
 
       {/* أزرار وفلاتر */}
       <div className="flex flex-col sm:flex-row gap-3">
-        <Button onClick={() => openAddForm('income')} className="bg-emerald-600 hover:bg-emerald-700 shrink-0">
-          <Plus className="w-4 h-4 ml-1" />
+        <Button onClick={() => openAddForm('income')} className="shrink-0 bg-emerald-600 shadow-soft hover:bg-emerald-700">
+          <Plus className="w-4 h-4 me-1" />
           إيراد
         </Button>
         <Button variant="outline" onClick={() => openAddForm('expense')} className="shrink-0 border-red-300 text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-400 dark:hover:bg-red-900/20">
-          <Plus className="w-4 h-4 ml-1" />
+          <Plus className="w-4 h-4 me-1" />
           مصروف
         </Button>
         <div className="flex-1" />
         <Select value={filterType} onValueChange={setFilterType}>
-          <SelectTrigger className="w-32">
+          <SelectTrigger className="w-32 rounded-xl">
             <SelectValue placeholder="النوع" />
           </SelectTrigger>
           <SelectContent>
@@ -211,15 +211,15 @@ export function PaymentsManager() {
             <SelectItem value="expense">مصروفات</SelectItem>
           </SelectContent>
         </Select>
-        <Input type="date" value={filterDateFrom} onChange={(e) => setFilterDateFrom(e.target.value)} className="w-full sm:w-40" />
-        <Input type="date" value={filterDateTo} onChange={(e) => setFilterDateTo(e.target.value)} className="w-40" />
+        <Input type="date" value={filterDateFrom} onChange={(e) => setFilterDateFrom(e.target.value)} className="w-full rounded-xl tabular-nums sm:w-40" />
+        <Input type="date" value={filterDateTo} onChange={(e) => setFilterDateTo(e.target.value)} className="w-40 rounded-xl tabular-nums" />
       </div>
 
       {/* قائمة المدفوعات */}
       <div className="space-y-2">
         {filteredPayments.length > 0 ? (
           filteredPayments.map((payment) => (
-            <Card key={payment.id} className="hover:shadow-sm transition-shadow">
+            <Card key={payment.id} className="transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
               <CardContent className="p-3">
                 <div className="flex items-center justify-between">
                   <div className="min-w-0 flex-1">
@@ -227,16 +227,16 @@ export function PaymentsManager() {
                       <Badge className={payment.type === 'income' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'}>
                         {payment.type === 'income' ? 'إيراد' : 'مصروف'}
                       </Badge>
-                      <Badge variant="outline" className="text-xs">{payment.category || '—'}</Badge>
-                      {payment.caseNumber && <span className="text-xs text-muted-foreground">قضية: {payment.caseNumber}</span>}
+                      <Badge variant="outline" className="border-gold/40 bg-gold/10 text-xs text-primary rounded-full">{payment.category || '—'}</Badge>
+                      {payment.caseNumber && <span className="text-xs tabular-nums text-muted-foreground">قضية: {payment.caseNumber}</span>}
                     </div>
                     {payment.notes && <p className="text-xs text-muted-foreground mt-1">{payment.notes}</p>}
                   </div>
-                  <div className="flex items-center gap-2 mr-2">
-                    <span className={`text-sm font-bold ${payment.type === 'income' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+                  <div className="flex items-center gap-2 ms-2">
+                    <span className={`font-display text-lg font-bold tabular-nums ${payment.type === 'income' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
                       {payment.type === 'income' ? '+' : '-'}{formatCurrency(payment.amount)}
                     </span>
-                    <Badge variant="outline" className="text-xs"><DateDisplay value={payment.date} /></Badge>
+                    <Badge variant="outline" className="text-xs tabular-nums rounded-full"><DateDisplay value={payment.date} /></Badge>
                     <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditForm(payment)}>
                       <Pencil className="w-3 h-3" />
                     </Button>
@@ -251,7 +251,7 @@ export function PaymentsManager() {
         ) : (
           <Card>
             <CardContent className="p-8 text-center">
-              <DollarSign className="w-12 h-12 mx-auto text-muted-foreground/30 mb-3" />
+              <DollarSign className="mx-auto mb-3 h-14 w-14 rounded-full bg-gold/10 p-3.5 text-gold" />
               <p className="text-muted-foreground">لا توجد مدفوعات مسجلة</p>
             </CardContent>
           </Card>
@@ -262,15 +262,15 @@ export function PaymentsManager() {
       <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) resetForm(); }}>
         <DialogContent className="max-w-lg" dir="rtl">
           <DialogHeader>
-            <DialogTitle>{editingPayment ? 'تعديل الدفعة' : 'إضافة دفعة جديدة'}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />{editingPayment ? 'تعديل الدفعة' : 'إضافة دفعة جديدة'}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <Label className="text-xs">النوع</Label>
+                <Label className="text-xs font-semibold">النوع</Label>
                 <Select value={formData.type || ''} onValueChange={(v) => setFormData({ ...formData, type: v })}>
-                  <SelectTrigger><SelectValue placeholder="اختر النوع" /></SelectTrigger>
+                  <SelectTrigger className="rounded-xl"><SelectValue placeholder="اختر النوع" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="income">إيراد</SelectItem>
                     <SelectItem value="expense">مصروف</SelectItem>
@@ -278,9 +278,9 @@ export function PaymentsManager() {
                 </Select>
               </div>
               <div>
-                <Label className="text-xs">الفئة</Label>
+                <Label className="text-xs font-semibold">الفئة</Label>
                 <Select value={formData.category || ''} onValueChange={(v) => setFormData({ ...formData, category: v === '_empty' ? '' : v })}>
-                  <SelectTrigger><SelectValue placeholder="اختر الفئة" /></SelectTrigger>
+                  <SelectTrigger className="rounded-xl"><SelectValue placeholder="اختر الفئة" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="_empty">—</SelectItem>
                     {PAYMENT_CATEGORIES.map((c) => (
@@ -291,8 +291,9 @@ export function PaymentsManager() {
               </div>
             </div>
             <div>
-              <Label className="text-xs">المبلغ (د.ج)</Label>
+              <Label className="text-xs font-semibold">المبلغ (د.ج)</Label>
               <Input
+                className="rounded-xl"
                 type="number"
                 value={formData.amount ?? ''}
                 onChange={(e) => setFormData({ ...formData, amount: e.target.value ? Number(e.target.value) : undefined })}
@@ -300,16 +301,18 @@ export function PaymentsManager() {
               />
             </div>
             <div>
-              <Label className="text-xs">رقم القضية</Label>
+              <Label className="text-xs font-semibold">رقم القضية</Label>
               <Input
+                className="rounded-xl"
                 value={formData.caseNumber || ''}
                 onChange={(e) => setFormData({ ...formData, caseNumber: e.target.value })}
                 placeholder="رقم القضية (اختياري)"
               />
             </div>
             <div>
-              <Label className="text-xs">التاريخ</Label>
+              <Label className="text-xs font-semibold">التاريخ</Label>
               <Input
+                className="rounded-xl"
                 type="date"
                 dir="ltr"
                 value={toDateInputValue(formData.date as any)}
@@ -317,8 +320,9 @@ export function PaymentsManager() {
               />
             </div>
             <div>
-              <Label className="text-xs">ملاحظات</Label>
+              <Label className="text-xs font-semibold">ملاحظات</Label>
               <Textarea
+                className="rounded-xl"
                 value={formData.notes || ''}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 placeholder="ملاحظات"
@@ -329,7 +333,7 @@ export function PaymentsManager() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>إلغاء</Button>
-            <Button onClick={savePayment} className="bg-teal-600 hover:bg-teal-700">حفظ</Button>
+            <Button onClick={savePayment} className="shadow-soft">حفظ</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

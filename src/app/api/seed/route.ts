@@ -335,7 +335,6 @@ export async function POST() {
       {
         success: false,
         message: 'حدث خطأ أثناء بذر البيانات',
-        error: error instanceof Error ? error.message : String(error),
       },
       { status: 500 }
     );

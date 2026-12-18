@@ -109,7 +109,7 @@ export async function createToken(): Promise<string> {
 export async function verifyToken(token: string): Promise<boolean> {
   if (!SECRET_KEY) return false;
   try {
-    const { payload } = await jwtVerify(token, SECRET_KEY);
+    const { payload } = await jwtVerify(token, SECRET_KEY, { algorithms: ['HS256'] });
     return payload.authenticated === true && payload.role === 'admin';
   } catch {
     return false;

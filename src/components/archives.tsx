@@ -108,7 +108,7 @@ export function ArchivesManager() {
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={() => setViewingArchive(null)}>
-            <ChevronLeft className="w-4 h-4 ml-1" />
+            <ChevronLeft className="w-4 h-4 me-1" />
             العودة
           </Button>
         </div>
@@ -116,14 +116,14 @@ export function ArchivesManager() {
         <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">{archiveData.caseNumber || '—'}</CardTitle>
-              <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400">مؤرشفة</Badge>
+              <CardTitle className="flex items-center gap-2 font-display text-xl font-bold tabular-nums"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />{archiveData.caseNumber || '—'}</CardTitle>
+              <Badge className="bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-400 rounded-full">مؤرشفة</Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm">{archiveData.subject || '—'}</p>
+            <p className="text-sm font-medium">{archiveData.subject || '—'}</p>
 
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-2 gap-3 text-sm [&>div]:rounded-xl [&>div]:bg-muted/40 [&>div]:p-3">
               {archiveData.caseNature && (
                 <div>
                   <p className="text-xs text-muted-foreground">طبيعة القضية</p>
@@ -157,13 +157,13 @@ export function ArchivesManager() {
               {archiveData.totalFees != null && (
                 <div>
                   <p className="text-xs text-muted-foreground">الأتعاب</p>
-                  <p className="font-medium">{(archiveData.totalFees).toLocaleString('en-US')} د.ج</p>
+                  <p className="font-display text-base font-bold tabular-nums">{(archiveData.totalFees).toLocaleString('en-US')} د.ج</p>
                 </div>
               )}
             </div>
 
             {archiveData.judgment && (
-              <div className="p-3 bg-muted/50 rounded-lg">
+              <div className="rounded-xl border-s-4 border-gold bg-muted/50 p-3">
                 <p className="text-xs text-muted-foreground mb-1">منطوق الحكم</p>
                 <p className="text-sm whitespace-pre-wrap">{archiveData.judgment}</p>
               </div>
@@ -176,7 +176,7 @@ export function ArchivesManager() {
                 <div className="space-y-1">
                   {archiveData.parties.map((p: { role?: string; name?: string }, i: number) => (
                     <div key={i} className="flex items-center gap-2 text-sm">
-                      <Badge variant="outline" className="text-xs">{p.role || '—'}</Badge>
+                      <Badge variant="outline" className="text-xs rounded-full">{p.role || '—'}</Badge>
                       <span>{p.name || '—'}</span>
                     </div>
                   ))}
@@ -188,9 +188,9 @@ export function ArchivesManager() {
               <Button
                 variant="outline"
                 onClick={() => selectedArchive?.id && setRestoreConfirm(selectedArchive.id)}
-                className="text-teal-700 border-teal-300 hover:bg-teal-50 dark:text-teal-400 dark:border-teal-700 dark:hover:bg-teal-900/20"
+                className="border-gold/50 text-primary hover:bg-gold/10"
               >
-                <RotateCcw className="w-4 h-4 ml-1" />
+                <RotateCcw className="w-4 h-4 me-1" />
                 استعادة
               </Button>
               <Button
@@ -198,7 +198,7 @@ export function ArchivesManager() {
                 size="sm"
                 onClick={() => selectedArchive?.id && setDeleteConfirm(selectedArchive.id)}
               >
-                <Trash2 className="w-3 h-3 ml-1" />
+                <Trash2 className="w-3 h-3 me-1" />
                 حذف الأرشيف
               </Button>
             </div>
@@ -209,7 +209,7 @@ export function ArchivesManager() {
         <AlertDialog open={restoreConfirm !== null} onOpenChange={() => setRestoreConfirm(null)}>
           <AlertDialogContent dir="rtl">
             <AlertDialogHeader>
-              <AlertDialogTitle>تأكيد الاستعادة</AlertDialogTitle>
+              <AlertDialogTitle className="flex items-center gap-2 font-display text-lg font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />تأكيد الاستعادة</AlertDialogTitle>
               <AlertDialogDescription>
                 سيتم استعادة القضية وتغيير حالتها إلى &quot;جارية&quot;.
               </AlertDialogDescription>
@@ -227,7 +227,7 @@ export function ArchivesManager() {
         <AlertDialog open={deleteConfirm !== null} onOpenChange={() => setDeleteConfirm(null)}>
           <AlertDialogContent dir="rtl">
             <AlertDialogHeader>
-              <AlertDialogTitle>حذف الأرشيف</AlertDialogTitle>
+              <AlertDialogTitle className="flex items-center gap-2 font-display text-lg font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />حذف الأرشيف</AlertDialogTitle>
               <AlertDialogDescription>
                 سيتم حذف الأرشيف نهائياً. القضية ستبقى في النظام بحالة &quot;مؤرشفة&quot;.
               </AlertDialogDescription>
@@ -257,17 +257,17 @@ export function ArchivesManager() {
             return (
               <Card
                 key={archive.id}
-                className="cursor-pointer hover:shadow-md transition-shadow"
+                className="cursor-pointer transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40"
                 onClick={() => setViewingArchive(archive.id ?? null)}
               >
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <Archive className="w-4 h-4 text-gray-400" />
-                        <span className="text-sm font-bold">{data.caseNumber || '—'}</span>
+                        <Archive className="h-9 w-9 shrink-0 rounded-full bg-slate-100 p-2 text-slate-500 dark:bg-slate-800/60 dark:text-slate-400" />
+                        <span className="text-sm font-bold tabular-nums">{data.caseNumber || '—'}</span>
                         {data.caseNature && (
-                          <Badge variant="secondary" className="text-[10px]">{data.caseNature}</Badge>
+                          <Badge variant="secondary" className="border border-gold/40 bg-gold/10 text-[10px] text-primary rounded-full">{data.caseNature}</Badge>
                         )}
                       </div>
                       <p className="text-xs font-medium text-foreground/85 mt-1 truncate">الموضوع: {data.subject || 'غير محدد'}</p>
@@ -277,8 +277,8 @@ export function ArchivesManager() {
                         </p>
                       )}
                     </div>
-                    <div className="text-left mr-3">
-                      <Badge variant="outline" className="text-xs"><DateDisplay value={archive.archiveDate} /></Badge>
+                    <div className="text-end ms-3">
+                      <Badge variant="outline" className="text-xs tabular-nums rounded-full"><DateDisplay value={archive.archiveDate} /></Badge>
                     </div>
                   </div>
                 </CardContent>
@@ -289,7 +289,7 @@ export function ArchivesManager() {
       ) : (
         <Card>
           <CardContent className="p-8 text-center">
-            <Archive className="w-12 h-12 mx-auto text-muted-foreground/30 mb-3" />
+            <Archive className="mx-auto mb-3 h-14 w-14 rounded-full bg-gold/10 p-3.5 text-gold" />
             <p className="text-muted-foreground">لا توجد قضايا مؤرشفة</p>
           </CardContent>
         </Card>

@@ -32,7 +32,11 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { caseId, role, side, name, phone, lawyerName, lawyerPhone, totalFees, paidAmount, phone2, address, wilaya, nationalId, contactNotes, lawyerId } = body;
+    const { caseId: rawCaseId, role, side, name, phone, lawyerName, lawyerPhone, totalFees, paidAmount, phone2, address, wilaya, nationalId, contactNotes, lawyerId } = body;
+    const caseId = parseInt(String(rawCaseId), 10);
+    if (Number.isNaN(caseId)) {
+      return NextResponse.json({ error: 'Invalid caseId' }, { status: 400 });
+    }
 
     const party = await prisma.party.create({
       data: {
@@ -44,8 +48,8 @@ export async function POST(request: NextRequest) {
         lawyerName: lawyerName ?? '',
         lawyerPhone: lawyerPhone ?? '',
         lawyerId: lawyerId ? Number(lawyerId) : null,
-        totalFees: totalFees ?? 0,
-        paidAmount: paidAmount ?? 0,
+        totalFees: parseInt(String(totalFees ?? 0), 10) || 0,
+        paidAmount: parseInt(String(paidAmount ?? 0), 10) || 0,
         phone2: phone2 ?? '',
         address: address ?? null,
         wilaya: wilaya ?? 16,

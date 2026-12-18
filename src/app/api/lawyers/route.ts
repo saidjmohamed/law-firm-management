@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { name, phone, phone2, email, address, wilaya, barNumber, barAssociation, specialty, source, notes } = body;
 
-    if (!name) {
+    if (typeof name !== 'string' || !name.trim()) {
       return NextResponse.json({ error: 'اسم المحامي مطلوب' }, { status: 400 });
     }
 
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       }
 
       // البحث عن محامي بنفس رقم القيد
-      if (barNumber?.trim()) {
+      if (typeof barNumber === 'string' && barNumber.trim()) {
         const existingByBarNumber = await prisma.lawyer.findFirst({
           where: {
             barNumber: barNumber.trim(),
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
         address: address || '',
         wilaya: wilaya ?? 16,
         barNumber: barNumber || '',
-        barAssociation: barAssociation?.trim() || '',
+        barAssociation: typeof barAssociation === 'string' ? barAssociation.trim() : '',
         specialty: specialty || '',
         source: source || 'manual',
         notes: notes || '',

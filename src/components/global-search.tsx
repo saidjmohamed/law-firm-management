@@ -131,37 +131,38 @@ export function GlobalSearch() {
       {/* زر البحث */}
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg border border-input bg-background text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors w-auto sm:w-full"
+        className="flex w-auto items-center gap-2 rounded-xl border border-border/70 bg-card/80 px-2.5 py-2 text-sm text-muted-foreground shadow-soft transition-all duration-200 hover:border-gold/50 hover:bg-gold/10 hover:text-foreground sm:w-full sm:px-3 sm:py-1.5"
       >
-        <Search className="w-3.5 h-3.5 shrink-0" />
-        <span className="hidden xs:inline sm:inline flex-1 text-right">بحث...</span>
-        <kbd className="pointer-events-none hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+        <Search className="h-4 w-4 shrink-0 text-gold" />
+        <span className="hidden xs:inline sm:inline flex-1 text-start">بحث...</span>
+        <kbd className="pointer-events-none hidden h-5 select-none items-center gap-1 rounded-md border border-gold/40 bg-gold/10 px-1.5 font-mono text-[10px] font-medium tabular-nums text-primary sm:inline-flex">
           <span className="text-xs">Ctrl</span>K
         </kbd>
       </button>
 
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="ابحث في القضايا والأطراف والجلسات والهيئات القضائية..." />
+        <CommandInput className="text-base" placeholder="ابحث في القضايا والأطراف والجلسات والهيئات القضائية..." />
         <CommandList>
-          <CommandEmpty>لا توجد نتائج مطابقة</CommandEmpty>
+          <CommandEmpty className="py-10 text-center text-sm text-muted-foreground">لا توجد نتائج مطابقة</CommandEmpty>
 
           {/* القضايا */}
           {caseItems.length > 0 && (
-            <CommandGroup heading="القضايا">
+            <CommandGroup heading="القضايا" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-gold">
               {caseItems.map(item => (
                 <CommandItem
                   key={`case-${item.id}`}
                   value={item.value}
+                  className="rounded-xl px-2.5 py-2.5 data-[selected=true]:bg-gold/10"
                   onSelect={() => handleSelect('case', item.id)}
                 >
-                  <Briefcase className="w-4 h-4 ml-2 shrink-0 text-teal-600" />
+                  <Briefcase className="me-2 h-8 w-8 shrink-0 rounded-lg bg-primary p-2 text-gold" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{item.title}</p>
+                    <p className="truncate text-sm font-semibold tabular-nums">{item.title}</p>
                     {item.subtitle && (
                       <p className="text-xs text-muted-foreground truncate">{item.subtitle}</p>
                     )}
                   </div>
-                  <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">قضية</span>
+                  <span className="shrink-0 rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 text-[10px] font-medium text-primary">قضية</span>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -169,21 +170,22 @@ export function GlobalSearch() {
 
           {/* الجلسات */}
           {sessionItems.length > 0 && (
-            <CommandGroup heading="الجلسات">
+            <CommandGroup heading="الجلسات" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-gold">
               {sessionItems.map(item => (
                 <CommandItem
                   key={`session-${item.id}`}
                   value={item.value}
+                  className="rounded-xl px-2.5 py-2.5 data-[selected=true]:bg-gold/10"
                   onSelect={() => handleSelect('session', item.caseId)}
                 >
-                  <Calendar className="w-4 h-4 ml-2 shrink-0 text-amber-600" />
+                  <Calendar className="me-2 h-8 w-8 shrink-0 rounded-lg bg-amber-100 p-2 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{item.title}</p>
+                    <p className="truncate text-sm font-semibold tabular-nums">{item.title}</p>
                     {item.subtitle && (
                       <p className="text-xs text-muted-foreground truncate">{item.subtitle}</p>
                     )}
                   </div>
-                  <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">جلسة</span>
+                  <span className="shrink-0 rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 text-[10px] font-medium text-primary">جلسة</span>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -191,21 +193,22 @@ export function GlobalSearch() {
 
           {/* الهيئات القضائية */}
           {courtItems.length > 0 && (
-            <CommandGroup heading="الهيئات القضائية">
+            <CommandGroup heading="الهيئات القضائية" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-gold">
               {courtItems.map(item => (
                 <CommandItem
                   key={`court-${item.id}`}
                   value={item.value}
+                  className="rounded-xl px-2.5 py-2.5 data-[selected=true]:bg-gold/10"
                   onSelect={() => handleSelect('court', item.id)}
                 >
-                  <Scale className="w-4 h-4 ml-2 shrink-0 text-purple-600" />
+                  <Scale className="me-2 h-8 w-8 shrink-0 rounded-lg bg-gold/10 p-2 text-primary" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{item.title}</p>
+                    <p className="truncate text-sm font-semibold tabular-nums">{item.title}</p>
                     {item.subtitle && (
                       <p className="text-xs text-muted-foreground truncate">{item.subtitle}</p>
                     )}
                   </div>
-                  <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">هيئة</span>
+                  <span className="shrink-0 rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 text-[10px] font-medium text-primary">هيئة</span>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -213,42 +216,44 @@ export function GlobalSearch() {
 
           {/* المحامون */}
           {lawyerItems.length > 0 && (
-            <CommandGroup heading="المحامون">
+            <CommandGroup heading="المحامون" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-gold">
               {lawyerItems.map(item => (
                 <CommandItem
                   key={`lawyer-${item.id}`}
                   value={item.value}
+                  className="rounded-xl px-2.5 py-2.5 data-[selected=true]:bg-gold/10"
                   onSelect={() => handleSelect('lawyer', item.id)}
                 >
-                  <BookOpen className="w-4 h-4 ml-2 shrink-0 text-indigo-600" />
+                  <BookOpen className="me-2 h-8 w-8 shrink-0 rounded-lg bg-emerald-100 p-2 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{item.title}</p>
+                    <p className="truncate text-sm font-semibold tabular-nums">{item.title}</p>
                     {item.subtitle && (
                       <p className="text-xs text-muted-foreground truncate">{item.subtitle}</p>
                     )}
                   </div>
-                  <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">محامي</span>
+                  <span className="shrink-0 rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 text-[10px] font-medium text-primary">محامي</span>
                 </CommandItem>
               ))}
             </CommandGroup>
           )}
 
           {/* وصول سريع */}
-          <CommandSeparator />
-          <CommandGroup heading="وصول سريع">
+          <CommandSeparator className="bg-gold/30" />
+          <CommandGroup heading="وصول سريع" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-gold">
             {quickItems.map(qr => {
               const Icon = qr.icon;
               return (
                 <CommandItem
                   key={qr.section}
                   value={`${qr.label} ${qr.keywords}`}
+                  className="rounded-xl px-2.5 py-2.5 data-[selected=true]:bg-gold/10"
                   onSelect={() => {
                     setOpen(false);
                     setActiveSection(qr.section);
                   }}
                 >
-                  <Icon className="w-4 h-4 ml-2 shrink-0" />
-                  <span>{qr.label}</span>
+                  <Icon className="me-2 h-8 w-8 shrink-0 rounded-lg bg-gold/10 p-2 text-primary" />
+                  <span className="font-medium">{qr.label}</span>
                 </CommandItem>
               );
             })}

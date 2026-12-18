@@ -33,21 +33,30 @@ export async function middleware(request: NextRequest) {
   }
 
   if (
-    pathname.startsWith("/api/auth") ||
-    pathname.startsWith("/api/mcp")
+    pathname === "/api/auth" || pathname.startsWith("/api/auth/") ||
+    pathname === "/api/mcp" || pathname.startsWith("/api/mcp/")
   ) {
     return NextResponse.next();
   }
 
+  // الملفات الثابتة فقط خارج /api — حتى لا يتجاوز مسار API ينتهي بامتداد ملف المصادقة
   if (
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/favicon") ||
-    /\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff|woff2|ttf|json|webmanifest)$/i.test(pathname)
+    !pathname.startsWith("/api/") && (
+      pathname.startsWith("/_next") ||
+      pathname.startsWith("/favicon") ||
+      /\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff|woff2|ttf|json|webmanifest)$/i.test(pathname)
+    )
   ) {
     return NextResponse.next();
   }
 
   if (!hasAuth) {
+    // طلبات API تتلقى 401 JSON بدل إعادة توجيه HTML لصفحة الدخول
+    if (pathname.startsWith("/api/")) {
+      const response = NextResponse.json({ error: "غير مصرّح" }, { status: 401 });
+      if (authToken) response.cookies.delete("lawfirm-auth");
+      return response;
+    }
     const response = NextResponse.redirect(new URL("/login", request.url));
     if (authToken) {
       response.cookies.delete("lawfirm-auth");

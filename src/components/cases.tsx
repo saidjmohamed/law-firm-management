@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { useCases, useParties, useDelays, useSessions, useJudicialBodies, useLawyers, useTasks, createCase, updateCase, deleteCase as apiDeleteCase, createParty, updateParty as apiUpdateParty, deleteParty as apiDeleteParty, createDelay, updateDelay as apiUpdateDelay, deleteDelay as apiDeleteDelay, createJudicialBody, createArchive } from '@/lib/api';
 import { mutate } from 'swr';
-import { formatCurrency, STATUS_COLORS, CASE_NATURES, CASE_STATUSES, LITIGATION_STAGES, PARTY_ROLES, JUDICIAL_CHAMBERS, WILAYAS, JUDICIARY_TYPES, ORDINARY_COURT_LEVELS, ADMIN_COURT_LEVELS, CHAMBER_NUMBERS, formatDate } from '@/lib/constants';
+import { formatCurrency, CASE_NATURES, CASE_STATUSES, LITIGATION_STAGES, PARTY_ROLES, JUDICIAL_CHAMBERS, WILAYAS, JUDICIARY_TYPES, ORDINARY_COURT_LEVELS, ADMIN_COURT_LEVELS, CHAMBER_NUMBERS, formatDate } from '@/lib/constants';
 import { CasePrintButton } from '@/components/case-print';
 import { CaseAnnouncementButton } from '@/components/case-announcement';
 import { CaseMarkdownExportButton } from '@/components/case-markdown-export';
@@ -169,9 +169,17 @@ interface JudicialBodyType {
 // Status border colors for case cards
 const STATUS_BORDER_COLORS: Record<string, string> = {
   'جارية': 'border-r-emerald-500',
-  'مؤرشفة': 'border-r-gray-400',
+  'مؤرشفة': 'border-r-slate-400 dark:border-r-slate-600',
   'للجدولة': 'border-r-amber-500',
-  'مفصول فيها': 'border-r-sky-500',
+  'مفصول فيها': 'border-r-primary',
+};
+
+// لغة ألوان موحّدة لحالات القضية: جارية زمردي، للجدولة كهرماني، مفصول فيها كحلي، مؤرشفة رمادي مزرقّ
+const STATUS_BADGE_COLORS: Record<string, string> = {
+  'جارية': 'border border-emerald-300/70 bg-emerald-100 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
+  'للجدولة': 'border border-amber-300/70 bg-amber-100 text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  'مفصول فيها': 'border border-primary/25 bg-primary/10 text-primary dark:border-primary/40 dark:bg-primary/20',
+  'مؤرشفة': 'border border-slate-300/70 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400',
 };
 
 interface PartyRow {
@@ -203,15 +211,19 @@ const emptyDelay = (): DelayRow => ({
 
 function CasesSkeleton() {
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Skeleton className="h-10 flex-1 rounded-lg" />
-        <Skeleton className="h-10 w-full sm:w-40 rounded-lg" />
-        <Skeleton className="h-10 w-full sm:w-40 rounded-lg" />
+    <div className="space-y-4" aria-busy="true">
+      <div className="space-y-2">
+        <Skeleton className="h-3 w-24 rounded-full" />
+        <Skeleton className="h-9 w-48 rounded-xl" />
+      </div>
+      <div className="flex flex-col sm:flex-row gap-3 rounded-2xl border border-border/60 bg-card p-3 shadow-card">
+        <Skeleton className="h-11 flex-1 rounded-xl" />
+        <Skeleton className="h-11 w-full sm:w-40 rounded-xl" />
+        <Skeleton className="h-11 w-full sm:w-40 rounded-xl" />
       </div>
       <div className="space-y-2">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Card key={i} className="overflow-hidden">
+          <Card key={i} className="overflow-hidden border-r-[5px] border-r-gold/40 shadow-card">
             <CardContent className="p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 space-y-2">
@@ -827,47 +839,47 @@ export function Cases() {
       {view === 'detail' && selectedCase ? (
         <div className="space-y-4">
         <div className="flex items-center gap-2 mb-4">
-          <Button variant="ghost" size="sm" onClick={() => { setView('list'); setSelectedCaseId(null); }} className="touch-target">
+          <Button variant="ghost" size="sm" onClick={() => { setView('list'); setSelectedCaseId(null); }} className="touch-target rounded-xl text-muted-foreground hover:bg-gold/10 hover:text-foreground">
             <ChevronRight className="w-4 h-4 ml-1" />
             العودة للقائمة
           </Button>
         </div>
 
-        <Card className="overflow-hidden border-primary/20 shadow-sm">
+        <Card className="relative overflow-hidden border-gold/30 shadow-card before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-gold before:content-['']">
           <CardContent className="space-y-4 p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-muted-foreground">بطاقة ملف القضية</p>
-                <h2 className="mt-1 break-words text-xl font-extrabold tracking-tight text-foreground">{selectedCase.caseNumber || 'قضية دون رقم'}</h2>
+                <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-gold"><span className="h-px w-6 bg-gold" aria-hidden="true" />بطاقة ملف القضية</p>
+                <h2 className="mt-1.5 break-words font-display text-2xl font-bold leading-snug tracking-tight text-foreground tabular-nums sm:text-3xl">{selectedCase.caseNumber || 'قضية دون رقم'}</h2>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">{selectedCase.subject || 'لم يُسجل موضوع القضية بعد'}</p>
               </div>
-              <Badge className={STATUS_COLORS[selectedCase.status || ''] || ''}>{selectedCase.status || 'الحالة غير محددة'}</Badge>
+              <Badge className={STATUS_BADGE_COLORS[selectedCase.status || ''] || ''}>{selectedCase.status || 'الحالة غير محددة'}</Badge>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <div className="rounded-xl bg-muted/60 p-3">
+              <div className="rounded-2xl border border-border/60 bg-muted/40 p-3 shadow-soft">
                 <p className="text-xs text-muted-foreground">طبيعة القضية</p>
                 <p className="mt-1 text-sm font-semibold">{selectedCase.caseNature || '—'}</p>
               </div>
-              <div className="rounded-xl bg-muted/60 p-3">
+              <div className="rounded-2xl border border-border/60 bg-muted/40 p-3 shadow-soft">
                 <p className="text-xs text-muted-foreground">مرحلة التقاضي</p>
                 <p className="mt-1 text-sm font-semibold">{selectedCase.litigationStage || '—'}</p>
               </div>
-              <div className="rounded-xl bg-muted/60 p-3">
+              <div className="rounded-2xl border border-border/60 bg-muted/40 p-3 shadow-soft">
                 <p className="text-xs text-muted-foreground">الأطراف المسجلة</p>
-                <p className="mt-1 text-sm font-semibold tabular-nums">{(caseParties || []).length.toLocaleString('ar-DZ')}</p>
+                <p className="mt-1 font-display text-lg font-bold tabular-nums">{(caseParties || []).length.toLocaleString('ar-DZ')}</p>
               </div>
-              <div className="rounded-xl bg-muted/60 p-3">
+              <div className="rounded-2xl border border-border/60 bg-muted/40 p-3 shadow-soft">
                 <p className="text-xs text-muted-foreground">الجلسات المسجلة</p>
-                <p className="mt-1 text-sm font-semibold tabular-nums">{(caseSessions || []).length.toLocaleString('ar-DZ')}</p>
+                <p className="mt-1 font-display text-lg font-bold tabular-nums">{(caseSessions || []).length.toLocaleString('ar-DZ')}</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-3 text-sm">
               <span className="text-muted-foreground">الجهة القضائية: <strong className="font-semibold text-foreground">{[selectedCase.councilName, selectedCase.courtName].filter(Boolean).join(' — ') || 'غير محددة'}</strong></span>
-              <span className="text-muted-foreground">المتبقي من الأتعاب: <strong className="font-semibold text-foreground">{formatCurrency(remaining)}</strong></span>
+              <span className="text-muted-foreground">المتبقي من الأتعاب: <strong className="font-semibold tabular-nums text-foreground">{formatCurrency(remaining)}</strong></span>
             </div>
             {(selectedCase.judgment?.trim() || selectedCase.caseResult) &&
               (selectedCase.status === 'جارية' || selectedCase.status === 'للجدولة') && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3 shadow-soft dark:border-amber-800 dark:bg-amber-950/30">
                   <p className="text-xs sm:text-sm font-medium text-amber-900 dark:text-amber-200">
                     تم تسجيل منطوق حكم أو نتيجة لهذه القضية بينما حالتها ما زالت «{selectedCase.status}».
                   </p>
@@ -891,10 +903,10 @@ export function Cases() {
         </Card>
 
         {/* أطراف النزاع */}
-        <Card>
+        <Card className="shadow-card">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <UserPlus className="w-4 h-4" />
+            <CardTitle className="flex items-center gap-2.5 font-display text-lg font-bold">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold ring-1 ring-inset ring-gold/25"><UserPlus className="h-4 w-4" /></span>
               أطراف النزاع
             </CardTitle>
           </CardHeader>
@@ -902,7 +914,7 @@ export function Cases() {
             {caseParties && caseParties.length > 0 ? (
               <div className="space-y-2">
                 {caseParties.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between p-2.5 rounded-lg border">
+                  <div key={p.id} className="flex items-center justify-between rounded-xl border border-border/70 bg-card p-3 shadow-soft transition duration-200 hover:border-gold/50 hover:shadow-card motion-safe:hover:-translate-y-px">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-bold">{p.name || '—'}</span>
@@ -910,14 +922,14 @@ export function Cases() {
                         {p.side && (
                           <Badge className={`text-xs ${
                             p.side === 'for'
-                              ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
                               : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                           }`}>
                             {p.side === 'for' ? 'في حقه' : 'ضده'}
                           </Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
                         {p.phone && <span>هاتف: {p.phone}</span>}
                         {p.phone2 && <span>هاتف إضافي: {p.phone2}</span>}
                         {p.address && <span>العنوان: {p.address}</span>}
@@ -939,18 +951,18 @@ export function Cases() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground text-center py-3">لا توجد أطراف مسجلة</p>
+              <p className="rounded-xl border border-dashed border-gold/30 bg-gold/5 px-4 py-6 text-center text-sm text-muted-foreground">لا توجد أطراف مسجلة</p>
             )}
           </CardContent>
         </Card>
 
         {/* المعلومات الأساسية */}
-        <Card>
+        <Card className="shadow-card">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <CardTitle className="text-lg font-extrabold">{selectedCase.caseNumber || '—'}</CardTitle>
+              <CardTitle className="inline-flex items-center rounded-lg border border-gold/30 bg-gold/10 px-2.5 py-1 font-mono text-base font-bold tabular-nums text-foreground">{selectedCase.caseNumber || '—'}</CardTitle>
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge className={`${STATUS_COLORS[selectedCase.status || ''] || ''}`}>
+                <Badge className={`${STATUS_BADGE_COLORS[selectedCase.status || ''] || ''}`}>
                   {selectedCase.status}
                 </Badge>
                 <CasePrintButton
@@ -982,7 +994,7 @@ export function Cases() {
               <DetailField label="الحالة الإجرائية" value={selectedCase.status} />
               <div className="col-span-2 md:col-span-3 mt-1">
                 <Separator />
-                <p className="text-sm font-bold mt-3 mb-1 text-teal-700 dark:text-teal-400">الجهة القضائية المختصة</p>
+                <p className="mb-1 mt-3 flex items-center gap-2 font-display text-base font-bold text-primary"><span className="h-4 w-1 rounded-full bg-gold" aria-hidden="true" />الجهة القضائية المختصة</p>
               </div>
               <DetailField label="نوع القضاء" value={selectedCase.judiciaryType} />
               <DetailField label="مستوى / درجة التقاضي" value={selectedCase.courtLevel} />
@@ -999,12 +1011,12 @@ export function Cases() {
               {selectedCase.caseResult && (
                 <div className="col-span-2 md:col-span-3">
                   {selectedCase.caseResult === 'won' ? (
-                    <div className="flex items-center gap-2 p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
+                    <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900 dark:bg-emerald-900/20">
                       <Trophy className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">ربحت القضية</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 p-2 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                    <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 dark:border-red-900 dark:bg-red-900/20">
                       <XCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
                       <span className="text-sm font-bold text-red-700 dark:text-red-400">خسرت القضية</span>
                     </div>
@@ -1015,7 +1027,7 @@ export function Cases() {
                     const pendingTasks = autoTasks.filter((t: any) => t.status !== 'completed');
                     if (pendingTasks.length > 0) {
                       return (
-                        <div className="flex items-center gap-2 mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+                        <div className="mt-2 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-900/20">
                           <ListChecks className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                           <span className="text-sm text-amber-700 dark:text-amber-400">
                             {pendingTasks.length} مهام تلقائية قيد الإنجاز (سحب الحكم ومهام المتابعة)
@@ -1039,7 +1051,7 @@ export function Cases() {
                   ...(allSessions || []).filter((item: any) => item.caseId === selectedCase.id && item.date).map((item: any) => ({ date: item.date, label: 'الجلسة' })),
                 ];
                 const latest = candidates.filter((item) => !Number.isNaN(new Date(item.date).getTime())).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
-                return latest ? <div className="col-span-2 md:col-span-3 mt-2 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"><div className="text-xs font-bold">أحدث تاريخ في القضية — {latest.label}</div><div className="mt-1 text-2xl font-black"><DateDisplay value={latest.date as any} /></div></div> : null;
+                return latest ? <div className="col-span-2 md:col-span-3 mt-2 rounded-2xl border border-red-200 bg-red-50 p-4 shadow-soft text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"><div className="text-xs font-bold">أحدث تاريخ في القضية — {latest.label}</div><div className="mt-1 font-display text-2xl font-bold tabular-nums"><DateDisplay value={latest.date as any} /></div></div> : null;
               })()}
             </div>
 
@@ -1049,7 +1061,7 @@ export function Cases() {
                 <Separator />
                 <div>
                   <Label className="text-xs text-muted-foreground">منطوق الحكم</Label>
-                  <p className="text-sm mt-1 p-3 bg-muted/50 rounded-lg whitespace-pre-wrap leading-relaxed">{selectedCase.judgment}</p>
+                  <p className="mt-1.5 whitespace-pre-wrap rounded-xl border border-border/60 bg-muted/40 p-3.5 text-sm leading-relaxed">{selectedCase.judgment}</p>
                 </div>
               </>
             )}
@@ -1058,17 +1070,17 @@ export function Cases() {
             {selectedCase.notes && (
               <div>
                 <Label className="text-xs text-muted-foreground">ملاحظات</Label>
-                <p className="text-sm mt-1 p-3 bg-muted/50 rounded-lg whitespace-pre-wrap leading-relaxed">{selectedCase.notes}</p>
+                <p className="mt-1.5 whitespace-pre-wrap rounded-xl border border-border/60 bg-muted/40 p-3.5 text-sm leading-relaxed">{selectedCase.notes}</p>
               </div>
             )}
           </CardContent>
         </Card>
 
         {/* الخط الزمني الموحد للقضية والآجال */}
-        <Card>
+        <Card className="shadow-card">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Clock className="w-4 h-4" />
+            <CardTitle className="flex items-center gap-2.5 font-display text-lg font-bold">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold ring-1 ring-inset ring-gold/25"><Clock className="h-4 w-4" /></span>
               الخط الزمني والإجراءات والآجال
             </CardTitle>
           </CardHeader>
@@ -1105,20 +1117,20 @@ export function Cases() {
               return (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-xl border bg-muted/40 p-3">
+                    <div className="rounded-2xl border border-border/60 bg-muted/40 p-3 shadow-soft">
                       <p className="text-xs text-muted-foreground">الآجال المفتوحة</p>
-                      <p className="mt-1 text-xl font-black tabular-nums">{openDeadlines.length.toLocaleString('ar-DZ')}</p>
+                      <p className="mt-1 font-display text-2xl font-bold tabular-nums">{openDeadlines.length.toLocaleString('ar-DZ')}</p>
                     </div>
-                    <div className={`rounded-xl border p-3 ${overdueCount ? 'border-red-300 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300' : 'bg-muted/40'}`}>
+                    <div className={`rounded-xl border p-3 ${overdueCount ? 'border-red-300 bg-red-50 text-red-800 shadow-soft dark:border-red-900 dark:bg-red-950/30 dark:text-red-300' : 'border-border/60 bg-muted/40 shadow-soft'}`}>
                       <p className="text-xs">الآجال المتجاوزة</p>
-                      <p className="mt-1 text-xl font-black tabular-nums">{overdueCount.toLocaleString('ar-DZ')}</p>
+                      <p className="mt-1 font-display text-2xl font-bold tabular-nums">{overdueCount.toLocaleString('ar-DZ')}</p>
                     </div>
                   </div>
                   {ordered.length ? (
-                    <ol className="relative mr-2 space-y-0 border-r-2 border-border pr-5">
+                    <ol className="relative ms-2 space-y-0 border-s-2 border-gold/30 ps-5">
                       {ordered.map((event) => (
                         <li key={event.id} className="relative pb-5 last:pb-0">
-                          <span className={`absolute -right-[27px] top-1 h-3 w-3 rounded-full border-2 border-background ${event.kind === 'deadline' ? 'bg-red-600' : event.kind === 'delay' ? 'bg-amber-500' : event.kind === 'session' ? 'bg-blue-600' : 'bg-teal-600'}`} />
+                          <span className={`absolute -start-[27px] top-1 h-3 w-3 rounded-full shadow-soft ring-2 ring-background ${event.kind === 'deadline' ? 'bg-red-600' : event.kind === 'delay' ? 'bg-amber-500' : event.kind === 'session' ? 'bg-primary' : 'bg-gold'}`} />
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="text-sm font-bold">{event.title}</p>
                             <DateDisplay value={event.date as any} />
@@ -1132,7 +1144,7 @@ export function Cases() {
                       ))}
                     </ol>
                   ) : (
-                    <p className="py-4 text-center text-sm text-muted-foreground">لا توجد إجراءات أو تواريخ مسجلة في الخط الزمني لهذه القضية</p>
+                    <p className="rounded-xl border border-dashed border-gold/30 bg-gold/5 px-4 py-6 text-center text-sm text-muted-foreground">لا توجد إجراءات أو تواريخ مسجلة في الخط الزمني لهذه القضية</p>
                   )}
                   <p className="border-t pt-3 text-xs leading-relaxed text-muted-foreground">
                     الآجال المعروضة هي الآجال التي أدخلها المكتب يدوياً في المهام المرتبطة بالقضية. لا يُحتسب أي أجل قانوني تلقائياً قبل تحديد نوع الإجراء وواقعة بدء الأجل والسند القانوني المعتمد.
@@ -1144,10 +1156,10 @@ export function Cases() {
         </Card>
 
         {/* التأجيلات */}
-        <Card>
+        <Card className="shadow-card">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Clock className="w-4 h-4" />
+            <CardTitle className="flex items-center gap-2.5 font-display text-lg font-bold">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold ring-1 ring-inset ring-gold/25"><Clock className="h-4 w-4" /></span>
               التأجيلات
             </CardTitle>
           </CardHeader>
@@ -1155,7 +1167,7 @@ export function Cases() {
             {caseDelays && caseDelays.length > 0 ? (
               <div className="space-y-2">
                 {[...caseDelays].sort((a, b) => (a.delayDate || '').localeCompare(b.delayDate || '')).map((d) => (
-                  <div key={d.id} className="flex items-center justify-between p-2.5 rounded-lg border">
+                  <div key={d.id} className="flex items-center justify-between rounded-xl border border-border/70 bg-card p-3 shadow-soft transition duration-200 hover:border-gold/50 hover:shadow-card motion-safe:hover:-translate-y-px">
                     <div>
                       <p className="text-sm font-medium">{d.reason || '—'}</p>
                       {d.notes && <p className="text-xs text-muted-foreground">{d.notes}</p>}
@@ -1165,7 +1177,7 @@ export function Cases() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground text-center py-3">لا توجد تأجيلات</p>
+              <p className="rounded-xl border border-dashed border-gold/30 bg-gold/5 px-4 py-6 text-center text-sm text-muted-foreground">لا توجد تأجيلات</p>
             )}
           </CardContent>
         </Card>
@@ -1179,10 +1191,10 @@ export function Cases() {
         )}
 
         {/* الجلسات */}
-        <Card>
+        <Card className="shadow-card">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <CalendarIcon className="w-4 h-4" />
+            <CardTitle className="flex items-center gap-2.5 font-display text-lg font-bold">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold ring-1 ring-inset ring-gold/25"><CalendarIcon className="h-4 w-4" /></span>
               الجلسات
               {caseSessions && caseSessions.length > 0 && (
                 <Badge variant="secondary" className="text-xs">
@@ -1197,14 +1209,14 @@ export function Cases() {
                 {[...caseSessions]
                   .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
                   .map((s) => (
-                  <div key={s.id} className="p-2.5 rounded-lg border space-y-1">
+                  <div key={s.id} className="space-y-1 rounded-xl border border-border/70 bg-card p-3 shadow-soft transition duration-200 hover:border-gold/50 hover:shadow-card motion-safe:hover:-translate-y-px">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <Badge className={`text-xs ${
                           s.status === 'completed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
                           s.status === 'postponed' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' :
-                          s.status === 'cancelled' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800/50 dark:text-gray-400' :
-                          'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400'
+                          s.status === 'cancelled' ? 'bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-400' :
+                          'bg-primary/10 text-primary dark:bg-primary/20'
                         }`}>
                           {s.status === 'completed' ? 'مكتملة' :
                            s.status === 'postponed' ? 'مؤجلة' :
@@ -1222,13 +1234,13 @@ export function Cases() {
                       </div>
                     )}
                     {s.result && (
-                      <p className="text-xs font-medium text-teal-700 dark:text-teal-400">النتيجة: {s.result}</p>
+                      <p className="text-xs font-medium text-primary">النتيجة: {s.result}</p>
                     )}
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground text-center py-3">لا توجد جلسات مسجلة</p>
+              <p className="rounded-xl border border-dashed border-gold/30 bg-gold/5 px-4 py-6 text-center text-sm text-muted-foreground">لا توجد جلسات مسجلة</p>
             )}
           </CardContent>
         </Card>
@@ -1236,8 +1248,8 @@ export function Cases() {
             {/* المالية - تفصيل الأتعاب للأطراف الذين نمثلهم */}
             <Separator />
             <div>
-              <h4 className="text-sm font-bold mb-2 flex items-center gap-1.5">
-                <Wallet className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <h4 className="mb-3 flex items-center gap-2.5 font-display text-base font-bold">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold ring-1 ring-inset ring-gold/25"><Wallet className="h-4 w-4" /></span>
                 الأتعاب
               </h4>
               {/* أتعاب الأطراف الذين نمثلهم */}
@@ -1248,25 +1260,25 @@ export function Cases() {
                     const pPaid = (p as any).paidAmount || 0;
                     const pRemaining = pFees - pPaid;
                     return (
-                      <div key={p.id} className="p-2.5 rounded-lg border bg-muted/30">
+                      <div key={p.id} className="rounded-2xl border border-border/70 bg-card p-3 shadow-soft">
                         <div className="flex items-center justify-between mb-1.5">
                           <span className="text-xs font-bold">{p.name || '—'}</span>
                           {pFees > 0 && (
-                            <span className={`text-xs font-bold ${pRemaining > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                            <span className={`text-xs font-bold tabular-nums ${pRemaining > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                               {pRemaining > 0 ? `متبقي: ${formatCurrency(pRemaining)}` : 'مسدد بالكامل'}
                             </span>
                           )}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                          <div className="text-center p-1.5 bg-teal-50 dark:bg-teal-900/20 rounded">
+                          <div className="rounded-xl border border-gold/25 bg-gold/10 p-2 text-center">
                             <p className="text-[10px] text-muted-foreground">الأتعاب</p>
-                            <p className="text-xs font-extrabold text-teal-700 dark:text-teal-400 tabular-nums">{formatCurrency(pFees)}</p>
+                            <p className="text-xs font-extrabold text-primary tabular-nums">{formatCurrency(pFees)}</p>
                           </div>
-                          <div className="text-center p-1.5 bg-emerald-50 dark:bg-emerald-900/20 rounded">
+                          <div className="rounded-xl border border-emerald-200/70 bg-emerald-50 p-2 text-center dark:border-emerald-900 dark:bg-emerald-900/20">
                             <p className="text-[10px] text-muted-foreground">المدفوع</p>
                             <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">{formatCurrency(pPaid)}</p>
                           </div>
-                          <div className={`text-center p-1.5 rounded ${pRemaining > 0 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-emerald-50 dark:bg-emerald-900/20'}`}>
+                          <div className={`rounded-xl border p-2 text-center ${pRemaining > 0 ? 'border-amber-200/70 bg-amber-50 dark:border-amber-900 dark:bg-amber-900/20' : 'border-emerald-200/70 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-900/20'}`}>
                             <p className="text-[10px] text-muted-foreground">المتبقي</p>
                             <p className={`text-xs font-extrabold tabular-nums ${pRemaining > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{formatCurrency(pRemaining)}</p>
                           </div>
@@ -1278,15 +1290,15 @@ export function Cases() {
               ) : null}
               {/* الإجمالي */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                <div className="text-center p-3 bg-teal-50 dark:bg-teal-900/20 rounded-lg">
+                <div className="rounded-2xl border border-gold/25 bg-gold/10 p-3.5 text-center shadow-soft">
                   <p className="text-xs text-muted-foreground">إجمالي الأتعاب</p>
-                  <p className="text-sm font-extrabold text-teal-700 dark:text-teal-400 tabular-nums">{formatCurrency(selectedCase.totalFees)}</p>
+                  <p className="mt-0.5 font-display text-lg font-bold text-foreground tabular-nums">{formatCurrency(selectedCase.totalFees)}</p>
                 </div>
-                <div className="text-center p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
+                <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50 p-3.5 text-center shadow-soft dark:border-emerald-900 dark:bg-emerald-900/20">
                   <p className="text-xs text-muted-foreground">إجمالي المدفوع</p>
                   <p className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">{formatCurrency(selectedCase.paidAmount)}</p>
                 </div>
-                <div className={`text-center p-3 rounded-lg ${remaining > 0 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-emerald-50 dark:bg-emerald-900/20'}`}>
+                <div className={`rounded-2xl border p-3.5 text-center shadow-soft ${remaining > 0 ? 'border-amber-200/70 bg-amber-50 dark:border-amber-900 dark:bg-amber-900/20' : 'border-emerald-200/70 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-900/20'}`}>
                   <p className="text-xs text-muted-foreground">إجمالي المتبقي</p>
                   <p className={`text-sm font-extrabold tabular-nums ${remaining > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{formatCurrency(remaining)}</p>
                 </div>
@@ -1294,7 +1306,7 @@ export function Cases() {
             </div>
 
         {/* أزرار الإجراءات */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-card p-3 shadow-card">
           <Button
             variant="destructive"
             size="sm"
@@ -1320,6 +1332,24 @@ export function Cases() {
         </div>
       ) : (
         <div className="space-y-4">
+      {/* ترويسة الصفحة */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-gold">
+            <span className="h-px w-6 bg-gold" aria-hidden="true" />
+            ملفات المكتب
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">القضايا</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            متابعة القضايا الجارية والمؤرشفة والتي في انتظار الجدولة
+            {cases ? <> — <span className="font-semibold tabular-nums text-foreground">{filteredCases.length.toLocaleString('ar-DZ')}</span> ملف معروض</> : null}
+          </p>
+        </div>
+        <Button onClick={openAddForm} className="h-11 shrink-0 px-5 shadow-soft transition hover:shadow-card touch-target motion-safe:hover:-translate-y-px">
+          <Plus className="w-4 h-4 ml-1" />
+          إضافة قضية
+        </Button>
+      </div>
       {/* شريط البحث والفلاتر */}
       {/* إحصائيات نتائج القضايا */}
       {(() => {
@@ -1328,37 +1358,37 @@ export function Cases() {
         if (wonCases === 0 && lostCases === 0) return null;
         return (
           <div className="grid grid-cols-2 gap-3">
-            <div className="text-center p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-800">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-center shadow-card dark:border-emerald-800 dark:bg-emerald-900/20">
               <div className="flex items-center justify-center gap-1.5">
                 <Trophy className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <p className="text-xs text-muted-foreground">القضايا الرابحة</p>
               </div>
-              <p className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">{wonCases}</p>
+              <p className="mt-0.5 font-display text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">{wonCases}</p>
             </div>
-            <div className="text-center p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-center shadow-card dark:border-red-800 dark:bg-red-900/20">
               <div className="flex items-center justify-center gap-1.5">
                 <XCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
                 <p className="text-xs text-muted-foreground">القضايا الخاسرة</p>
               </div>
-              <p className="text-lg font-extrabold text-red-700 dark:text-red-400 tabular-nums">{lostCases}</p>
+              <p className="mt-0.5 font-display text-2xl font-bold text-red-700 dark:text-red-400 tabular-nums">{lostCases}</p>
             </div>
           </div>
         );
       })()}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-3 shadow-card sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gold" />
           <Input
             type="search"
             aria-label="البحث في القضايا برقم القضية أو الموضوع أو المحكمة أو الطرف"
             placeholder="بحث برقم القضية، الموضوع، المحكمة..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pr-9 h-11"
+            className="h-11 rounded-xl border-border/70 bg-background ps-9 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
           />
         </div>
         <Select value={filterNature} onValueChange={setFilterNature}>
-          <SelectTrigger className="w-full sm:w-auto h-11 min-w-[150px]">
+          <SelectTrigger className="h-11 w-full min-w-[150px] rounded-xl border-border/70 bg-background shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30 sm:w-auto">
             <SelectValue placeholder="طبيعة القضية" />
           </SelectTrigger>
           <SelectContent>
@@ -1373,7 +1403,7 @@ export function Cases() {
           </SelectContent>
         </Select>
         <Select value={filterStage} onValueChange={setFilterStage}>
-          <SelectTrigger className="w-full sm:w-auto h-11 min-w-[150px]">
+          <SelectTrigger className="h-11 w-full min-w-[150px] rounded-xl border-border/70 bg-background shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30 sm:w-auto">
             <SelectValue placeholder="مرحلة التقاضي" />
           </SelectTrigger>
           <SelectContent>
@@ -1387,14 +1417,32 @@ export function Cases() {
             )}
           </SelectContent>
         </Select>
-        <Button onClick={openAddForm} className="bg-teal-600 hover:bg-teal-700 shrink-0 h-11 touch-target">
-          <Plus className="w-4 h-4 ml-1" />
-          إضافة قضية
-        </Button>
       </div>
+      {(searchTerm || filterNature !== 'all' || filterStage !== 'all') && (
+        <div className="flex flex-wrap items-center gap-2" aria-label="الفلاتر النشطة">
+          {searchTerm && (
+            <button type="button" onClick={() => setSearchTerm('')} className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold text-foreground transition hover:bg-gold/20">
+              البحث: {searchTerm}
+              <X className="h-3.5 w-3.5 text-gold" />
+            </button>
+          )}
+          {filterNature !== 'all' && (
+            <button type="button" onClick={() => setFilterNature('all')} className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold text-foreground transition hover:bg-gold/20">
+              الطبيعة: {filterNature}
+              <X className="h-3.5 w-3.5 text-gold" />
+            </button>
+          )}
+          {filterStage !== 'all' && (
+            <button type="button" onClick={() => setFilterStage('all')} className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold text-foreground transition hover:bg-gold/20">
+              المرحلة: {filterStage}
+              <X className="h-3.5 w-3.5 text-gold" />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* تبويبات الفلترة */}
-      <div role="tablist" aria-label="تصفية القضايا حسب الحالة" className="flex gap-1 p-1 bg-muted rounded-lg">        {[
+      <div role="tablist" aria-label="تصفية القضايا حسب الحالة" className="flex gap-1.5 rounded-2xl border border-border/60 bg-card p-1.5 shadow-card">        {[
           { id: 'active' as const,   label: 'الجارية',            filter: (c: CaseType) => c.status === 'جارية' },
           { id: 'archived' as const, label: 'مؤرشفة / مفصول فيها', filter: (c: CaseType) => c.status === 'مؤرشفة' || c.status === 'مفصول فيها' },
           { id: 'pending' as const,  label: 'للجدولة',             filter: (c: CaseType) => c.status === 'للجدولة' || !c.caseNumber },
@@ -1407,14 +1455,14 @@ export function Cases() {
               role="tab"
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-semibold transition-all ${
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold transition-all ${
                 activeTab === tab.id
-                  ? 'bg-background shadow-sm text-teal-700 dark:text-teal-400'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-primary text-primary-foreground shadow-soft'
+                  : 'text-muted-foreground hover:bg-gold/10 hover:text-foreground'
               }`}
             >
               {tab.label}
-              <Badge variant={activeTab === tab.id ? 'default' : 'secondary'} className="text-[10px] px-1.5 h-4 tabular-nums">
+              <Badge variant="secondary" className={`h-4 px-1.5 text-[10px] tabular-nums ${activeTab === tab.id ? 'bg-gold/25 text-primary-foreground' : ''}`}>
                 {count.toLocaleString('en-US')}
               </Badge>
             </button>
@@ -1439,15 +1487,6 @@ export function Cases() {
                 ...caseSessionsForCard.filter((session: any) => session.date).map((session: any) => ({ date: session.date, label: 'الجلسة' })),
               ];
               const latestCaseDate = dateCandidates.filter((item) => !Number.isNaN(new Date(item.date).getTime())).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
-              const cardBackgrounds = [
-                'bg-sky-50 dark:bg-sky-950/35 border-sky-200 dark:border-sky-800',
-                'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800',
-                'bg-violet-50 dark:bg-violet-950/30 border-violet-200 dark:border-violet-800',
-                'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800',
-                'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800',
-                'bg-cyan-50 dark:bg-cyan-950/30 border-cyan-200 dark:border-cyan-800',
-              ];
-              const cardBackground = cardBackgrounds[Math.abs(c.id) % cardBackgrounds.length];
               const courtHierarchy = [c.councilName, c.courtName, c.chamber]
                 .filter((value): value is string => Boolean(value))
                 .filter((value, index, values) => values.indexOf(value) === index);
@@ -1457,7 +1496,7 @@ export function Cases() {
                   role="button"
                   tabIndex={0}
                   aria-label={`فتح ملف القضية ${c.caseNumber || 'دون رقم'}`}
-                  className={`group cursor-pointer overflow-hidden border-r-[5px] border shadow-sm transition-all duration-200 ${cardBackground} ${STATUS_BORDER_COLORS[c.status || ''] || 'border-r-gray-400'} hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
+                  className={`group cursor-pointer overflow-hidden border border-border/70 border-r-[5px] bg-card shadow-card transition-all duration-200 ${STATUS_BORDER_COLORS[c.status || ''] || 'border-r-slate-400'} hover:border-gold/50 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5`}
                   onClick={() => {
                     setSelectedCaseId(c.id ?? null);
                     setView('detail');
@@ -1472,23 +1511,24 @@ export function Cases() {
                 >
                   <CardContent className="space-y-3 p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-base sm:text-lg font-extrabold tracking-tight text-foreground">
-                        رقم القضية: {c.caseNumber || 'غير محدد'}
+                      <p className="flex flex-wrap items-center gap-2 text-base font-extrabold tracking-tight text-foreground sm:text-lg">
+                        رقم القضية:
+                        <span className="inline-flex items-center rounded-lg border border-gold/30 bg-gold/10 px-2.5 py-0.5 font-mono text-sm font-bold tabular-nums sm:text-base">{c.caseNumber || 'غير محدد'}</span>
                       </p>
-                      <span className="text-xs font-extrabold text-muted-foreground">فتح الملف ←</span>
+                      <span className="text-xs font-extrabold text-gold transition group-hover:text-gold/80">فتح الملف ←</span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center rounded-full border border-indigo-300 bg-indigo-100 px-3 py-1 text-sm font-black text-indigo-900 dark:border-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-200">
+                      <span className="inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-sm font-black text-foreground">
                         طبيعة القضية: {c.caseNature || 'غير محددة'}
                       </span>
                       {c.litigationStage && (
-                        <span className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-sm font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                        <span className="inline-flex items-center rounded-full border border-slate-300/70 bg-slate-100 px-3 py-1 text-sm font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
                           المرحلة: {c.litigationStage}
                         </span>
                       )}
                       {c.status && (
-                        <span className="inline-flex items-center rounded-full border border-current/20 bg-background/70 px-3 py-1 text-sm font-bold text-foreground">
+                        <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-bold ${STATUS_BADGE_COLORS[c.status] || 'border border-border bg-muted text-foreground'}`}>
                           الحالة: {c.status}
                         </span>
                       )}
@@ -1500,12 +1540,13 @@ export function Cases() {
                     </div>
 
                     {c.subject?.trim() && (
-                      <p className="text-sm font-semibold text-foreground/85 line-clamp-2">
+                      <p className="line-clamp-2 text-sm font-semibold leading-relaxed text-foreground/85">
                         الموضوع: {c.subject}
                       </p>
                     )}
 
-                    <div className="text-sm sm:text-base font-extrabold leading-relaxed text-foreground">
+                    <div className="flex flex-wrap items-center gap-x-1.5 text-sm font-extrabold leading-relaxed text-foreground sm:text-base">
+                      <Building2 className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
                       <span>الجهة القضائية: </span>
                       {courtHierarchy.length ? courtHierarchy.map((name: string, i: number) => (
                         <React.Fragment key={`${name}-${i}`}>
@@ -1517,7 +1558,7 @@ export function Cases() {
 
                     <div className="space-y-2">
                       {casePartiesForCard.length ? casePartiesForCard.map((p: any) => (
-                        <p key={p.id} className="text-sm sm:text-base font-bold leading-relaxed text-foreground break-words">
+                        <p key={p.id} className="break-words rounded-xl bg-muted/40 px-3 py-2 text-sm font-bold leading-relaxed text-foreground sm:text-base">
                           <span>{p.side === 'against' ? 'الخصم' : 'اسم الموكل'}: </span>
                           <span>{p.name || 'غير محدد'}</span>
                           <span> — مركزه القانوني: </span>
@@ -1526,12 +1567,12 @@ export function Cases() {
                           <span>{p.lawyerName || 'غير محدد'}</span>
                         </p>
                       )) : (
-                        <p className="text-sm font-bold text-foreground">لا توجد أطراف مسجلة</p>
+                        <p className="rounded-xl border border-dashed border-gold/30 bg-gold/5 px-3 py-2 text-sm font-bold text-muted-foreground">لا توجد أطراف مسجلة</p>
                       )}
                     </div>
 
                     {latestCaseDate && (
-                      <div className="border-t border-current/15 pt-2 text-base sm:text-lg font-extrabold text-red-700 dark:text-red-400">
+                      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-red-200/80 bg-red-50 px-3 py-2 text-base font-extrabold tabular-nums text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-400 sm:text-lg">
                         آخر إجراء: {latestCaseDate.label} — <DateDisplay value={latestCaseDate.date as any} />
                       </div>
                     )}
@@ -1540,9 +1581,13 @@ export function Cases() {
               );
             })
         ) : (
-          <Card>
-            <CardContent className="p-8 text-center">
-              <p className="text-muted-foreground">لا توجد قضايا مطابقة</p>
+          <Card className="border-dashed border-gold/30 shadow-card">
+            <CardContent className="flex flex-col items-center gap-3 p-10 text-center">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gold/10 text-gold ring-1 ring-inset ring-gold/25">
+                <GavelIcon className="h-7 w-7" />
+              </span>
+              <p className="font-display text-lg font-bold text-foreground">لا توجد قضايا مطابقة</p>
+              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">جرّب تعديل البحث أو الفلاتر، أو أضف قضية جديدة إلى ملفات المكتب.</p>
             </CardContent>
           </Card>
         )}
@@ -1552,16 +1597,16 @@ export function Cases() {
 
       {/* نافذة إضافة/تعديل القضية */}
       <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) resetForm(); }}>
-        <DialogContent className="w-[calc(100%-1rem)] sm:max-w-3xl max-h-[90vh] overflow-y-auto smooth-scroll p-4 sm:p-6" dir="rtl">
+        <DialogContent className="max-h-[90vh] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl p-4 shadow-card smooth-scroll sm:max-w-3xl sm:p-6" dir="rtl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-extrabold">{editingCase ? 'تعديل القضية' : 'إضافة قضية جديدة'}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2.5 border-b border-gold/25 pb-3 font-display text-xl font-bold before:h-5 before:w-1 before:rounded-full before:bg-gold before:content-['']">{editingCase ? 'تعديل القضية' : 'إضافة قضية جديدة'}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-6">
             {/* أطراف النزاع */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-teal-700 dark:text-teal-400">أطراف النزاع</h3>
+                <h3 className="flex items-center gap-2 font-display text-base font-bold text-primary before:h-4 before:w-1 before:rounded-full before:bg-gold before:content-['']">أطراف النزاع</h3>
                 <Button variant="outline" size="sm" onClick={() => setParties([...parties, emptyParty()])} className="touch-target">
                   <Plus className="w-3 h-3 ml-1" />
                   إضافة طرف
@@ -1569,7 +1614,7 @@ export function Cases() {
               </div>
               <div className="space-y-3">
                 {parties.map((party, idx) => (
-                  <div key={party.id} className="p-3 border rounded-lg space-y-2">
+                  <div key={party.id} className="space-y-2 rounded-2xl border border-border/70 bg-muted/30 p-3.5 shadow-soft">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-muted-foreground">الطرف {(idx + 1).toLocaleString('en-US')}</span>
                       {parties.length > 1 && (
@@ -1600,13 +1645,13 @@ export function Cases() {
                             suggestions={Array.from(new Set((allParties || []).map((p: any) => p.name?.trim()).filter(Boolean)))}
                             placeholder="ابدأ بكتابة الاسم..."
                             addLabel="كطرف"
-                            className="h-10"
+                            className="h-10 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                           />
                           <Button
                             type="button"
                             variant="outline"
                             size="icon"
-                            className="h-10 w-10 shrink-0"
+                            className="h-10 w-10 shrink-0 rounded-xl border-gold/40 text-gold hover:bg-gold/10 hover:text-gold"
                             onClick={() => {
                               const current = parties[idx];
                               if (!current?.name?.trim()) {
@@ -1653,7 +1698,7 @@ export function Cases() {
                           suggestions={lawyerNameSuggestions}
                           placeholder="ابدأ بكتابة اسم المحامي..."
                           addLabel="كاسم محامي"
-                          className="h-10"
+                          className="h-10 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                         />
                       </div>
                       <div>
@@ -1666,7 +1711,7 @@ export function Cases() {
                             setParties(updated);
                           }}
                           placeholder="رقم الهاتف"
-                          className="h-10"
+                          className="h-10 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                         />
                       </div>
                       <div>
@@ -1679,7 +1724,7 @@ export function Cases() {
                             setParties(updated);
                           }}
                           placeholder="هاتف المحامي"
-                          className="h-10"
+                          className="h-10 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                         />
                       </div><div>
                         <Label className="text-xs">الصفة الإجرائية</Label>
@@ -1702,7 +1747,7 @@ export function Cases() {
                               updated[idx] = { ...updated[idx], side: 'for' };
                               setParties(updated);
                             }}
-                            className={`flex-1 h-8 rounded-md border text-xs font-medium transition-colors ${(party.side || 'for') === 'for' ? 'bg-green-500 text-white border-green-500' : 'border-border text-muted-foreground hover:border-green-400'}`}
+                            className={`h-8 flex-1 rounded-lg border text-xs font-bold transition-colors ${(party.side || 'for') === 'for' ? 'border-emerald-600 bg-emerald-600 text-white shadow-soft' : 'border-border text-muted-foreground hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-400'}`}
                           >
                             في حقه
                           </button>
@@ -1713,7 +1758,7 @@ export function Cases() {
                               updated[idx] = { ...updated[idx], side: 'against' };
                               setParties(updated);
                             }}
-                            className={`flex-1 h-8 rounded-md border text-xs font-medium transition-colors ${party.side === 'against' ? 'bg-red-500 text-white border-red-500' : 'border-border text-muted-foreground hover:border-red-400'}`}
+                            className={`h-8 flex-1 rounded-lg border text-xs font-bold transition-colors ${party.side === 'against' ? 'border-red-600 bg-red-600 text-white shadow-soft' : 'border-border text-muted-foreground hover:border-red-400 hover:text-red-700 dark:hover:text-red-400'}`}
                           >
                             ضده
                           </button>
@@ -1729,7 +1774,7 @@ export function Cases() {
 
             {/* المعلومات الأساسية */}
             <div>
-              <h3 className="text-sm font-bold mb-3 text-teal-700 dark:text-teal-400">المعلومات الأساسية</h3>
+              <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary before:h-4 before:w-1 before:rounded-full before:bg-gold before:content-['']">المعلومات الأساسية</h3>
               {/* تنبيه تكرار رقم القضية */}
               {(caseDuplicateWarning && caseDuplicateWarning.length > 0) ? (
                 <DuplicateAlert
@@ -1749,7 +1794,7 @@ export function Cases() {
               ) : null}
               {/* تنبيه تكرار أسماء الأطراف */}
               {partyNameDuplicates.length > 0 && (
-                <div className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 p-2.5 flex items-center gap-2">
+                <div className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 dark:border-amber-700 dark:bg-amber-900/20">
                   <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                   <p className="text-xs text-amber-700 dark:text-amber-400">
                     أسماء مكررة في الأطراف: {partyNameDuplicates.map(d => d.name).join('، ')}
@@ -1763,7 +1808,7 @@ export function Cases() {
                     value={formData.caseNumber || ''}
                     onChange={(e) => { setFormData({ ...formData, caseNumber: e.target.value }); setCaseDuplicateWarning(null); setForceSaveCase(false); }}
                     placeholder="رقم القضية"
-                    className={`h-11 ${caseNumberDuplicates.length > 0 && !editingCase?.id ? 'border-amber-400 focus-visible:ring-amber-400' : ''}`}
+                    className={`h-11 rounded-xl shadow-soft ${caseNumberDuplicates.length > 0 && !editingCase?.id ? 'border-amber-400 focus-visible:ring-amber-400' : 'border-border/70 focus-visible:border-gold/60 focus-visible:ring-gold/30'}`}
                   />
                 </div>
                 <div>
@@ -1772,7 +1817,7 @@ export function Cases() {
                     value={formData.subject || ''}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                     placeholder="موضوع القضية"
-                    className="h-11"
+                    className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
                 <div>
@@ -1811,7 +1856,7 @@ export function Cases() {
                     value={formData.origCaseNumber || ''}
                     onChange={(e) => setFormData({ ...formData, origCaseNumber: e.target.value })}
                     placeholder="للاستئناف/المعارضة"
-                    className="h-11"
+                    className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
 
@@ -1821,7 +1866,7 @@ export function Cases() {
 
             {/* التواريخ */}
             <div>
-              <h3 className="text-sm font-bold mb-3 text-teal-700 dark:text-teal-400">التواريخ</h3>
+              <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary before:h-4 before:w-1 before:rounded-full before:bg-gold before:content-['']">التواريخ</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
                   <Label className="text-xs">تاريخ التسجيل</Label>
@@ -1830,7 +1875,7 @@ export function Cases() {
                     dir="ltr"
                     value={toDateInputValue(formData.registrationDate as any)}
                     onChange={(e) => setFormData({ ...formData, registrationDate: e.target.value })}
-                    className="h-11"
+                    className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
                 <div>
@@ -1840,7 +1885,7 @@ export function Cases() {
                     dir="ltr"
                     value={toDateInputValue(formData.firstSessionDate as any)}
                     onChange={(e) => setFormData({ ...formData, firstSessionDate: e.target.value })}
-                    className="h-11"
+                    className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
                 <div>
@@ -1850,7 +1895,7 @@ export function Cases() {
                     dir="ltr"
                     value={toDateInputValue(formData.delibDate as any)}
                     onChange={(e) => setFormData({ ...formData, delibDate: e.target.value })}
-                    className="h-11"
+                    className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
               </div>
@@ -1859,7 +1904,7 @@ export function Cases() {
 
             {/* التسلسل القضائي */}
             <div>
-              <h3 className="text-sm font-bold mb-3 text-teal-700 dark:text-teal-400">التسلسل القضائي</h3>
+              <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary before:h-4 before:w-1 before:rounded-full before:bg-gold before:content-['']">التسلسل القضائي</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {/* نوع القضاء */}
                 <div>
@@ -1878,7 +1923,7 @@ export function Cases() {
                     }
                     setFormData(newData);
                   }}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder="اختر نوع القضاء" /></SelectTrigger>
+                    <SelectTrigger className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"><SelectValue placeholder="اختر نوع القضاء" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="_empty">—</SelectItem>
                       {JUDICIARY_TYPES.map((jt) => (
@@ -1895,7 +1940,7 @@ export function Cases() {
                     <Select value={formData.courtLevel || ''} onValueChange={(v) => {
                       setFormData({ ...formData, courtLevel: v, courtId: undefined, chamber: '', councilName: '', courtName: '' });
                     }}>
-                      <SelectTrigger className="h-11"><SelectValue placeholder="اختر المستوى" /></SelectTrigger>
+                      <SelectTrigger className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"><SelectValue placeholder="اختر المستوى" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="_empty">—</SelectItem>
                         {ORDINARY_COURT_LEVELS.map((cl) => (
@@ -1911,7 +1956,7 @@ export function Cases() {
                     <Select value={formData.courtLevel || ''} onValueChange={(v) => {
                       setFormData({ ...formData, courtLevel: v, courtId: undefined, chamber: '', councilName: '', courtName: '' });
                     }}>
-                      <SelectTrigger className="h-11"><SelectValue placeholder="اختر النوع" /></SelectTrigger>
+                      <SelectTrigger className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"><SelectValue placeholder="اختر النوع" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="_empty">—</SelectItem>
                         {ADMIN_COURT_LEVELS.map((cl) => (
@@ -1929,7 +1974,7 @@ export function Cases() {
                     <Select value={formData.wilayaId?.toString() || ''} onValueChange={(v) => {
                       setFormData({ ...formData, wilayaId: v ? Number(v) : undefined, courtId: undefined, chamber: '', councilName: '', courtName: '' });
                     }}>
-                      <SelectTrigger className="h-11"><SelectValue placeholder="اختر الولاية" /></SelectTrigger>
+                      <SelectTrigger className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"><SelectValue placeholder="اختر الولاية" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="_empty">—</SelectItem>
                         {WILAYAS.map((w) => (
@@ -1948,7 +1993,7 @@ export function Cases() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 text-xs text-teal-600 hover:text-teal-700 px-1"
+                        className="h-6 text-xs text-gold hover:text-gold/80 px-1"
                         onClick={() => {
                           setNewCourtData({
                             type: formData.courtLevel || '',
@@ -1982,7 +2027,7 @@ export function Cases() {
                         barPhone: autoBarPhone || formData.barPhone,
                       });
                     }}>
-                      <SelectTrigger className="h-11"><SelectValue placeholder="اختر الهيئة" /></SelectTrigger>
+                      <SelectTrigger className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"><SelectValue placeholder="اختر الهيئة" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="_empty">—</SelectItem>
                         {filteredBodies.map((b) => (
@@ -1994,9 +2039,9 @@ export function Cases() {
                       const selectedBody = judicialBodies?.find(b => b.id === formData.courtId);
                       const bodyPhones = selectedBody?.phones ? (() => { try { const p = JSON.parse(selectedBody.phones); return Array.isArray(p) ? p.filter((x: string) => x.trim()) : []; } catch { return []; } })() : [];
                       return bodyPhones.length > 0 ? (
-                        <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">                          <Phone className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+                        <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">                          <Phone className="w-3 h-3 text-gold" />
                           {bodyPhones.map((ph: string, i: number) => (
-                            <span key={i} className="text-xs font-mono text-teal-700 dark:text-teal-400 dir-ltr">{ph}{i < bodyPhones.length - 1 ? ' /' : ''}</span>
+                            <span key={i} className="text-xs font-mono text-primary dir-ltr">{ph}{i < bodyPhones.length - 1 ? ' /' : ''}</span>
                           ))}
                         </div>
                       ) : null;
@@ -2023,7 +2068,7 @@ export function Cases() {
                     value={formData.councilName || ''}
                     onChange={(e) => setFormData({ ...formData, councilName: e.target.value })}
                     placeholder="اسم المجلس"
-                    className="h-11"
+                    className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
 
@@ -2034,7 +2079,7 @@ export function Cases() {
                     value={formData.courtName || ''}
                     onChange={(e) => setFormData({ ...formData, courtName: e.target.value })}
                     placeholder="اسم المحكمة"
-                    className="h-11"
+                    className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
 
@@ -2044,7 +2089,7 @@ export function Cases() {
                     value={formData.barPhone || ''}
                     onChange={(e) => setFormData({ ...formData, barPhone: e.target.value })}
                     placeholder="رقم الهاتف"
-                    className="h-11"
+                    className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
               </div>
@@ -2054,7 +2099,7 @@ export function Cases() {
             {/* التأجيلات */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-teal-700 dark:text-teal-400">التأجيلات</h3>
+                <h3 className="flex items-center gap-2 font-display text-base font-bold text-primary before:h-4 before:w-1 before:rounded-full before:bg-gold before:content-['']">التأجيلات</h3>
                 <Button variant="outline" size="sm" onClick={() => setDelays([...delays, emptyDelay()])} className="touch-target">
                   <Plus className="w-3 h-3 ml-1" />
                   إضافة تأجيل
@@ -2063,7 +2108,7 @@ export function Cases() {
               {delays.length > 0 && (
                 <div className="space-y-2">
                   {delays.map((delay, idx) => (
-                    <div key={delay.id} className="flex items-end gap-2 p-2 border rounded-lg">
+                    <div key={delay.id} className="flex items-end gap-2 rounded-2xl border border-border/70 bg-muted/30 p-2.5 shadow-soft">
                       <div className="flex-1 grid grid-cols-2 gap-2">
                         <div>
                           <Label className="text-xs">تاريخ التأجيل</Label>
@@ -2076,7 +2121,7 @@ export function Cases() {
                               updated[idx] = { ...updated[idx], delayDate: e.target.value };
                               setDelays(updated);
                             }}
-                            className="h-10"
+                            className="h-10 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                           />
                         </div>
                         <div>
@@ -2089,7 +2134,7 @@ export function Cases() {
                               setDelays(updated);
                             }}
                             placeholder="سبب التأجيل"
-                            className="h-10"
+                            className="h-10 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                           />
                         </div>
                       </div>
@@ -2105,7 +2150,7 @@ export function Cases() {
 
             {/* منطوق الحكم وملاحظات */}
             <div>
-              <h3 className="text-sm font-bold mb-3 text-teal-700 dark:text-teal-400">معلومات إضافية</h3>
+              <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary before:h-4 before:w-1 before:rounded-full before:bg-gold before:content-['']">معلومات إضافية</h3>
               <div className="space-y-3">
                 <div>
                   <Label className="text-xs">منطوق الحكم</Label>
@@ -2114,6 +2159,7 @@ export function Cases() {
                     onChange={(e) => setFormData({ ...formData, judgment: e.target.value })}
                     placeholder="منطوق الحكم"
                     rows={3}
+                    className="rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
                 {/* نتيجة القضية */}
@@ -2123,7 +2169,7 @@ export function Cases() {
                     value={formData.caseResult || '_none'}
                     onValueChange={(v) => setFormData({ ...formData, caseResult: v === '_none' ? null : v })}
                   >
-                    <SelectTrigger className="h-11">
+                    <SelectTrigger className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30">
                       <SelectValue placeholder="اختر نتيجة القضية" />
                     </SelectTrigger>
                     <SelectContent>
@@ -2145,7 +2191,7 @@ export function Cases() {
                 </div>
                 {(formData.judgment?.trim() || formData.caseResult) &&
                   (formData.status === 'جارية' || formData.status === 'للجدولة') && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 dark:border-amber-800 dark:bg-amber-950/30">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 dark:border-amber-800 dark:bg-amber-950/30">
                       <span className="text-xs text-amber-900 dark:text-amber-200">
                         أدخلت منطوق حكم/نتيجة بينما الحالة «{formData.status}». هل تريد تغييرها إلى «مفصول فيها»؟
                       </span>
@@ -2167,25 +2213,26 @@ export function Cases() {
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     placeholder="ملاحظات إضافية"
                     rows={2}
+                    className="rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
                   />
                 </div>
               </div>
             </div>
             {/* الأتعاب والوضع المالي — مستقلة عن سجلات الأطراف */}
             <div>
-              <h3 className="text-sm font-bold mb-3 text-teal-700 dark:text-teal-400">الأتعاب والوضع المالي</h3>
+              <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary before:h-4 before:w-1 before:rounded-full before:bg-gold before:content-['']">الأتعاب والوضع المالي</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
                   <Label className="text-xs">إجمالي الأتعاب للقضية (د.ج)</Label>
-                  <Input type="number" min="0" value={Number(formData.totalFees || 0)} onChange={(e) => setFormData({ ...formData, totalFees: e.target.value ? Number(e.target.value) : 0 })} className="h-11" />
+                  <Input type="number" min="0" value={Number(formData.totalFees || 0)} onChange={(e) => setFormData({ ...formData, totalFees: e.target.value ? Number(e.target.value) : 0 })} className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30" />
                 </div>
                 <div>
                   <Label className="text-xs">المبلغ المدفوع (د.ج)</Label>
-                  <Input type="number" min="0" value={Number(formData.paidAmount || 0)} onChange={(e) => setFormData({ ...formData, paidAmount: e.target.value ? Number(e.target.value) : 0 })} className="h-11" />
+                  <Input type="number" min="0" value={Number(formData.paidAmount || 0)} onChange={(e) => setFormData({ ...formData, paidAmount: e.target.value ? Number(e.target.value) : 0 })} className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30" />
                 </div>
                 <div>
                   <Label className="text-xs">المبلغ المتبقي (د.ج)</Label>
-                  <Input type="number" value={Math.max(0, Number(formData.totalFees || 0) - Number(formData.paidAmount || 0))} disabled className="bg-muted h-11" />
+                  <Input type="number" value={Math.max(0, Number(formData.totalFees || 0) - Number(formData.paidAmount || 0))} disabled className="h-11 rounded-xl border-border/70 bg-muted tabular-nums" />
                 </div>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">تُسجل أتعاب القضية على مستوى القضية، ولا تُجمع تلقائياً من بيانات الأطراف.</p>
@@ -2194,12 +2241,12 @@ export function Cases() {
 
           </div>
 
-          <DialogFooter className="flex gap-2">
+          <DialogFooter className="flex flex-wrap gap-2 border-t border-gold/20 pt-4">
             {!editingCase && (
               <Button
                 variant="outline"
                 onClick={() => setCumulativeMode(!cumulativeMode)}
-                className={cumulativeMode ? 'border-teal-500 text-teal-700' : ''}
+                className={cumulativeMode ? 'border-gold bg-gold/10 text-foreground' : ''}
               >
                 {cumulativeMode ? '✓ الادخال التراكمي مفعل' : 'الادخال التراكمي'}
               </Button>
@@ -2207,7 +2254,7 @@ export function Cases() {
             <Button variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>
               إلغاء
             </Button>
-            <Button onClick={() => saveCase()} className="bg-teal-600 hover:bg-teal-700">
+            <Button onClick={() => saveCase()} className="shadow-soft hover:shadow-card">
               {editingCase ? 'تحديث' : 'حفظ'}
             </Button>
           </DialogFooter>
@@ -2216,9 +2263,9 @@ export function Cases() {
 
       {/* حوار إنشاء هيئة قضائية جديدة */}
       <Dialog open={showNewCourtDialog} onOpenChange={setShowNewCourtDialog}>
-        <DialogContent className="max-w-sm" dir="rtl">
+        <DialogContent className="max-w-sm rounded-2xl shadow-card" dir="rtl">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold">هيئة قضائية جديدة</DialogTitle>
+            <DialogTitle className="flex items-center gap-2.5 border-b border-gold/25 pb-3 font-display text-lg font-bold before:h-5 before:w-1 before:rounded-full before:bg-gold before:content-['']">هيئة قضائية جديدة</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div>
@@ -2227,13 +2274,13 @@ export function Cases() {
                 value={newCourtData.name || ''}
                 onChange={(e) => setNewCourtData({ ...newCourtData, name: e.target.value })}
                 placeholder="اسم الهيئة القضائية"
-                className="h-11"
+                className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"
               />
             </div>
             <div>
               <Label className="text-xs">النوع</Label>
               <Select value={newCourtData.type || ''} onValueChange={(v) => setNewCourtData({ ...newCourtData, type: v })}>
-                <SelectTrigger className="h-11"><SelectValue placeholder="اختر النوع" /></SelectTrigger>
+                <SelectTrigger className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"><SelectValue placeholder="اختر النوع" /></SelectTrigger>
                 <SelectContent>
                   {[...ORDINARY_COURT_LEVELS, ...ADMIN_COURT_LEVELS, { value: 'supreme', label: 'المحكمة العليا' }].map((cl) => (
                     <SelectItem key={cl.value} value={cl.value}>{cl.label}</SelectItem>
@@ -2244,7 +2291,7 @@ export function Cases() {
             <div>
               <Label className="text-xs">الولاية</Label>
               <Select value={newCourtData.wilayaId?.toString() || ''} onValueChange={(v) => setNewCourtData({ ...newCourtData, wilayaId: v ? Number(v) : undefined })}>
-                <SelectTrigger className="h-11"><SelectValue placeholder="اختر الولاية" /></SelectTrigger>
+                <SelectTrigger className="h-11 rounded-xl border-border/70 shadow-soft focus-visible:border-gold/60 focus-visible:ring-gold/30"><SelectValue placeholder="اختر الولاية" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="_empty">—</SelectItem>
                   {WILAYAS.map((w) => (
@@ -2256,16 +2303,16 @@ export function Cases() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowNewCourtDialog(false)}>إلغاء</Button>
-            <Button onClick={saveNewCourt} className="bg-teal-600 hover:bg-teal-700">حفظ</Button>
+            <Button onClick={saveNewCourt} className="shadow-soft hover:shadow-card">حفظ</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* تأكيد حذف الطرف */}
       <AlertDialog open={deletePartyConfirm !== null} onOpenChange={() => setDeletePartyConfirm(null)}>
-        <AlertDialogContent dir="rtl">
+        <AlertDialogContent dir="rtl" className="rounded-2xl shadow-card">
           <AlertDialogHeader>
-            <AlertDialogTitle>تأكيد حذف الطرف</AlertDialogTitle>
+            <AlertDialogTitle className="font-display text-lg font-bold">تأكيد حذف الطرف</AlertDialogTitle>
             <AlertDialogDescription>
               هل أنت متأكد من حذف هذا الطرف من أطراف النزاع؟
             </AlertDialogDescription>
@@ -2281,9 +2328,9 @@ export function Cases() {
 
       {/* تأكيد الحذف */}
       <AlertDialog open={deleteConfirm !== null} onOpenChange={() => setDeleteConfirm(null)}>
-        <AlertDialogContent dir="rtl">
+        <AlertDialogContent dir="rtl" className="rounded-2xl shadow-card">
           <AlertDialogHeader>
-            <AlertDialogTitle>تأكيد الحذف</AlertDialogTitle>
+            <AlertDialogTitle className="font-display text-lg font-bold">تأكيد الحذف</AlertDialogTitle>
           </AlertDialogHeader>
           <AlertDialogDescription>
             هل أنت متأكد من حذف هذه القضية؟ لا يمكن التراجع عن هذا الإجراء.
@@ -2299,9 +2346,9 @@ export function Cases() {
 
       {/* تأكيد الأرشفة */}
       <AlertDialog open={archiveConfirm !== null} onOpenChange={() => setArchiveConfirm(null)}>
-        <AlertDialogContent dir="rtl">
+        <AlertDialogContent dir="rtl" className="rounded-2xl shadow-card">
           <AlertDialogHeader>
-            <AlertDialogTitle>تأكيد الأرشفة</AlertDialogTitle>
+            <AlertDialogTitle className="font-display text-lg font-bold">تأكيد الأرشفة</AlertDialogTitle>
             <AlertDialogDescription>
               سيتم أرشفة هذه القضية ويمكن استرجاعها من قسم الأرشيف.
             </AlertDialogDescription>
@@ -2321,9 +2368,9 @@ export function Cases() {
 function DetailField({ label, value }: { label: string; value?: React.ReactNode | string | null }) {
   const display = value === null || value === undefined || value === '' ? '—' : value;
   return (
-    <div>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium">{display}</p>
+    <div className="rounded-xl border border-border/50 bg-muted/40 px-3 py-2.5">
+      <dt className="text-[11px] font-semibold tracking-wide text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 break-words text-sm font-semibold tabular-nums text-foreground">{display}</dd>
     </div>
   );
 }
@@ -2389,7 +2436,7 @@ function CaseTasksCard({ caseId, allTasks }: {
       <CardHeader className="pb-3">
         <CardTitle className="text-base font-bold flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ListChecks className="w-4 h-4" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold ring-1 ring-inset ring-gold/25"><ListChecks className="h-4 w-4" /></span>
             المهام المرتبطة
             {caseTasks.length > 0 && (
               <Badge variant="secondary" className="text-xs">
@@ -2411,7 +2458,7 @@ function CaseTasksCard({ caseId, allTasks }: {
       <CardContent className="space-y-3">
         {/* إضافة سريعة */}
         {showQuickAdd && (
-          <div className="flex gap-2 p-2 rounded-lg border bg-muted/30">
+          <div className="flex gap-2 rounded-xl border border-gold/30 bg-gold/5 p-2.5 shadow-soft">
             <Input
               autoFocus
               value={quickTitle}
@@ -2419,7 +2466,7 @@ function CaseTasksCard({ caseId, allTasks }: {
               placeholder="عنوان المهمة..."
               onKeyDown={(e) => { if (e.key === 'Enter') handleQuickAdd(); }}
             />
-            <Button size="sm" onClick={handleQuickAdd} className="bg-gradient-primary">
+            <Button size="sm" onClick={handleQuickAdd} className="shadow-soft">
               حفظ
             </Button>
           </div>
@@ -2427,7 +2474,7 @@ function CaseTasksCard({ caseId, allTasks }: {
 
         {/* قائمة المهام */}
         {caseTasks.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-3">لا توجد مهام مرتبطة بهذه القضية</p>
+          <p className="rounded-xl border border-dashed border-gold/30 bg-gold/5 px-4 py-6 text-center text-sm text-muted-foreground">لا توجد مهام مرتبطة بهذه القضية</p>
         ) : (
           <div className="space-y-2">
             {/* المهام غير المنجزة */}
@@ -2437,11 +2484,11 @@ function CaseTasksCard({ caseId, allTasks }: {
               return (
                 <div
                   key={task.id}
-                  className={`flex items-start gap-2 p-2.5 rounded-lg border ${URGENCY_COLORS[urgency]}`}
+                  className={`flex items-start gap-2 rounded-xl border p-3 shadow-soft transition duration-200 hover:shadow-card motion-safe:hover:-translate-y-px ${URGENCY_COLORS[urgency]}`}
                 >
                   <button
                     onClick={() => handleToggleStatus(task)}
-                    className="mt-0.5 w-5 h-5 rounded-full border-2 border-gray-300 dark:border-gray-600 hover:border-emerald-500 shrink-0"
+                    className="mt-0.5 w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600 hover:border-emerald-500 shrink-0"
                     aria-label="إكمال"
                   />
                   <div className="flex-1 min-w-0">
@@ -2459,7 +2506,7 @@ function CaseTasksCard({ caseId, allTasks }: {
                         {PRIORITY_LABELS[task.priority]}
                       </Badge>
                       {(task.legalDeadline || task.dueDate) && (
-                        <span className="text-[12px] text-muted-foreground">
+                        <span className="text-[12px] tabular-nums text-muted-foreground">
                           <DateDisplay value={task.legalDeadline || task.dueDate} />
                         </span>
                       )}
@@ -2493,7 +2540,7 @@ function CaseTasksCard({ caseId, allTasks }: {
                 {completed.map((task) => (
                   <div
                     key={task.id}
-                    className="flex items-center gap-2 p-2 rounded-lg border opacity-60"
+                    className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/30 p-2.5 opacity-60"
                   >
                     <button
                       onClick={() => handleToggleStatus(task)}
@@ -2520,7 +2567,7 @@ function CaseTasksCard({ caseId, allTasks }: {
         {/* رابط لصفحة المهام الكاملة */}
         <button
           onClick={() => setActiveSection('tasks')}
-          className="text-sm text-primary hover:underline w-full text-center pt-1"
+          className="w-full rounded-xl py-1.5 text-center text-sm font-semibold text-primary transition hover:bg-gold/10 hover:underline"
         >
           عرض كل المهام ←
         </button>

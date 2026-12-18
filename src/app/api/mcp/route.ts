@@ -265,7 +265,7 @@ async function handleToolCall(name: string, args: Record<string, unknown>): Prom
 // ============================================================================
 
 async function searchCases(query: string, status?: string): Promise<string> {
-  const q = query.trim();
+  const q = typeof query === 'string' ? query.trim() : '';
   if (!q) return 'Please provide a search term.';
   const where: any = {
     OR: [
@@ -305,7 +305,7 @@ async function getCase(id: number): Promise<string> {
   if (c.parties.length>0) { l.push('--- Parties ---'); c.parties.forEach((p:any)=>l.push(`  ${p.side==='for'?'For':'Against'} | ${p.role||'-'}: ${p.name||'-'} | Ph: ${p.phone||'-'} | Lawyer: ${p.lawyerName||'-'}`)); }
   if (c.delays.length>0) { l.push('--- Delays (last 5) ---'); c.delays.slice(0,5).forEach((d:any)=>l.push(`  ${formatDate(d.delayDate as any)} | ${d.reason||'-'}`)); }
   if (c.sessions.length>0) { l.push('--- Sessions (last 5) ---'); c.sessions.slice(0,5).forEach((s:any)=>l.push(`  ${formatDate(s.date as any)} | ${s.time||'-'} | ${s.status||'-'}`)); }
-  if (c.payments.length>0) { l.push('--- Payments (last 5) ---'); c.payments.slice(0,5).forEach((p:any)=>l.push(`  ${p.amount||0} | ${p.note||'-'} | ${p.createdAt?new Date(p.createdAt).toLocaleDateString():'-'}`)); }
+  if (c.payments.length>0) { l.push('--- Payments (last 5) ---'); c.payments.slice(0,5).forEach((p:any)=>l.push(`  ${p.amount||0} | ${p.notes||'-'} | ${p.createdAt?new Date(p.createdAt).toLocaleDateString():'-'}`)); }
   return l.join('\n');
 }
 
@@ -320,12 +320,14 @@ async function getUpcoming(): Promise<string> {
     c.delays.forEach((d:any)=>{ if(d.delayDate){ allDates.push({date:new Date(d.delayDate),label:`Delay: ${d.reason||''}`}); }});
     c.sessions.forEach((s:any)=>{ if(s.date){ allDates.push({date:new Date(s.date),label:'Session'}); }});
     if(c.delibDate){ allDates.push({date:new Date(c.delibDate),label:'Deliberation'}); }
-    if(allDates.length===0) continue;
-    const latest = allDates.sort((a,b)=>b.date.getTime()-a.date.getTime())[0];
-    if(latest.date>=todayStart && latest.date<=nextWeek){
-      const days=Math.round((latest.date.getTime()-now.getTime())/(1000*60*60*24));
-      const dateStr = latest.date.toISOString().slice(0,10);
-      result.push(`${c.caseNumber} | ${c.subject} | ${dateStr} (${latest.label}) | ${days===0?'TODAY':days===1?'TOMORROW':`In ${days} days`} | ${c.courtName||'-'}`);
+    // أقرب تاريخ قادم داخل نافذة 7 أيام (وليس أبعد تاريخ إجمالاً)
+    const upcoming = allDates
+      .filter((d) => d.date >= todayStart && d.date <= nextWeek)
+      .sort((a, b) => a.date.getTime() - b.date.getTime())[0];
+    if (upcoming) {
+      const days = Math.round((upcoming.date.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24));
+      const dateStr = upcoming.date.toISOString().slice(0, 10);
+      result.push(`${c.caseNumber} | ${c.subject} | ${dateStr} (${upcoming.label}) | ${days === 0 ? 'TODAY' : days === 1 ? 'TOMORROW' : `In ${days} days`} | ${c.courtName || '-'}`);
     }
   }
   if(result.length===0) return 'No upcoming cases in 7 days.';
@@ -359,7 +361,7 @@ async function financialSummary(): Promise<string> {
 }
 
 async function searchParties(query: string): Promise<string> {
-  const q = query.trim();
+  const q = typeof query === 'string' ? query.trim() : '';
   if(!q) return 'Provide a search term.';
   const parties = await prisma.party.findMany({
     where: { OR: [{ name: { contains: q, mode: 'insensitive' } }, { lawyerName: { contains: q, mode: 'insensitive' } }] },
@@ -375,7 +377,7 @@ async function getCasePayments(caseId: number): Promise<string> {
   if(payments.length===0) return 'No payments found for this case.';
   const total = payments.reduce((s:number,p:any)=>s+(p.amount||0),0);
   const l = [`Payments for Case ID:${caseId} (Total: ${total.toLocaleString()}):`];
-  payments.forEach((p:any)=>l.push(`  ${p.amount?.toLocaleString()||0} | ${p.note||'-'} | ${p.createdAt?new Date(p.createdAt).toLocaleDateString():'-'}`));
+  payments.forEach((p:any)=>l.push(`  ${p.amount?.toLocaleString()||0} | ${p.notes||'-'} | ${p.createdAt?new Date(p.createdAt).toLocaleDateString():'-'}`));
   return l.join('\n');
 }
 
@@ -383,7 +385,7 @@ async function getCaseDelays(caseId: number): Promise<string> {
   const delays = await prisma.delay.findMany({ where: { caseId }, orderBy: { delayDate: 'desc' } });
   if(delays.length===0) return 'No delays found for this case.';
   const l = [`Delays for Case ID:${caseId}:`];
-  delays.forEach((d:any)=>l.push(`  ${d.delayDate||'-'} | Reason: ${d.reason||'-'}`));
+  delays.forEach((d:any)=>l.push(`  ${formatDate(d.delayDate as any)} | Reason: ${d.reason||'-'}`));
   return l.join('\n');
 }
 
@@ -394,25 +396,33 @@ async function getCaseDelays(caseId: number): Promise<string> {
 async function addDelay(caseId: number, delayDate: string, reason?: string): Promise<string> {
   const c = await prisma.case.findUnique({ where: { id: caseId } });
   if(!c) return `Case ID ${caseId} not found.`;
-  const d = await prisma.delay.create({ data: { caseId, delayDate: toDateOrNull(delayDate), reason: reason||'' } });
+  const parsedDate = toDateOrNull(delayDate);
+  if (!parsedDate) return 'Invalid delayDate. Use YYYY-MM-DD.';
+  const d = await prisma.delay.create({ data: { caseId, delayDate: parsedDate, reason: reason||'' } });
   return `Delay added: Case ${c.caseNumber} → ${delayDate}${reason?` (${reason})`:''} | Delay ID:${d.id}`;
 }
 
 async function addSession(caseId: number, date: string, time?: string): Promise<string> {
   const c = await prisma.case.findUnique({ where: { id: caseId } });
   if(!c) return `Case ID ${caseId} not found.`;
-  const s = await prisma.session.create({ data: { caseId, date: toDateOrNull(date), time: time||'' } });
+  const parsedDate = toDateOrNull(date);
+  if (!parsedDate) return 'Invalid date. Use YYYY-MM-DD.';
+  const s = await prisma.session.create({ data: { caseId, date: parsedDate, time: time||'' } });
   return `Session added: Case ${c.caseNumber} → ${date}${time?` at ${time}`:''} | Session ID:${s.id}`;
 }
 
 async function addPayment(caseId: number, amount: number, note?: string): Promise<string> {
   const c = await prisma.case.findUnique({ where: { id: caseId } });
   if(!c) return `Case ID ${caseId} not found.`;
-  if(amount<=0) return 'Amount must be positive.';
-  const p = await prisma.payment.create({ data: { caseId, amount, notes: note||'' } });
-  // تحديث المبلغ المدفوع في القضية
-  const newPaid = (c.paidAmount||0) + amount;
-  await prisma.case.update({ where: { id: caseId }, data: { paidAmount: newPaid } });
+  if(!Number.isInteger(amount) || amount<=0) return 'Amount must be a positive integer.';
+  // معاملة واحدة + إعادة حساب المدفوع من مجموع دفعات الدخل (نفس منطق REST API)
+  const { p, newPaid } = await prisma.$transaction(async (tx) => {
+    const p = await tx.payment.create({ data: { caseId, amount, type: 'income', notes: note||'' } });
+    const totalPaid = await tx.payment.aggregate({ where: { caseId, type: 'income' }, _sum: { amount: true } });
+    const newPaid = totalPaid._sum.amount || 0;
+    await tx.case.update({ where: { id: caseId }, data: { paidAmount: newPaid } });
+    return { p, newPaid };
+  });
   const remaining = (c.totalFees||0) - newPaid;
   return `Payment recorded: ${amount.toLocaleString()} for Case ${c.caseNumber} | Total paid: ${newPaid.toLocaleString()} | Remaining: ${remaining.toLocaleString()} | Payment ID:${p.id}`;
 }
@@ -428,11 +438,14 @@ async function addParty(caseId: number, name: string, side: string, role?: strin
 async function addCase(args: Record<string, unknown>): Promise<string> {
   const caseNumber = args.caseNumber as string;
   const subject = args.subject as string;
-  if(!caseNumber||!subject) return 'Case number and subject are required.';
+  if(typeof caseNumber !== 'string' || !caseNumber.trim() || typeof subject !== 'string' || !subject.trim()) return 'Case number and subject are required.';
   const data: any = { caseNumber, subject, status: 'جارية' };
-  if(args.courtName) data.courtName = args.courtName as string;
-  if(args.caseNature) data.caseNature = args.caseNature as string;
-  if(args.totalFees) data.totalFees = args.totalFees as number;
+  if(typeof args.courtName === 'string') data.courtName = args.courtName;
+  if(typeof args.caseNature === 'string') data.caseNature = args.caseNature;
+  if(args.totalFees !== undefined) {
+    if(!Number.isInteger(args.totalFees) || (args.totalFees as number) < 0) return 'totalFees must be a non-negative integer.';
+    data.totalFees = args.totalFees as number;
+  }
   const c = await prisma.case.create({ data });
   return `Case created: ${caseNumber} - ${subject} (ID:${c.id})`;
 }
@@ -454,7 +467,9 @@ async function updateCaseStatus(caseId: number, status: string): Promise<string>
 async function updateDelibDate(caseId: number, delibDate: string): Promise<string> {
   const c = await prisma.case.findUnique({ where: { id: caseId } });
   if(!c) return `Case ID ${caseId} not found.`;
-  await prisma.case.update({ where: { id: caseId }, data: { delibDate: toDateOrNull(delibDate) } });
+  const parsedDate = toDateOrNull(delibDate);
+  if (!parsedDate) return 'Invalid delibDate. Use YYYY-MM-DD.';
+  await prisma.case.update({ where: { id: caseId }, data: { delibDate: parsedDate } });
   return `Deliberation date updated: Case ${c.caseNumber} → ${delibDate}`;
 }
 
@@ -489,10 +504,17 @@ async function addNote(caseId: number, notes: string): Promise<string> {
 // معالج MCP StreamableHTTP
 // ============================================================================
 
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let result = 0;
+  for (let i = 0; i < a.length; i++) result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return result === 0;
+}
+
 export async function POST(request: NextRequest) {
   const authHeader = request.headers.get('x-api-key');
   // رفض الطلب إذا لم يُعرف MCP_API_KEY أو إذا لم يتطابق المفتاح
-  if (!API_KEY || authHeader !== API_KEY) {
+  if (!API_KEY || !authHeader || !constantTimeEqual(authHeader, API_KEY)) {
     return new Response(
       JSON.stringify({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' }, id: null }),
       { status: 401, headers: { 'Content-Type': 'application/json' } }
@@ -555,7 +577,7 @@ async function handleRequest(body: any): Promise<any> {
         const result = await handleToolCall(toolName, toolArgs);
         return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: result }] } };
       } catch (error: any) {
-        return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: `Error: ${error.message||'Unknown'}` }], isError: true } };
+        return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: 'Error: tool execution failed' }], isError: true } };
       }
     }
     default: return { jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${method}` } };

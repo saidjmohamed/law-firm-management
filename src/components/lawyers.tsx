@@ -76,8 +76,8 @@ function LawyersSkeleton() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-3">
-        <Skeleton className="h-11 flex-1 rounded-lg" />
-        <Skeleton className="h-11 w-40 rounded-lg" />
+        <Skeleton className="h-11 flex-1 rounded-xl" />
+        <Skeleton className="h-11 w-40 rounded-xl" />
       </div>
       <div className="space-y-2">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -251,14 +251,14 @@ export function Lawyers() {
       <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) resetForm(); }}>
         <DialogContent className="max-w-lg" dir="rtl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-extrabold">
+            <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />
               {editingLawyer ? 'تعديل المحامي' : 'إضافة محامي جديد'}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-3">
             <div>
-              <Label className="text-xs">الاسم واللقب *</Label>
+              <Label className="text-xs font-semibold">الاسم واللقب *</Label>
               <Input
                 value={formData.name || ''}
                 onChange={(e) => { setFormData({ ...formData, name: e.target.value }); setDuplicateWarning(null); setForceSave(false); }}
@@ -285,7 +285,7 @@ export function Lawyers() {
             ) : null}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">الهاتف</Label>
+                <Label className="text-xs font-semibold">الهاتف</Label>
                 <Input
                   value={formData.phone || ''}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -294,7 +294,7 @@ export function Lawyers() {
                 />
               </div>
               <div>
-                <Label className="text-xs">هاتف ثاني</Label>
+                <Label className="text-xs font-semibold">هاتف ثاني</Label>
                 <Input
                   value={formData.phone2 || ''}
                   onChange={(e) => setFormData({ ...formData, phone2: e.target.value })}
@@ -304,7 +304,7 @@ export function Lawyers() {
               </div>
             </div>
             <div>
-              <Label className="text-xs">البريد الإلكتروني</Label>
+              <Label className="text-xs font-semibold">البريد الإلكتروني</Label>
               <Input
                 value={formData.email || ''}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -315,7 +315,7 @@ export function Lawyers() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">رقم القيد في النقابة</Label>
+                <Label className="text-xs font-semibold">رقم القيد في النقابة</Label>
                 <Input
                   value={formData.barNumber || ''}
                   onChange={(e) => setFormData({ ...formData, barNumber: e.target.value })}
@@ -324,9 +324,9 @@ export function Lawyers() {
                 />
               </div>
               <div>
-                <Label className="text-xs">التخصص</Label>
+                <Label className="text-xs font-semibold">التخصص</Label>
                 <Select value={formData.specialty || ''} onValueChange={(v) => setFormData({ ...formData, specialty: v })}>
-                  <SelectTrigger className="h-11"><SelectValue placeholder="اختر التخصص" /></SelectTrigger>
+                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="اختر التخصص" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="محام لدى المجلس">محام لدى المجلس</SelectItem>
                     <SelectItem value="محام معتمد">محام معتمد</SelectItem>
@@ -338,7 +338,7 @@ export function Lawyers() {
               </div>
             </div>
             <div>
-              <Label className="text-xs">النقابة</Label>
+              <Label className="text-xs font-semibold">النقابة</Label>
               <ComboboxInput
                 value={formData.barAssociation || ''}
                 onChange={(v) => setFormData({ ...formData, barAssociation: v })}
@@ -347,9 +347,9 @@ export function Lawyers() {
               />
             </div>
             <div>
-              <Label className="text-xs">الولاية</Label>
+              <Label className="text-xs font-semibold">الولاية</Label>
               <Select value={formData.wilaya ? String(formData.wilaya) : '0'} onValueChange={(v) => setFormData({ ...formData, wilaya: v === '0' ? null : Number(v) })}>
-                <SelectTrigger className="h-11"><SelectValue placeholder="اختر الولاية" /></SelectTrigger>
+                <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="اختر الولاية" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="0">—</SelectItem>
                   {WILAYAS.map((w) => (
@@ -359,7 +359,7 @@ export function Lawyers() {
               </Select>
             </div>
             <div>
-              <Label className="text-xs">العنوان</Label>
+              <Label className="text-xs font-semibold">العنوان</Label>
               <Input
                 value={formData.address || ''}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
@@ -368,8 +368,9 @@ export function Lawyers() {
               />
             </div>
             <div>
-              <Label className="text-xs">ملاحظات</Label>
+              <Label className="text-xs font-semibold">ملاحظات</Label>
               <Textarea
+                className="rounded-xl"
                 value={formData.notes || ''}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 placeholder="ملاحظات إضافية"
@@ -380,7 +381,7 @@ export function Lawyers() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>إلغاء</Button>
-            <Button onClick={saveLawyer} className="bg-indigo-600 hover:bg-indigo-700" disabled={!formData.name?.trim()}>
+            <Button onClick={saveLawyer} className="shadow-soft" disabled={!formData.name?.trim()}>
               حفظ
             </Button>
           </DialogFooter>
@@ -390,7 +391,7 @@ export function Lawyers() {
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={() => setViewingLawyer(null)} className="touch-target">
-            <ChevronLeft className="w-4 h-4 ml-1" />
+            <ChevronLeft className="w-4 h-4 me-1" />
             العودة
           </Button>
         </div>
@@ -399,58 +400,58 @@ export function Lawyers() {
           <CardContent className="p-6 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center shrink-0">
-                  <Scale className="w-5 h-5 text-indigo-700 dark:text-indigo-400" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary shadow-soft">
+                  <Scale className="h-6 w-6 text-gold" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-extrabold">{viewingLawyer.name || '—'}</h2>
+                  <h2 className="font-display text-xl font-bold">{viewingLawyer.name || '—'}</h2>
                   {viewingLawyer.specialty && (
-                    <Badge variant="secondary" className="text-xs mt-0.5">{viewingLawyer.specialty}</Badge>
+                    <Badge variant="secondary" className="mt-0.5 border border-gold/40 bg-gold/10 text-xs text-primary rounded-full">{viewingLawyer.specialty}</Badge>
                   )}
                 </div>
               </div>
               <Button variant="outline" size="sm" onClick={() => openEditForm(viewingLawyer)} className="touch-target">
-                <Pencil className="w-3 h-3 ml-1" />
+                <Pencil className="w-3 h-3 me-1" />
                 تعديل
               </Button>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-sm">
               {viewingLawyer.phone && (
-                <div className="flex items-center gap-2 cursor-pointer hover:text-teal-600 transition-colors" onClick={() => { navigator.clipboard.writeText(viewingLawyer.phone!); toast.success('تم نسخ رقم الهاتف'); }}>
-                  <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
+                <div className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors" onClick={() => { navigator.clipboard.writeText(viewingLawyer.phone!); toast.success('تم نسخ رقم الهاتف'); }}>
+                  <Phone className="h-4 w-4 shrink-0 text-gold" />
                   <span className="tabular-nums">{viewingLawyer.phone}</span>
                   <span className="text-[10px] text-muted-foreground">(نسخ)</span>
                 </div>
               )}
               {viewingLawyer.phone2 && (
-                <div className="flex items-center gap-2 cursor-pointer hover:text-teal-600 transition-colors" onClick={() => { navigator.clipboard.writeText(viewingLawyer.phone2!); toast.success('تم نسخ رقم الهاتف'); }}>
-                  <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
+                <div className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors" onClick={() => { navigator.clipboard.writeText(viewingLawyer.phone2!); toast.success('تم نسخ رقم الهاتف'); }}>
+                  <Phone className="h-4 w-4 shrink-0 text-gold" />
                   <span className="tabular-nums">{viewingLawyer.phone2}</span>
                   <span className="text-[10px] text-muted-foreground">(نسخ)</span>
                 </div>
               )}
               {viewingLawyer.email && (
                 <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <Mail className="h-4 w-4 shrink-0 text-gold" />
                   <span className="truncate">{viewingLawyer.email}</span>
                 </div>
               )}
               {wilayaName && (
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <MapPin className="h-4 w-4 shrink-0 text-gold" />
                   <span>{wilayaName}</span>
                 </div>
               )}
               {viewingLawyer.barNumber && (
                 <div className="flex items-center gap-2">
-                  <Hash className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <Hash className="h-4 w-4 shrink-0 text-gold" />
                   <span>رقم القيد: {viewingLawyer.barNumber}</span>
                 </div>
               )}
               {viewingLawyer.barAssociation && (
                 <div className="flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <Building2 className="h-4 w-4 shrink-0 text-gold" />
                   <span>{viewingLawyer.barAssociation}</span>
                 </div>
               )}
@@ -460,7 +461,7 @@ export function Lawyers() {
             </div>
 
             {viewingLawyer.notes && (
-              <div className="p-3 bg-muted/50 rounded-lg">
+              <div className="rounded-xl border-s-4 border-gold bg-muted/50 p-3">
                 <p className="text-xs text-muted-foreground mb-1">ملاحظات</p>
                 <p className="text-sm leading-relaxed">{viewingLawyer.notes}</p>
               </div>
@@ -478,15 +479,15 @@ export function Lawyers() {
                   return (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between p-2.5 rounded-lg border"
+                      className="flex items-center justify-between rounded-xl border p-2.5 transition-colors hover:border-gold/50 hover:bg-gold/5"
                     >
                       <div className="min-w-0 flex-1">
                         {relatedCase ? (
                           <>
                             <div className="flex items-center gap-2">
-                              <span className="text-sm font-bold truncate">{relatedCase.caseNumber || '—'}</span>
+                              <span className="truncate text-sm font-bold tabular-nums">{relatedCase.caseNumber || '—'}</span>
                               {relatedCase.status && (
-                                <Badge className={`text-[10px] px-1.5 ${STATUS_COLORS[relatedCase.status] || ''}`}>
+                                <Badge className={`rounded-full text-[10px] px-1.5 ${STATUS_COLORS[relatedCase.status] || ''}`}>
                                   {relatedCase.status}
                                 </Badge>
                               )}
@@ -506,7 +507,7 @@ export function Lawyers() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-xs text-indigo-600 hover:text-indigo-700 shrink-0"
+                          className="text-xs font-medium text-primary hover:underline hover:underline-offset-4 shrink-0"
                           onClick={() => {
                             setSelectedCaseId(relatedCase.id);
                             setActiveSection('cases');
@@ -532,7 +533,7 @@ export function Lawyers() {
               onClick={() => viewingLawyer.id && setDeleteConfirm(viewingLawyer.id)}
               className="touch-target"
             >
-              <Trash2 className="w-3 h-3 ml-1" />
+              <Trash2 className="w-3 h-3 me-1" />
               حذف
             </Button>
           </CardContent>
@@ -541,7 +542,7 @@ export function Lawyers() {
         <AlertDialog open={deleteConfirm !== null} onOpenChange={() => setDeleteConfirm(null)}>
           <AlertDialogContent dir="rtl">
             <AlertDialogHeader>
-              <AlertDialogTitle>تأكيد الحذف</AlertDialogTitle>
+              <AlertDialogTitle className="flex items-center gap-2 font-display text-lg font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />تأكيد الحذف</AlertDialogTitle>
               <AlertDialogDescription>هل أنت متأكد من حذف هذا المحامي من دفتر المحامين؟</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -562,16 +563,16 @@ export function Lawyers() {
       {/* شريط البحث */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gold" />
           <Input
             placeholder="بحث بالاسم، الهاتف، رقم القيد، التخصص..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pr-9 h-11"
+            className="h-11 rounded-xl pe-9 shadow-soft"
           />
         </div>
-        <Button onClick={openAddForm} className="bg-indigo-600 hover:bg-indigo-700 shrink-0 h-11 touch-target">
-          <Plus className="w-4 h-4 ml-1" />
+        <Button onClick={openAddForm} className="shadow-soft shrink-0 h-11 touch-target">
+          <Plus className="w-4 h-4 me-1" />
           إضافة محامي
         </Button>
       </div>
@@ -587,13 +588,13 @@ export function Lawyers() {
             {partiesLawyerNames.map((name) => {
               const relatedCount = parties?.filter((p: any) => p.lawyerName?.trim() === name).length || 0;
               return (
-                <Card key={name} className="border-r-4 border-r-gray-300">
+                <Card key={name} className="border-s-4 border-s-slate-300 transition-all duration-200 hover:shadow-card dark:border-s-slate-600">
                   <CardContent className="p-3">
                     <div className="flex items-center justify-between">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="font-medium text-sm">{name}</span>
-                          <Badge variant="outline" className="text-[10px] text-muted-foreground">مستخرج من القضايا</Badge>
+                          <Badge variant="outline" className="text-[10px] text-muted-foreground rounded-full">مستخرج من القضايا</Badge>
                         </div>
                         {relatedCount > 0 && (
                           <span className="text-xs text-muted-foreground">{relatedCount.toLocaleString('en-US')} قضية مرتبطة</span>
@@ -602,13 +603,13 @@ export function Lawyers() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-xs text-indigo-600 hover:text-indigo-700"
+                        className="text-xs font-medium text-primary hover:underline hover:underline-offset-4"
                         onClick={() => {
                           setFormData({ name, source: 'auto' });
                           setShowForm(true);
                         }}
                       >
-                        <Plus className="w-3 h-3 ml-1" />
+                        <Plus className="w-3 h-3 me-1" />
                         إضافة للدفتر
                       </Button>
                     </div>
@@ -629,31 +630,31 @@ export function Lawyers() {
             return (
               <Card
                 key={lawyer.id}
-                className="cursor-pointer hover:shadow-md transition-all duration-200 border-r-4 border-r-indigo-500"
+                className="cursor-pointer border-s-4 border-s-gold transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40"
                 onClick={() => setViewingLawyer(lawyer)}
               >
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center shrink-0">
-                          <Scale className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary">
+                          <Scale className="h-5 w-5 text-gold" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="font-bold text-sm truncate">{lawyer.name || '—'}</p>
+                            <p className="truncate font-display text-base font-bold">{lawyer.name || '—'}</p>
                             {lawyer.specialty && (
-                              <Badge variant="outline" className="text-[10px] px-1.5 py-0">{lawyer.specialty}</Badge>
+                              <Badge variant="outline" className="border-gold/40 bg-gold/10 px-1.5 py-0 text-[10px] text-primary rounded-full">{lawyer.specialty}</Badge>
                             )}
                           </div>
                           <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground flex-wrap">
                             {lawyer.phone && (
                               <span
-                                className="tabular-nums cursor-pointer hover:text-teal-600 transition-colors"
+                                className="tabular-nums cursor-pointer hover:text-primary transition-colors"
                                 onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(lawyer.phone!); toast.success('تم نسخ رقم الهاتف'); }}
                               >
                                 <span dir="ltr">{lawyer.phone}</span>
-                                <span className="text-[9px] text-muted-foreground/60 mr-0.5">نسخ</span>
+                                <span className="text-[9px] text-muted-foreground/60 ms-0.5">نسخ</span>
                               </span>
                             )}
                             {wilayaName && <span>{wilayaName}</span>}
@@ -663,7 +664,7 @@ export function Lawyers() {
                               <span className="text-muted-foreground/60 truncate max-w-[120px]">{lawyer.address}</span>
                             )}
                             {partiesCount > 0 && (
-                              <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
+                              <span className="font-semibold tabular-nums text-primary">
                                 {partiesCount.toLocaleString('en-US')} قضية
                               </span>
                             )}
@@ -698,7 +699,7 @@ export function Lawyers() {
           <Card>
             <CardContent className="p-8 text-center">
               <div className="flex flex-col items-center gap-2">
-                <UserCircle className="w-10 h-10 text-muted-foreground/40" />
+                <UserCircle className="mx-auto mb-3 h-14 w-14 rounded-full bg-gold/10 p-3.5 text-gold" />
                 <p className="text-muted-foreground">لا يوجد محامون في الدفتر</p>
                 <p className="text-xs text-muted-foreground">اضغط على "إضافة محامي" لإضافة محامي جديد</p>
               </div>
@@ -711,14 +712,14 @@ export function Lawyers() {
       <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) resetForm(); }}>
         <DialogContent className="max-w-lg" dir="rtl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-extrabold">
+            <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />
               {editingLawyer ? 'تعديل المحامي' : 'إضافة محامي جديد'}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-3">
             <div>
-              <Label className="text-xs">الاسم واللقب *</Label>
+              <Label className="text-xs font-semibold">الاسم واللقب *</Label>
               <Input
                 value={formData.name || ''}
                 onChange={(e) => { setFormData({ ...formData, name: e.target.value }); setDuplicateWarning(null); setForceSave(false); }}
@@ -745,7 +746,7 @@ export function Lawyers() {
             ) : null}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">الهاتف</Label>
+                <Label className="text-xs font-semibold">الهاتف</Label>
                 <Input
                   value={formData.phone || ''}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -754,7 +755,7 @@ export function Lawyers() {
                 />
               </div>
               <div>
-                <Label className="text-xs">هاتف ثاني</Label>
+                <Label className="text-xs font-semibold">هاتف ثاني</Label>
                 <Input
                   value={formData.phone2 || ''}
                   onChange={(e) => setFormData({ ...formData, phone2: e.target.value })}
@@ -764,7 +765,7 @@ export function Lawyers() {
               </div>
             </div>
             <div>
-              <Label className="text-xs">البريد الإلكتروني</Label>
+              <Label className="text-xs font-semibold">البريد الإلكتروني</Label>
               <Input
                 value={formData.email || ''}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -775,7 +776,7 @@ export function Lawyers() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">رقم القيد في النقابة</Label>
+                <Label className="text-xs font-semibold">رقم القيد في النقابة</Label>
                 <Input
                   value={formData.barNumber || ''}
                   onChange={(e) => setFormData({ ...formData, barNumber: e.target.value })}
@@ -784,9 +785,9 @@ export function Lawyers() {
                 />
               </div>
               <div>
-                <Label className="text-xs">التخصص</Label>
+                <Label className="text-xs font-semibold">التخصص</Label>
                 <Select value={formData.specialty || ''} onValueChange={(v) => setFormData({ ...formData, specialty: v })}>
-                  <SelectTrigger className="h-11"><SelectValue placeholder="اختر التخصص" /></SelectTrigger>
+                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="اختر التخصص" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="محام لدى المجلس">محام لدى المجلس</SelectItem>
                     <SelectItem value="محام معتمد">محام معتمد</SelectItem>
@@ -798,7 +799,7 @@ export function Lawyers() {
               </div>
             </div>
             <div>
-              <Label className="text-xs">النقابة</Label>
+              <Label className="text-xs font-semibold">النقابة</Label>
               <ComboboxInput
                 value={formData.barAssociation || ''}
                 onChange={(v) => setFormData({ ...formData, barAssociation: v })}
@@ -812,9 +813,9 @@ export function Lawyers() {
               )}
             </div>
             <div>
-              <Label className="text-xs">الولاية</Label>
+              <Label className="text-xs font-semibold">الولاية</Label>
               <Select value={formData.wilaya ? String(formData.wilaya) : '0'} onValueChange={(v) => setFormData({ ...formData, wilaya: v === '0' ? null : Number(v) })}>
-                <SelectTrigger className="h-11"><SelectValue placeholder="اختر الولاية" /></SelectTrigger>
+                <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="اختر الولاية" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="0">—</SelectItem>
                   {WILAYAS.map((w) => (
@@ -824,7 +825,7 @@ export function Lawyers() {
               </Select>
             </div>
             <div>
-              <Label className="text-xs">العنوان</Label>
+              <Label className="text-xs font-semibold">العنوان</Label>
               <Input
                 value={formData.address || ''}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
@@ -833,8 +834,9 @@ export function Lawyers() {
               />
             </div>
             <div>
-              <Label className="text-xs">ملاحظات</Label>
+              <Label className="text-xs font-semibold">ملاحظات</Label>
               <Textarea
+                className="rounded-xl"
                 value={formData.notes || ''}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 placeholder="ملاحظات إضافية"
@@ -845,7 +847,7 @@ export function Lawyers() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>إلغاء</Button>
-            <Button onClick={saveLawyer} className="bg-indigo-600 hover:bg-indigo-700" disabled={!formData.name?.trim()}>
+            <Button onClick={saveLawyer} className="shadow-soft" disabled={!formData.name?.trim()}>
               حفظ
             </Button>
           </DialogFooter>
@@ -856,7 +858,7 @@ export function Lawyers() {
       <AlertDialog open={deleteConfirm !== null} onOpenChange={() => setDeleteConfirm(null)}>
         <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
-            <AlertDialogTitle>تأكيد الحذف</AlertDialogTitle>
+            <AlertDialogTitle className="flex items-center gap-2 font-display text-lg font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />تأكيد الحذف</AlertDialogTitle>
             <AlertDialogDescription>هل أنت متأكد من حذف هذا المحامي من دفتر المحامين؟</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

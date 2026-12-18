@@ -418,9 +418,9 @@ export function BackupManager() {
     <div className="space-y-6">
       {/* إحصائيات قاعدة البيانات */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <HardDrive className="w-4 h-4 text-teal-500" />
+        <CardHeader className="border-b border-gold/20 pb-3">
+          <CardTitle className="flex items-center gap-2 font-display text-lg font-bold">
+            <HardDrive className="h-9 w-9 shrink-0 rounded-xl bg-primary p-2 text-gold" />
             حالة قاعدة البيانات
           </CardTitle>
         </CardHeader>
@@ -437,8 +437,8 @@ export function BackupManager() {
             <StatBadge label="الأرشيف" count={stats.archives} />
           </div>
           {lastBackupDate && (
-            <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-              <Clock className="w-3 h-3" />
+            <div className="mt-3 flex items-center gap-2 text-xs tabular-nums text-muted-foreground">
+              <Clock className="h-3.5 w-3.5 text-gold" />
               <span>آخر نسخة احتياطية: {formatDate(lastBackupDate)}</span>
             </div>
           )}
@@ -447,9 +447,9 @@ export function BackupManager() {
 
       {/* تصدير */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Download className="w-4 h-4 text-teal-500" />
+        <CardHeader className="border-b border-gold/20 pb-3">
+          <CardTitle className="flex items-center gap-2 font-display text-lg font-bold">
+            <Download className="h-9 w-9 shrink-0 rounded-xl bg-primary p-2 text-gold" />
             تصدير النسخة الاحتياطية
           </CardTitle>
         </CardHeader>
@@ -457,8 +457,8 @@ export function BackupManager() {
           <p className="text-sm text-muted-foreground mb-3">
             تصدير جميع البيانات إلى ملف JSON يمكن استيراده لاحقاً
           </p>
-          <Button onClick={handleExport} className="bg-teal-600 hover:bg-teal-700">
-            <Download className="w-4 h-4 ml-2" />
+          <Button onClick={handleExport} className="shadow-soft">
+            <Download className="w-4 h-4 me-2" />
             تصدير backup.json
           </Button>
         </CardContent>
@@ -466,9 +466,9 @@ export function BackupManager() {
 
       {/* استيراد من JSON */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Upload className="w-4 h-4 text-amber-500" />
+        <CardHeader className="border-b border-gold/20 pb-3">
+          <CardTitle className="flex items-center gap-2 font-display text-lg font-bold">
+            <Upload className="h-9 w-9 shrink-0 rounded-xl bg-amber-100 p-2 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400" />
             استيراد نسخة احتياطية
           </CardTitle>
         </CardHeader>
@@ -491,8 +491,8 @@ export function BackupManager() {
                 e.target.value = '';
               }}
             />
-            <Button variant="outline" onClick={() => jsonInputRef.current?.click()}>
-              <Upload className="w-4 h-4 ml-2" />
+            <Button variant="outline" className="border-gold/50 text-primary hover:bg-gold/10" onClick={() => jsonInputRef.current?.click()}>
+              <Upload className="w-4 h-4 me-2" />
               اختيار ملف JSON
             </Button>
           </div>
@@ -503,7 +503,7 @@ export function BackupManager() {
       <AlertDialog open={importConfirm} onOpenChange={setImportConfirm}>
         <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
+            <AlertDialogTitle className="flex items-center gap-2 font-display text-lg font-bold">
               <AlertTriangle className="w-5 h-5 text-amber-500" />
               تأكيد الاستيراد
             </AlertDialogTitle>
@@ -527,7 +527,7 @@ export function BackupManager() {
         <CardContent className="flex items-start gap-3 p-4">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400" />
           <div>
-            <p className="text-sm font-semibold">حماية بيانات المكتب</p>
+            <p className="font-display text-base font-bold">حماية بيانات المكتب</p>
             <p className="mt-1 text-sm text-muted-foreground">
               تم تعطيل إعادة تعيين قاعدة البيانات من الواجهة حتى لا تُحذف القضايا أو سجلات الموكلين بطريق الخطأ. استخدم النسخ الاحتياطي للتصدير والاستعادة فقط.
             </p>
@@ -540,9 +540,9 @@ export function BackupManager() {
 
 function StatBadge({ label, count }: { label: string; count: number }) {
   return (
-    <div className="text-center p-2 bg-muted/50 rounded-lg">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-bold">{(count).toLocaleString('en-US')}</p>
+    <div className="rounded-xl border border-border/60 bg-muted/40 p-3 text-center transition-colors hover:border-gold/40 hover:bg-gold/5">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="font-display text-lg font-bold tabular-nums text-primary">{(count).toLocaleString('en-US')}</p>
     </div>
   );
 }

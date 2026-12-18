@@ -30,9 +30,12 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
 
+    const ALLOWED = ['name','type','wilayaId','parentCouncilId','chambers','phones'];
+    const data: Record<string, unknown> = {};
+    for (const f of ALLOWED) if (body[f] !== undefined) data[f] = body[f];
     const judicialBody = await prisma.judicialBody.update({
       where: { id: parseInt(id) },
-      data: body,
+      data,
     });
 
     return NextResponse.json(judicialBody);

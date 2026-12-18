@@ -14,9 +14,9 @@ const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
  * - إزالة المسافات الزائدة حول الفواصل
  * - حذف الأصفار البادئة من كل مقطع رقمي (مثل 26/01770 === 26/1770)
  */
-export function normalizeCaseNumber(value?: string | null): string {
-  if (!value) return '';
-  let normalized = value
+export function normalizeCaseNumber(value?: string | number | null): string {
+  if (value === null || value === undefined) return '';
+  let normalized = String(value)
     .trim()
     .replace(/[٠-٩]/g, (d) => String(ARABIC_INDIC_DIGITS.indexOf(d)))
     .replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)))
@@ -63,9 +63,17 @@ export function buildGoogleCalendarUrl(params: {
   if (timeMatch) {
     const startHour = Math.min(23, Math.max(0, Number(timeMatch[1])));
     const startMin = Math.min(59, Math.max(0, Number(timeMatch[2])));
-    const endHour = Math.min(23, startHour + 1);
     const pad = (n: number) => String(n).padStart(2, '0');
-    datesParam = `${compactDate}T${pad(startHour)}${pad(startMin)}00/${compactDate}T${pad(endHour)}${pad(startMin)}00`;
+    let endDate = compactDate;
+    let endHour = startHour + 1;
+    if (endHour > 23) {
+      // جلسة تبدأ 23:xx تنتهي بعد منتصف الليل في اليوم الموالي
+      endHour = 0;
+      const next = new Date(`${dateKey}T00:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      endDate = next.toISOString().slice(0, 10).replace(/-/g, '');
+    }
+    datesParam = `${compactDate}T${pad(startHour)}${pad(startMin)}00/${endDate}T${pad(endHour)}${pad(startMin)}00`;
   } else {
     // توقيت افتراضي للجلسات القضائية في الجزائر: 09:00 - 10:00 صباحاً
     datesParam = `${compactDate}T090000/${compactDate}T100000`;
@@ -97,7 +105,9 @@ export function exportRowsToCsv(
   rows: (string | number | null | undefined)[][]
 ): void {
   const escapeCell = (cell: string | number | null | undefined) => {
-    const str = cell === null || cell === undefined ? '' : String(cell);
+    let str = cell === null || cell === undefined ? '' : String(cell);
+    // منع حقن الصيغ في Excel: خلية تبدأ بـ = + - @ تُفسَّر كصيغة
+    if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
     const needsQuotes = /[",\n\r]/.test(str);
     const escaped = str.replace(/"/g, '""');
     return needsQuotes ? `"${escaped}"` : escaped;

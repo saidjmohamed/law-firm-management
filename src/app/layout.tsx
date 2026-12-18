@@ -1,9 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
+
+const amiri = Amiri({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700"],
+  variable: "--font-amiri",
+  display: "swap",
+});
 
 const ibmPlex = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
@@ -35,8 +42,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1e3a5f" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
+    { media: "(prefers-color-scheme: light)", color: "#101d36" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1120" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -49,7 +56,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" className={ibmPlex.variable} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" className={`${ibmPlex.variable} ${amiri.variable}`} suppressHydrationWarning>
       <body className={`${ibmPlex.className} antialiased bg-background text-foreground font-sans`}>
         <ThemeProvider
           attribute="class"

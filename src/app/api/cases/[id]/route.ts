@@ -6,8 +6,19 @@ import { createJudgmentFollowUpTasks } from '@/lib/auto-tasks';
 // حقول التواريخ التي يجب تحويلها من String إلى DateTime
 const DATE_FIELDS = ['registrationDate', 'firstSessionDate', 'delibDate', 'judgmentDate'];
 
+const ALLOWED_FIELDS = [
+  'caseNumber', 'subject', 'caseNature', 'litigationStage', 'origCaseNumber',
+  'customStage', 'status', 'wilayaId', 'judiciaryType', 'courtLevel', 'courtId',
+  'chamber', 'chamberNumber', 'councilName', 'courtName', 'totalFees',
+  'paidAmount', 'registrationDate', 'firstSessionDate', 'delibDate',
+  'judgmentDate', 'barPhone', 'lawyer', 'notes', 'judgment', 'caseResult',
+];
+
 function normalizeUpdateData(data: Record<string, any>): Record<string, any> {
-  const out: Record<string, any> = { ...data };
+  const out: Record<string, any> = {};
+  for (const f of ALLOWED_FIELDS) {
+    if (data[f] !== undefined) out[f] = data[f];
+  }
 
   // تحويل الأرقام
   for (const f of ['wilayaId', 'totalFees', 'paidAmount', 'chamberNumber', 'courtId']) {
@@ -38,8 +49,10 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const numericId = parseInt(id, 10);
+    if (Number.isNaN(numericId)) return NextResponse.json({ error: 'معرف غير صالح' }, { status: 400 });
     const caseData = await prisma.case.findUnique({
-      where: { id: parseInt(id) },
+      where: { id: numericId },
       include: {
         parties: true,
         delays: true,
@@ -75,6 +88,8 @@ export async function PUT(
 ) {
   try {
     const { id } = await params;
+    const numericId = parseInt(id, 10);
+    if (Number.isNaN(numericId)) return NextResponse.json({ error: 'معرف غير صالح' }, { status: 400 });
     const body = await request.json();
 
     // إزالة الحقول العلاقية وغير المسموح بتحديثها مباشرة
@@ -93,7 +108,7 @@ export async function PUT(
     const normalized = normalizeUpdateData(updateData);
 
     const updatedCase = await prisma.case.update({
-      where: { id: parseInt(id) },
+      where: { id: numericId },
       data: normalized,
     });
 
@@ -106,7 +121,7 @@ export async function PUT(
     // ========================================================================
     if (normalized.caseResult && (normalized.caseResult === 'won' || normalized.caseResult === 'lost')) {
       await createJudgmentFollowUpTasks(
-        parseInt(id),
+        numericId,
         normalized.caseResult,
         updatedCase.caseNumber || undefined,
       );
@@ -116,7 +131,7 @@ export async function PUT(
   } catch (error: any) {
     console.error('PUT /api/cases/[id] error:', error);
     return NextResponse.json(
-      { error: error.message || 'حدث خطأ في الخادم' },
+      { error: 'حدث خطأ في الخادم' },
       { status: 500 }
     );
   }
@@ -128,6 +143,8 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
+    const numericId = parseInt(id, 10);
+    if (Number.isNaN(numericId)) return NextResponse.json({ error: 'معرف غير صالح' }, { status: 400 });
     const body = await request.json();
 
     // إزالة الحقول العلاقية وغير المسموح بتحديثها مباشرة
@@ -146,7 +163,7 @@ export async function PATCH(
     const normalized = normalizeUpdateData(updateData);
 
     const updatedCase = await prisma.case.update({
-      where: { id: parseInt(id) },
+      where: { id: numericId },
       data: normalized,
     });
 
@@ -155,7 +172,7 @@ export async function PATCH(
     // ========================================================================
     if (normalized.caseResult && (normalized.caseResult === 'won' || normalized.caseResult === 'lost')) {
       await createJudgmentFollowUpTasks(
-        parseInt(id),
+        numericId,
         normalized.caseResult,
         updatedCase.caseNumber || undefined
       );
@@ -165,7 +182,7 @@ export async function PATCH(
   } catch (error: any) {
     console.error('PATCH /api/cases/[id] error:', error);
     return NextResponse.json(
-      { error: error.message || 'حدث خطأ في الخادم' },
+      { error: 'حدث خطأ في الخادم' },
       { status: 500 }
     );
   }
@@ -177,9 +194,11 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
+    const numericId = parseInt(id, 10);
+    if (Number.isNaN(numericId)) return NextResponse.json({ error: 'معرف غير صالح' }, { status: 400 });
 
     await prisma.case.delete({
-      where: { id: parseInt(id) },
+      where: { id: numericId },
     });
 
     return NextResponse.json({ success: true });

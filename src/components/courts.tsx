@@ -89,12 +89,12 @@ const TYPE_ICONS: Record<string, React.ElementType> = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  supreme: 'bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400',
-  council: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
-  court: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400',
+  supreme: 'bg-primary text-gold',
+  council: 'border border-gold/40 bg-gold/10 text-primary dark:bg-gold/15',
+  court: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
   admin_appeal: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  admin_first: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-  commercial: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400',
+  admin_first: 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300',
+  commercial: 'bg-slate-100 text-slate-700 dark:bg-slate-800/60 dark:text-slate-300',
 };
 
 export function CourtsManager() {
@@ -421,7 +421,7 @@ export function CourtsManager() {
       const court = courts?.find(c => c.id === courtId);
       return (
         <button
-          className={`inline-flex items-center rounded-md bg-muted/50 text-muted-foreground hover:bg-teal-50 dark:hover:bg-teal-900/20 hover:text-teal-700 dark:hover:text-teal-400 transition-colors px-1.5 py-0.5 ${sizeClasses} cursor-pointer`}
+          className={`inline-flex items-center rounded-md bg-muted/50 text-muted-foreground hover:bg-gold/10 hover:text-primary transition-colors px-1.5 py-0.5 ${sizeClasses} cursor-pointer`}
           onClick={(e) => { e.stopPropagation(); if (court) openEditForm(court); }}
           title="اضغط لإضافة رقم هاتف"
         >
@@ -437,7 +437,7 @@ export function CourtsManager() {
           <a
             key={i}
             href={`tel:${phone.replace(/\s/g, '')}`}
-            className={`inline-flex items-center rounded-md bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-400 font-mono dir-ltr hover:bg-teal-100 dark:hover:bg-teal-900/30 transition-colors px-1.5 py-0.5 ${sizeClasses}`}
+            className={`inline-flex items-center rounded-full bg-gold/10 text-primary font-mono tabular-nums dir-ltr hover:bg-gold/20 transition-colors px-1.5 py-0.5 ${sizeClasses}`}
             onClick={(e) => e.stopPropagation()}
           >
             <PhoneCall className={iconSize} />
@@ -461,9 +461,9 @@ export function CourtsManager() {
             <a
               key={i}
               href={`tel:${phone.replace(/\s/g, '')}`}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-mono dir-ltr hover:bg-teal-50 dark:hover:bg-teal-900/20 hover:border-teal-300 dark:hover:border-teal-700 transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-full border text-xs font-mono tabular-nums dir-ltr hover:bg-gold/10 hover:border-gold/50 transition-colors"
             >
-              <PhoneCall className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+              <PhoneCall className="h-3 w-3 text-gold" />
               {phone}
             </a>
           ))}
@@ -477,7 +477,7 @@ export function CourtsManager() {
       <div className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-lg" />
+            <Skeleton key={i} className="h-24 rounded-2xl" />
           ))}
         </div>
       </div>
@@ -489,7 +489,7 @@ export function CourtsManager() {
       {/* شريط الأدوات */}
       <div className="flex flex-col sm:flex-row gap-3">
         <Select value={filterType} onValueChange={setFilterType}>
-          <SelectTrigger className="w-full sm:w-48 h-11">
+          <SelectTrigger className="w-full sm:w-48 h-11 rounded-xl">
             <SelectValue placeholder="نوع الهيئة" />
           </SelectTrigger>
           <SelectContent>
@@ -503,7 +503,7 @@ export function CourtsManager() {
           </SelectContent>
         </Select>
         <Select value={filterWilaya} onValueChange={setFilterWilaya}>
-          <SelectTrigger className="w-full sm:w-48 h-11">
+          <SelectTrigger className="w-full sm:w-48 h-11 rounded-xl">
             <SelectValue placeholder="الولاية" />
           </SelectTrigger>
           <SelectContent>
@@ -519,13 +519,13 @@ export function CourtsManager() {
         <Button
           variant="outline"
           onClick={() => setShowPhoneDirectory(true)}
-          className="shrink-0 h-11 touch-target border-teal-300 dark:border-teal-700 text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20"
+          className="h-11 shrink-0 touch-target border-gold/50 text-primary hover:bg-gold/10"
         >
-          <BookOpen className="w-4 h-4 ml-1" />
+          <BookOpen className="w-4 h-4 me-1" />
           دليل الهاتف
         </Button>
-        <Button onClick={openAddForm} className="bg-teal-600 hover:bg-teal-700 shrink-0 h-11 touch-target">
-          <Plus className="w-4 h-4 ml-1" />
+        <Button onClick={openAddForm} className="shadow-soft shrink-0 h-11 touch-target">
+          <Plus className="w-4 h-4 me-1" />
           إضافة هيئة قضائية
         </Button>
       </div>
@@ -533,8 +533,8 @@ export function CourtsManager() {
       {/* المحكمة العليا */}
       {groupedCourts.supreme.length > 0 && (
         <div>
-          <h3 className="text-sm font-bold mb-3 flex items-center gap-2 text-rose-700 dark:text-rose-400">
-            <Gavel className="w-4 h-4" />
+          <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary">
+            <Gavel className="h-8 w-8 shrink-0 rounded-lg bg-primary p-1.5 text-gold" />
             المحكمة العليا
           </h3>
           <div className="space-y-2">
@@ -545,27 +545,27 @@ export function CourtsManager() {
               const courtPhones = parsePhones(court.phones);
               const linkedCasesCount = cases.filter((c) => c.courtId === court.id).length;
               return (
-                <Card key={court.id} className="overflow-hidden">
+                <Card key={court.id} className="overflow-hidden transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
                   <CardContent className="p-4">
                     <div
                       className="flex items-center justify-between cursor-pointer"
                       onClick={() => setExpandedId(isExpanded ? null : court.id!)}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center shrink-0">
-                          <Icon className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary shadow-soft">
+                          <Icon className="h-5 w-5 text-gold" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-bold text-sm">{court.name}</p>
+                            <p className="font-display text-base font-bold">{court.name}</p>
                             {renderPhoneInline(courtPhones, 'sm', court.id)}
                           </div>
                           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                            <Badge className={`${TYPE_COLORS[court.type]} text-xs`}>
+                            <Badge className={`rounded-full ${TYPE_COLORS[court.type]} text-xs`}>
                               {TYPE_LABELS[court.type]}
                             </Badge>
                             {linkedCasesCount > 0 && (
-                              <Badge variant="outline" className="text-xs">
+                              <Badge variant="outline" className="text-xs rounded-full">
                                 {linkedCasesCount.toLocaleString('en-US')} قضية
                               </Badge>
                             )}
@@ -588,7 +588,7 @@ export function CourtsManager() {
                             <p className="text-xs font-semibold text-muted-foreground mb-2">الغرف</p>
                             <div className="flex flex-wrap gap-2">
                               {parsedChambers.map((ch, i) => (
-                                <Badge key={i} variant="secondary" className="text-xs">
+                                <Badge key={i} variant="secondary" className="border border-gold/40 bg-gold/10 text-xs text-primary rounded-full">
                                   {ch.name}
                                   {ch.number && ch.number > 0 && ` رقم ${String(ch.number).padStart(2, '0')}`}
                                 </Badge>
@@ -610,8 +610,8 @@ export function CourtsManager() {
       {/* المجالس القضائية */}
       {groupedCourts.council.length > 0 && (
         <div>
-          <h3 className="text-sm font-bold mb-3 flex items-center gap-2 text-indigo-700 dark:text-indigo-400">
-            <Landmark className="w-4 h-4" />
+          <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary">
+            <Landmark className="h-8 w-8 shrink-0 rounded-lg bg-primary p-1.5 text-gold" />
             المجالس القضائية
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -622,7 +622,7 @@ export function CourtsManager() {
               const wilayaName = WILAYAS.find((w) => w.code === court.wilayaId)?.name;
               const linkedCasesCount = cases.filter((c) => c.courtId === court.id).length;
               return (
-                <Card key={court.id} className="overflow-hidden">
+                <Card key={court.id} className="overflow-hidden transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
                   <CardContent className="p-4">
                     <div
                       className="flex items-center justify-between cursor-pointer"
@@ -630,15 +630,15 @@ export function CourtsManager() {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-bold text-sm truncate">{court.name}</p>
+                          <p className="truncate font-display text-base font-bold">{court.name}</p>
                           {renderPhoneInline(courtPhones, 'sm', court.id)}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                           {wilayaName && (
-                            <Badge variant="outline" className="text-xs">{wilayaName}</Badge>
+                            <Badge variant="outline" className="text-xs rounded-full">{wilayaName}</Badge>
                           )}
                           {linkedCasesCount > 0 && (
-                            <Badge variant="outline" className="text-xs">
+                            <Badge variant="outline" className="text-xs rounded-full">
                               {linkedCasesCount.toLocaleString('en-US')} قضية
                             </Badge>
                           )}
@@ -660,7 +660,7 @@ export function CourtsManager() {
                             <p className="text-xs font-semibold text-muted-foreground mb-2">الغرف</p>
                             <div className="flex flex-wrap gap-2">
                               {parsedChambers.map((ch, i) => (
-                                <Badge key={i} variant="secondary" className="text-xs">
+                                <Badge key={i} variant="secondary" className="border border-gold/40 bg-gold/10 text-xs text-primary rounded-full">
                                   {ch.name}
                                   {ch.number && ch.number > 0 && ` رقم ${String(ch.number).padStart(2, '0')}`}
                                 </Badge>
@@ -682,8 +682,8 @@ export function CourtsManager() {
       {/* المحاكم */}
       {groupedCourts.court.length > 0 && (
         <div>
-          <h3 className="text-sm font-bold mb-3 flex items-center gap-2 text-teal-700 dark:text-teal-400">
-            <Building2 className="w-4 h-4" />
+          <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary">
+            <Building2 className="h-8 w-8 shrink-0 rounded-lg bg-primary p-1.5 text-gold" />
             المحاكم
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -695,25 +695,25 @@ export function CourtsManager() {
               const parentCouncil = courts.find((c) => c.id === court.parentCouncilId);
               const linkedCasesCount = cases.filter((c) => c.courtId === court.id).length;
               return (
-                <Card key={court.id} className="overflow-hidden">
+                <Card key={court.id} className="overflow-hidden transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
                   <CardContent className="p-3">
                     <div
                       className="cursor-pointer"
                       onClick={() => setExpandedId(isExpanded ? null : court.id!)}
                     >
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-bold text-sm truncate">{court.name}</p>
+                        <p className="truncate font-display text-base font-bold">{court.name}</p>
                         {renderPhoneInline(courtPhones, 'xs', court.id)}
                       </div>
                       <div className="flex items-center gap-1 mt-1 flex-wrap">
                         {wilayaName && (
-                          <Badge variant="outline" className="text-[10px]">{wilayaName}</Badge>
+                          <Badge variant="outline" className="text-[10px] rounded-full">{wilayaName}</Badge>
                         )}
                         {parentCouncil && (
-                          <Badge variant="outline" className="text-[10px]">تابع لـ {parentCouncil.name}</Badge>
+                          <Badge variant="outline" className="text-[10px] rounded-full">تابع لـ {parentCouncil.name}</Badge>
                         )}
                         {linkedCasesCount > 0 && (
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-[10px] rounded-full">
                             {linkedCasesCount.toLocaleString('en-US')} قضية
                           </Badge>
                         )}
@@ -724,7 +724,7 @@ export function CourtsManager() {
                         {parsedChambers.length > 0 && (
                           <div className="flex flex-wrap gap-1">
                             {parsedChambers.map((ch, i) => (
-                              <Badge key={i} variant="secondary" className="text-[10px]">
+                              <Badge key={i} variant="secondary" className="border border-gold/40 bg-gold/10 text-[10px] text-primary rounded-full">
                                 {ch.name}
                                 {ch.number && ch.number > 0 && ` ${String(ch.number).padStart(2, '0')}`}
                               </Badge>
@@ -734,10 +734,10 @@ export function CourtsManager() {
                         {renderPhoneSection(courtPhones)}
                         <div className="flex items-center gap-1">
                           <Button variant="ghost" size="sm" className="h-7 text-xs touch-target" onClick={() => openEditForm(court)}>
-                            <Pencil className="w-3 h-3 ml-1" /> تعديل
+                            <Pencil className="w-3 h-3 me-1" /> تعديل
                           </Button>
                           <Button variant="ghost" size="sm" className="h-7 text-xs text-destructive touch-target" onClick={() => court.id && setDeleteConfirm(court.id)}>
-                            <Trash2 className="w-3 h-3 ml-1" /> حذف
+                            <Trash2 className="w-3 h-3 me-1" /> حذف
                           </Button>
                         </div>
                       </div>
@@ -753,8 +753,8 @@ export function CourtsManager() {
       {/* المحاكم الإدارية */}
       {(groupedCourts.admin_appeal.length > 0 || groupedCourts.admin_first.length > 0) && (
         <div>
-          <h3 className="text-sm font-bold mb-3 flex items-center gap-2 text-amber-700 dark:text-amber-400">
-            <Building2 className="w-4 h-4" />
+          <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary">
+            <Building2 className="h-8 w-8 shrink-0 rounded-lg bg-primary p-1.5 text-gold" />
             القضاء الإداري
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -762,20 +762,20 @@ export function CourtsManager() {
               const wilayaName = WILAYAS.find((w) => w.code === court.wilayaId)?.name;
               const courtPhones = parsePhones(court.phones);
               return (
-                <Card key={court.id} className="overflow-hidden">
+                <Card key={court.id} className="overflow-hidden transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
                   <CardContent className="p-3">
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-bold text-sm truncate">{court.name}</p>
+                          <p className="truncate font-display text-base font-bold">{court.name}</p>
                           {renderPhoneInline(courtPhones, 'xs', court.id)}
                         </div>
                         <div className="flex items-center gap-1 mt-1 flex-wrap">
-                          <Badge className={`${TYPE_COLORS[court.type]} text-[10px]`}>
+                          <Badge className={`rounded-full ${TYPE_COLORS[court.type]} text-[10px]`}>
                             {TYPE_LABELS[court.type]}
                           </Badge>
                           {wilayaName && (
-                            <Badge variant="outline" className="text-[10px]">{wilayaName}</Badge>
+                            <Badge variant="outline" className="text-[10px] rounded-full">{wilayaName}</Badge>
                           )}
                         </div>
                       </div>
@@ -799,8 +799,8 @@ export function CourtsManager() {
       {/* المحكمة التجارية المتخصصة */}
       {groupedCourts.commercial.length > 0 && (
         <div>
-          <h3 className="text-sm font-bold mb-3 flex items-center gap-2 text-cyan-700 dark:text-cyan-400">
-            <Building2 className="w-4 h-4" />
+          <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-primary">
+            <Building2 className="h-8 w-8 shrink-0 rounded-lg bg-primary p-1.5 text-gold" />
             المحكمة التجارية المتخصصة
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -808,20 +808,20 @@ export function CourtsManager() {
               const wilayaName = WILAYAS.find((w) => w.code === court.wilayaId)?.name;
               const courtPhones = parsePhones(court.phones);
               return (
-                <Card key={court.id} className="overflow-hidden">
+                <Card key={court.id} className="overflow-hidden transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
                   <CardContent className="p-3">
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-bold text-sm truncate">{court.name}</p>
+                          <p className="truncate font-display text-base font-bold">{court.name}</p>
                           {renderPhoneInline(courtPhones, 'xs', court.id)}
                         </div>
                         <div className="flex items-center gap-1 mt-1 flex-wrap">
-                          <Badge className={`${TYPE_COLORS[court.type]} text-[10px]`}>
+                          <Badge className={`rounded-full ${TYPE_COLORS[court.type]} text-[10px]`}>
                             {TYPE_LABELS[court.type]}
                           </Badge>
                           {wilayaName && (
-                            <Badge variant="outline" className="text-[10px]">{wilayaName}</Badge>
+                            <Badge variant="outline" className="text-[10px] rounded-full">{wilayaName}</Badge>
                           )}
                         </div>
                       </div>
@@ -845,7 +845,7 @@ export function CourtsManager() {
       {filteredCourts.length === 0 && (
         <Card>
           <CardContent className="p-8 text-center">
-            <Building2 className="w-12 h-12 mx-auto text-muted-foreground/30 mb-3" />
+            <Building2 className="mx-auto mb-3 h-14 w-14 rounded-full bg-gold/10 p-3.5 text-gold" />
             <p className="text-muted-foreground">لا توجد هيئات قضائية مسجلة</p>
           </CardContent>
         </Card>
@@ -855,7 +855,7 @@ export function CourtsManager() {
       <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) resetForm(); }}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto smooth-scroll" dir="rtl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-extrabold">
+            <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />
               {editingCourt ? 'تعديل الهيئة القضائية' : 'إضافة هيئة قضائية جديدة'}
             </DialogTitle>
           </DialogHeader>
@@ -863,21 +863,21 @@ export function CourtsManager() {
           {/* مؤشر الخطوات */}
           <div className="flex items-center gap-2 mb-4">
             <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${
-              formStep >= 1 ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400' : 'bg-muted text-muted-foreground'
+              formStep >= 1 ? 'bg-primary text-gold shadow-soft' : 'bg-muted text-muted-foreground'
             }`}>
               <span className="w-5 h-5 rounded-full bg-current text-white flex items-center justify-center text-[10px]">1</span>
               نوع القضاء
             </div>
             <ChevronLeft className="w-4 h-4 text-muted-foreground" />
             <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${
-              formStep >= 2 ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400' : 'bg-muted text-muted-foreground'
+              formStep >= 2 ? 'bg-primary text-gold shadow-soft' : 'bg-muted text-muted-foreground'
             }`}>
               <span className="w-5 h-5 rounded-full bg-current text-white flex items-center justify-center text-[10px]">2</span>
               بيانات الهيئة
             </div>
             <ChevronLeft className="w-4 h-4 text-muted-foreground" />
             <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${
-              formStep >= 3 ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400' : 'bg-muted text-muted-foreground'
+              formStep >= 3 ? 'bg-primary text-gold shadow-soft' : 'bg-muted text-muted-foreground'
             }`}>
               <span className="w-5 h-5 rounded-full bg-current text-white flex items-center justify-center text-[10px]">3</span>
               الغرف/الأقسام
@@ -905,17 +905,17 @@ export function CourtsManager() {
                     <Card
                       key={jt.value}
                       className={`cursor-pointer transition-all duration-200 ${
-                        isActive ? 'border-teal-500 ring-2 ring-teal-500/20 shadow-md' : 'hover:shadow-md hover:border-teal-300'
+                        isActive ? 'border-gold ring-2 ring-gold/30 shadow-card' : 'hover:shadow-card hover:border-gold/50'
                       }`}
                       onClick={() => handleJudiciaryGroupChange(jt.value)}
                     >
                       <CardContent className="p-4 text-center">
                         <div className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center mb-2 ${
-                          isActive ? 'bg-teal-100 dark:bg-teal-900/30' : 'bg-muted'
+                          isActive ? 'bg-primary' : 'bg-muted'
                         }`}>
-                          <Icon className={`w-6 h-6 ${isActive ? 'text-teal-600 dark:text-teal-400' : 'text-muted-foreground'}`} />
+                          <Icon className={`w-6 h-6 ${isActive ? 'text-gold' : 'text-muted-foreground'}`} />
                         </div>
-                        <h3 className="font-bold text-sm">{jt.label}</h3>
+                        <h3 className="font-display text-base font-bold">{jt.label}</h3>
                       </CardContent>
                     </Card>
                   );
@@ -924,17 +924,17 @@ export function CourtsManager() {
 
               {/* معاينة النوع المختار */}
               {judiciaryGroup && (
-                <div className="p-3 bg-teal-50 dark:bg-teal-900/10 rounded-lg">
-                  <p className="text-xs font-semibold text-teal-700 dark:text-teal-400 mb-2">الأنواع المتاحة:</p>
+                <div className="rounded-xl border border-gold/30 bg-gold/10 p-3">
+                  <p className="mb-2 text-xs font-semibold text-primary">الأنواع المتاحة:</p>
                   <div className="flex flex-wrap gap-2">
                     {judiciaryGroup === 'supreme' && (
-                      <Badge className="bg-rose-100 text-rose-800 text-xs">المحكمة العليا</Badge>
+                      <Badge className="bg-primary text-xs text-gold rounded-full">المحكمة العليا</Badge>
                     )}
                     {judiciaryGroup === 'ordinary' && ORDINARY_COURT_LEVELS.map((cl) => (
-                      <Badge key={cl.value} className="bg-indigo-100 text-indigo-800 text-xs">{cl.label}</Badge>
+                      <Badge key={cl.value} className="border border-gold/40 bg-gold/10 text-xs text-primary rounded-full">{cl.label}</Badge>
                     ))}
                     {judiciaryGroup === 'admin' && ADMIN_COURT_LEVELS.map((cl) => (
-                      <Badge key={cl.value} className="bg-amber-100 text-amber-800 text-xs">{cl.label}</Badge>
+                      <Badge key={cl.value} className="bg-amber-100 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">{cl.label}</Badge>
                     ))}
                   </div>
                 </div>
@@ -953,7 +953,7 @@ export function CourtsManager() {
                     value={formData.type || ''}
                     onValueChange={handleCourtTypeChange}
                   >
-                    <SelectTrigger className="h-11">
+                    <SelectTrigger className="h-11 rounded-xl">
                       <SelectValue placeholder="اختر نوع الهيئة" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1014,7 +1014,7 @@ export function CourtsManager() {
                     value={formData.wilayaId?.toString() || ''}
                     onValueChange={(v) => setFormData({ ...formData, wilayaId: v && v !== '0' ? Number(v) : undefined })}
                   >
-                    <SelectTrigger className="h-11">
+                    <SelectTrigger className="h-11 rounded-xl">
                       <SelectValue placeholder="اختر الولاية" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1077,13 +1077,13 @@ export function CourtsManager() {
                   </p>
                   <div className="space-y-2 max-h-64 overflow-y-auto smooth-scroll">
                     {chambers.map((ch, idx) => (
-                      <div key={idx} className="flex items-center gap-2 p-2 rounded-lg border">
+                      <div key={idx} className="flex items-center gap-2 rounded-xl border p-2 transition-colors hover:border-gold/40">
                         <span className="text-sm flex-1 min-w-0 truncate">{ch.name}</span>
                         <Select
                           value={ch.number === null ? 'none' : ch.number?.toString() || 'none'}
                           onValueChange={(v) => updateChamberNumber(idx, v === 'none' ? null : Number(v))}
                         >
-                          <SelectTrigger className="w-28 h-8 text-xs">
+                          <SelectTrigger className="w-28 h-8 text-xs rounded-xl">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1143,8 +1143,8 @@ export function CourtsManager() {
                 {phones.length > 0 ? (
                   <div className="space-y-1.5">
                     {phones.map((phone, idx) => (
-                      <div key={idx} className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30">
-                        <Phone className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+                      <div key={idx} className="flex items-center gap-2 rounded-xl border bg-muted/30 p-2 transition-colors hover:border-gold/40">
+                        <Phone className="h-3.5 w-3.5 shrink-0 text-gold" />
                         <Input
                           value={phone}
                           onChange={(e) => updatePhone(idx, e.target.value)}
@@ -1168,7 +1168,7 @@ export function CourtsManager() {
               </div>
 
               {/* ملخص */}
-              <div className="p-3 bg-muted/50 rounded-lg space-y-1">
+              <div className="space-y-1 rounded-xl border border-gold/30 bg-muted/50 p-3">
                 <p className="text-xs font-semibold text-muted-foreground mb-2">ملخص الهيئة:</p>
                 <div className="grid grid-cols-2 gap-1 text-xs">
                   <span className="text-muted-foreground">النوع:</span>
@@ -1205,13 +1205,13 @@ export function CourtsManager() {
             {formStep < 3 && (
               <Button
                 onClick={formStep === 1 ? goToStep2 : goToStep3}
-                className="bg-teal-600 hover:bg-teal-700"
+                className="shadow-soft"
               >
                 التالي
               </Button>
             )}
             {formStep === 3 && (
-              <Button onClick={saveCourt} className="bg-teal-600 hover:bg-teal-700">
+              <Button onClick={saveCourt} className="shadow-soft">
                 حفظ
               </Button>
             )}
@@ -1224,20 +1224,20 @@ export function CourtsManager() {
       <Dialog open={showPhoneDirectory} onOpenChange={setShowPhoneDirectory}>
         <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden flex flex-col" dir="rtl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-extrabold flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+            <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />
+              <BookOpen className="h-5 w-5 text-gold" />
               دليل هاتف المحاكم والمجالس
             </DialogTitle>
           </DialogHeader>
 
           {/* بحث */}
           <div className="relative">
-            <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               value={phoneSearch}
               onChange={(e) => setPhoneSearch(e.target.value)}
               placeholder="بحث بالاسم أو الولاية أو رقم الهاتف..."
-              className="pr-9 h-10"
+              className="h-10 rounded-xl pe-9 shadow-soft"
             />
           </div>
 
@@ -1271,7 +1271,7 @@ export function CourtsManager() {
               if (bodiesWithPhones.length === 0) {
                 return (
                   <div className="text-center py-8">
-                    <Phone className="w-10 h-10 mx-auto text-muted-foreground/30 mb-3" />
+                    <Phone className="mx-auto mb-3 h-14 w-14 rounded-full bg-gold/10 p-3.5 text-gold" />
                     <p className="text-muted-foreground">
                       {phoneSearch ? 'لا توجد نتائج للبحث' : 'لا توجد أرقام هواتف مسجلة'}
                     </p>
@@ -1290,15 +1290,15 @@ export function CourtsManager() {
                   <React.Fragment key={c.id}>
                     {showTypeHeader && (
                       <div className="flex items-center gap-2 pt-3 pb-1">
-                        <Badge className={`${TYPE_COLORS[c.type]} text-xs font-bold`}>
+                        <Badge className={`rounded-full ${TYPE_COLORS[c.type]} text-xs font-bold`}>
                           {TYPE_LABELS[c.type]}
                         </Badge>
-                        <div className="flex-1 h-px bg-border" />
+                        <div className="h-px flex-1 bg-gradient-to-l from-gold/60 to-transparent" />
                       </div>
                     )}
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between p-2.5 rounded-lg border hover:bg-muted/50 transition-colors">
+                    <div className="flex flex-col gap-2 rounded-xl border p-2.5 transition-all duration-200 hover:border-gold/40 hover:bg-gold/5 hover:shadow-soft sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0 flex-1">
-                        <p className="font-bold text-sm truncate">{c.name}</p>
+                        <p className="truncate font-display text-base font-bold">{c.name}</p>
                         {c.wilayaName && (
                           <p className="text-xs text-muted-foreground">{c.wilayaName}</p>
                         )}
@@ -1308,7 +1308,7 @@ export function CourtsManager() {
                           <a
                             key={i}
                             href={`tel:${phone.replace(/\s/g, '')}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-400 text-sm font-mono dir-ltr hover:bg-teal-100 dark:hover:bg-teal-900/30 transition-colors border border-teal-200 dark:border-teal-800"
+                            className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-1.5 text-sm font-mono tabular-nums text-primary dir-ltr transition-colors hover:bg-gold/20"
                           >
                             <PhoneCall className="w-3.5 h-3.5" />
                             {phone}
@@ -1328,7 +1328,7 @@ export function CourtsManager() {
       <AlertDialog open={deleteConfirm !== null} onOpenChange={() => setDeleteConfirm(null)}>
         <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
-            <AlertDialogTitle>تأكيد الحذف</AlertDialogTitle>
+            <AlertDialogTitle className="flex items-center gap-2 font-display text-lg font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />تأكيد الحذف</AlertDialogTitle>
             <AlertDialogDescription>
               هل أنت متأكد من حذف هذه الهيئة القضائية؟ لا يمكن الحذف إذا كانت هناك قضايا مرتبطة.
             </AlertDialogDescription>

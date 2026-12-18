@@ -209,6 +209,7 @@ export function DelaysManager() {
         <Button
           variant={filterMode === 'all' ? 'default' : 'outline'}
           size="sm"
+          className="rounded-full px-3.5 tabular-nums shadow-soft"
           onClick={() => setFilterMode('all')}
         >
           الكل ({(delays || []).length.toLocaleString('en-US')})
@@ -216,9 +217,10 @@ export function DelaysManager() {
         <Button
           variant={filterMode === 'upcoming' ? 'default' : 'outline'}
           size="sm"
+          className="rounded-full px-3.5 tabular-nums shadow-soft"
           onClick={() => setFilterMode('upcoming')}
         >
-          <Clock className="w-4 h-4 ml-1" />
+          <Clock className="w-4 h-4 me-1" />
           القادمة فقط ({upcomingCount.toLocaleString('en-US')})
         </Button>
         <Button
@@ -231,16 +233,16 @@ export function DelaysManager() {
           }
           onClick={() => setFilterMode('undated')}
         >
-          <AlertTriangle className="w-4 h-4 ml-1" />
+          <AlertTriangle className="w-4 h-4 me-1" />
           بدون تاريخ ({undatedCount.toLocaleString('en-US')})
         </Button>
         <div className="flex-1" />
         <Button variant="outline" size="sm" onClick={handleExportCsv}>
-          <Download className="w-3.5 h-3.5 ml-1" />
+          <Download className="w-3.5 h-3.5 me-1" />
           تصدير CSV
         </Button>
-        <Button onClick={openAddForm} className="bg-teal-600 hover:bg-teal-700 shrink-0">
-          <Plus className="w-4 h-4 ml-1" />
+        <Button onClick={openAddForm} className="shadow-soft shrink-0">
+          <Plus className="w-4 h-4 me-1" />
           إضافة تأجيل
         </Button>
       </div>
@@ -273,11 +275,11 @@ export function DelaysManager() {
             return (
               <Card
                 key={delay.id}
-                className={`cursor-pointer hover:shadow-md transition-shadow ${
+                className={`cursor-pointer transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40 ${
                   !hasDate
                     ? 'border-red-300 bg-red-50/40 dark:border-red-800 dark:bg-red-950/20'
                     : upcoming
-                    ? 'border-amber-300 dark:border-amber-700'
+                    ? 'border-amber-300 bg-amber-50/40 dark:border-amber-700 dark:bg-amber-950/20'
                     : ''
                 }`}
                 onClick={() => {
@@ -296,9 +298,9 @@ export function DelaysManager() {
                         ) : upcoming ? (
                           <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
                         ) : null}
-                        <span className="text-sm font-bold">{caseData?.caseNumber || '—'}</span>
+                        <span className="text-sm font-bold tabular-nums">{caseData?.caseNumber || '—'}</span>
                         {caseData?.subject && (
-                          <Badge variant="outline" className="text-xs">
+                          <Badge variant="outline" className="border-gold/40 bg-gold/10 text-xs text-primary rounded-full">
                             {caseData.subject.substring(0, 45)}
                           </Badge>
                         )}
@@ -307,11 +309,11 @@ export function DelaysManager() {
                         <p className="text-xs text-muted-foreground mt-1">{courtHierarchy}</p>
                       )}
                       <div className="mt-1">
-                        <p className="text-sm">{delay.reason || '—'}</p>
+                        <p className="text-sm font-medium">{delay.reason || '—'}</p>
                         {delay.notes && <p className="text-xs text-muted-foreground">{delay.notes}</p>}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 mr-2 shrink-0 flex-wrap justify-end" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center gap-1.5 ms-2 shrink-0 flex-wrap justify-end" onClick={(e) => e.stopPropagation()}>
                       {!hasDate ? (
                         <Button
                           variant="outline"
@@ -325,14 +327,14 @@ export function DelaysManager() {
                         <>
                           <Badge
                             variant={upcoming ? 'default' : 'secondary'}
-                            className={`text-xs ${upcoming ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' : ''}`}
+                            className={`rounded-full text-xs tabular-nums ${upcoming ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-400'}`}
                           >
                             <DateDisplay value={delay.delayDate} />
                           </Badge>
                           {gcalUrl && (
                             <Button variant="outline" size="sm" className="h-7 px-2 text-[11px] gap-1" asChild>
                               <a href={gcalUrl} target="_blank" rel="noopener noreferrer" title="إضافة إلى تقويم قوقل">
-                                <CalendarPlus className="w-3.5 h-3.5 text-teal-600" />
+                                <CalendarPlus className="w-3.5 h-3.5 text-gold" />
                                 <span className="hidden sm:inline">تقويم قوقل</span>
                               </a>
                             </Button>
@@ -361,7 +363,7 @@ export function DelaysManager() {
         ) : (
           <Card>
             <CardContent className="p-8 text-center">
-              <Clock className="w-12 h-12 mx-auto text-muted-foreground/30 mb-3" />
+              <Clock className="mx-auto mb-3 h-14 w-14 rounded-full bg-gold/10 p-3.5 text-gold" />
               <p className="text-muted-foreground">
                 {filterMode === 'undated'
                   ? 'ممتاز! جميع التأجيلات تحتوي على تواريخ محددة'
@@ -378,17 +380,17 @@ export function DelaysManager() {
       <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) resetForm(); }}>
         <DialogContent className="max-w-lg" dir="rtl">
           <DialogHeader>
-            <DialogTitle>{editingDelay ? 'تعديل التأجيل' : 'إضافة تأجيل جديد'}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />{editingDelay ? 'تعديل التأجيل' : 'إضافة تأجيل جديد'}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-3">
             <div>
-              <Label className="text-xs">القضية</Label>
+              <Label className="text-xs font-semibold">القضية</Label>
               <Select
                 value={formData.caseId?.toString() || ''}
                 onValueChange={(v) => setFormData({ ...formData, caseId: Number(v) })}
               >
-                <SelectTrigger><SelectValue placeholder="اختر القضية" /></SelectTrigger>
+                <SelectTrigger className="rounded-xl"><SelectValue placeholder="اختر القضية" /></SelectTrigger>
                 <SelectContent>
                   {cases.map((c) => (
                     <SelectItem key={c.id} value={c.id!.toString()}>
@@ -399,8 +401,9 @@ export function DelaysManager() {
               </Select>
             </div>
             <div>
-              <Label className="text-xs">تاريخ التأجيل *</Label>
+              <Label className="text-xs font-semibold">تاريخ التأجيل *</Label>
               <Input
+                className="rounded-xl"
                 type="date"
                 dir="ltr"
                 required
@@ -409,16 +412,18 @@ export function DelaysManager() {
               />
             </div>
             <div>
-              <Label className="text-xs">سبب التأجيل</Label>
+              <Label className="text-xs font-semibold">سبب التأجيل</Label>
               <Input
+                className="rounded-xl"
                 value={formData.reason || ''}
                 onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                 placeholder="سبب التأجيل"
               />
             </div>
             <div>
-              <Label className="text-xs">ملاحظات</Label>
+              <Label className="text-xs font-semibold">ملاحظات</Label>
               <Textarea
+                className="rounded-xl"
                 value={formData.notes || ''}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 placeholder="ملاحظات"
@@ -429,7 +434,7 @@ export function DelaysManager() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>إلغاء</Button>
-            <Button onClick={saveDelay} className="bg-teal-600 hover:bg-teal-700">حفظ</Button>
+            <Button onClick={saveDelay} className="shadow-soft">حفظ</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

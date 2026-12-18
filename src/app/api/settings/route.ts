@@ -19,8 +19,8 @@ export async function PUT(request: NextRequest) {
   try {
     const { key, value } = await request.json();
 
-    if (!key) {
-      return NextResponse.json({ error: 'Key is required' }, { status: 400 });
+    if (typeof key !== 'string' || !key || typeof value !== 'string') {
+      return NextResponse.json({ error: 'Key and string value are required' }, { status: 400 });
     }
 
     const setting = await prisma.setting.upsert({

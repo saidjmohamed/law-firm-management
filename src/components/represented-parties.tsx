@@ -44,40 +44,40 @@ export function RepresentedParties() {
   }, [parties, search]);
 
   if (isLoading) {
-    return <div className="space-y-3"><Skeleton className="h-11 w-full" />{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}</div>;
+    return <div className="space-y-3"><Skeleton className="h-11 w-full rounded-xl" />{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}</div>;
   }
 
   return (
     <div className="space-y-4" dir="rtl">
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input type="search" aria-label="البحث عن طرف بالاسم أو رقم القضية أو المحامي" value={search} onChange={e => setSearch(e.target.value)} placeholder="ابحث بالاسم أو رقم القضية أو المحامي..." className="pr-9" />
+          <Search className="absolute start-3 top-3 h-4 w-4 text-gold" />
+          <Input type="search" aria-label="البحث عن طرف بالاسم أو رقم القضية أو المحامي" value={search} onChange={e => setSearch(e.target.value)} placeholder="ابحث بالاسم أو رقم القضية أو المحامي..." className="rounded-xl pe-9 shadow-soft" />
         </div>
-        <Badge variant="secondary" className="w-fit self-start sm:self-center">{represented.length === 1 ? 'طرف واحد' : represented.length === 2 ? 'طرفان' : represented.length <= 10 ? `${represented.length} أطراف` : `${represented.length} طرفاً`}</Badge>
+        <Badge variant="secondary" className="w-fit shrink-0 self-start border border-gold/40 bg-gold/10 tabular-nums text-primary sm:self-center rounded-full">{represented.length === 1 ? 'طرف واحد' : represented.length === 2 ? 'طرفان' : represented.length <= 10 ? `${represented.length} أطراف` : `${represented.length} طرفاً`}</Badge>
       </div>
 
       {represented.length ? (
         <div className="space-y-3">
           {represented.map(party => (
-            <Card key={party.id}>
+            <Card key={party.id} className="transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <UserRound className="h-4 w-4 text-muted-foreground" />
-                    <span className="font-bold">{party.name || 'طرف دون اسم'}</span>
-                    {party.role && <Badge variant="outline">{party.role}</Badge>}
-                    <Badge variant="secondary">نمثل هذا الطرف</Badge>
+                    <UserRound className="h-10 w-10 shrink-0 rounded-full bg-primary p-2.5 text-gold" />
+                    <span className="font-display text-base font-bold">{party.name || 'طرف دون اسم'}</span>
+                    {party.role && <Badge variant="outline" className="border-gold/40 bg-gold/10 text-primary rounded-full">{party.role}</Badge>}
+                    <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 rounded-full">نمثل هذا الطرف</Badge>
                   </div>
-                  {party.phone && <p className="flex items-center gap-1 text-sm text-muted-foreground"><Phone className="h-3.5 w-3.5" /><span dir="ltr">{party.phone}</span></p>}
+                  {party.phone && <p className="flex items-center gap-1 text-sm text-muted-foreground"><Phone className="h-3.5 w-3.5 text-gold" /><span dir="ltr" className="tabular-nums">{party.phone}</span></p>}
                   {party.phone2 && <p className="text-sm text-muted-foreground">هاتف إضافي: {party.phone2}</p>}
                   {party.address && <p className="text-sm text-muted-foreground">العنوان: {party.address}</p>}
                   {party.contactNotes && <p className="text-sm text-muted-foreground">ملاحظات الاتصال: {party.contactNotes}</p>}
                   {(party.lawyerName || party.lawyerPhone) && <p className="text-sm text-muted-foreground">المحامي: {party.lawyerName || 'غير محدد'}{party.lawyerPhone ? <span dir="ltr"> — {party.lawyerPhone}</span> : ''}</p>}
                 </div>
-                <button type="button" onClick={() => { setSelectedCaseId(party.caseId); setActiveSection('cases'); }} className="shrink-0 rounded-lg border border-transparent bg-muted/50 p-3 text-start text-sm transition-colors hover:border-primary/30 hover:bg-primary/5">
-                  <div className="flex items-center gap-1 font-semibold"><Briefcase className="h-4 w-4" />القضية</div>
-                  <p>{party.case?.caseNumber || `ملف داخلي ${party.caseId}`}</p>
+                <button type="button" onClick={() => { setSelectedCaseId(party.caseId); setActiveSection('cases'); }} className="shrink-0 rounded-xl border border-gold/30 bg-gold/10 p-3 text-start text-sm transition-all duration-200 hover:border-gold/60 hover:shadow-soft">
+                  <div className="flex items-center gap-1 font-semibold text-primary"><Briefcase className="h-4 w-4 text-gold" />القضية</div>
+                  <p className="font-bold tabular-nums">{party.case?.caseNumber || `ملف داخلي ${party.caseId}`}</p>
                   {party.case?.subject && <p className="text-muted-foreground">{party.case.subject}</p>}
                 </button>
               </CardContent>
@@ -85,7 +85,7 @@ export function RepresentedParties() {
           ))}
         </div>
       ) : (
-        <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">لا توجد أطراف مسجلة نمثلها في القضايا.</CardContent></Card>
+        <Card className="border-dashed"><CardContent className="p-8 text-center text-sm text-muted-foreground"><UserRound className="mx-auto mb-3 h-14 w-14 rounded-full bg-gold/10 p-3.5 text-gold" />لا توجد أطراف مسجلة نمثلها في القضايا.</CardContent></Card>
       )}
     </div>
   );

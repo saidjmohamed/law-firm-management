@@ -267,26 +267,26 @@ export function TasksManager() {
       <Card>
         <CardContent className="p-4 space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={openAddForm} className="bg-gradient-primary hover:shadow-elevated btn-luxe">
+            <Button onClick={openAddForm} className="shadow-soft">
               <Plus className="w-5 h-5" />
               مهمة جديدة
             </Button>
 
             <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] relative">
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="search"
                 aria-label="البحث في المهام"
                 placeholder="ابحث في المهام..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pr-10"
+                className="rounded-xl pe-10 shadow-soft"
               />
             </div>
 
             {/* مبدّل العرض */}
             <Tabs value={view} onValueChange={(v) => setView(v as any)} className="w-full sm:w-auto">
-              <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto">
+              <TabsList className="grid w-full grid-cols-3 rounded-xl bg-muted/60 p-1 sm:inline-flex sm:w-auto">
                 <TabsTrigger value="list"><ListChecks className="w-4 h-4" /> قائمة</TabsTrigger>
                 <TabsTrigger value="table"><TableIcon className="w-4 h-4" /> جدول</TabsTrigger>
                 <TabsTrigger value="kanban"><LayoutGrid className="w-4 h-4" /> كانبان</TabsTrigger>
@@ -297,9 +297,9 @@ export function TasksManager() {
           {/* الفلاتر */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             <div>
-              <Label className="text-xs">الحالة</Label>
+              <Label className="text-xs font-semibold">الحالة</Label>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">الكل</SelectItem>
                   {TASK_STATUSES.map((s) => (
@@ -309,9 +309,9 @@ export function TasksManager() {
               </Select>
             </div>
             <div>
-              <Label className="text-xs">الأولوية</Label>
+              <Label className="text-xs font-semibold">الأولوية</Label>
               <Select value={filterPriority} onValueChange={setFilterPriority}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">الكل</SelectItem>
                   {TASK_PRIORITIES.map((p) => (
@@ -321,9 +321,9 @@ export function TasksManager() {
               </Select>
             </div>
             <div>
-              <Label className="text-xs">النوع</Label>
+              <Label className="text-xs font-semibold">النوع</Label>
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">الكل</SelectItem>
                   {TASK_TYPES.map((t) => (
@@ -333,9 +333,9 @@ export function TasksManager() {
               </Select>
             </div>
             <div>
-              <Label className="text-xs">القضية</Label>
+              <Label className="text-xs font-semibold">القضية</Label>
               <Select value={filterCaseId} onValueChange={setFilterCaseId}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">كل القضايا</SelectItem>
                   {cases.map((c: any) => (
@@ -352,7 +352,7 @@ export function TasksManager() {
 
       {/* المحتوى حسب العرض */}
       {filteredTasks.length === 0 ? (
-        <Card>
+        <Card className="border-dashed">
           <CardContent className="p-12 text-center text-muted-foreground">
             <ListChecks className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>لا توجد مهام مطابقة</p>
@@ -403,21 +403,21 @@ function StatBox({ label, value, icon: Icon, color }: {
 }) {
   const colors: Record<string, string> = {
     red: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-    orange: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-    amber: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-    rose: 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400',
+    orange: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+    amber: 'bg-gold/10 text-primary dark:bg-gold/15',
+    rose: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
     emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
   };
   return (
-    <Card className="stat-card-hover">
+    <Card className="stat-card-hover transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40">
       <CardContent className="p-4">
         <div className="flex items-center gap-3">
           <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${colors[color]}`}>
             <Icon className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-[13px] text-muted-foreground">{label}</p>
-            <p className="text-2xl font-extrabold tabular-nums">{value.toLocaleString('en-US')}</p>
+            <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
+            <p className="font-display text-2xl font-bold tabular-nums">{value.toLocaleString('en-US')}</p>
           </div>
         </div>
       </CardContent>
@@ -464,7 +464,7 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }: {
   const isLegal = task.taskType === 'legal_procedure';
 
   return (
-    <Card className={`${URGENCY_COLORS[urgency]} hover:shadow-md transition-shadow`}>
+    <Card className={`${URGENCY_COLORS[urgency]} transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40`}>
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
           {/* زر إكمال سريع */}
@@ -485,7 +485,7 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }: {
               <div className="flex-1 min-w-0">
                 <h3 className={`font-bold text-base ${task.status === 'completed' ? 'line-through text-muted-foreground' : ''}`}>
                   {task.title}
-                  {isLegal && <Gavel className="inline w-4 h-4 mr-1.5 text-emerald-600 dark:text-emerald-400" />}
+                  {isLegal && <Gavel className="ms-1.5 inline h-4 w-4 text-gold" />}
                 </h3>
                 {task.description && (
                   <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{task.description}</p>
@@ -510,11 +510,11 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }: {
               <Badge variant="outline" className={PRIORITY_COLORS[task.priority] || PRIORITY_COLORS.medium}>
                 {PRIORITY_LABELS[task.priority] || task.priority}
               </Badge>
-              <Badge variant="outline" className="text-[13px]">
+              <Badge variant="outline" className={`rounded-full text-[13px] ${task.status === 'completed' ? 'border-emerald-200 bg-emerald-100 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400' : task.status === 'in_progress' ? 'border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400' : 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400'}`}>
                 {STATUS_LABELS[task.status] || task.status}
               </Badge>
               {urgency !== 'normal' && urgency !== 'completed' && (
-                <Badge className={`text-[13px] ${URGENCY_COLORS[urgency]}`}>
+                <Badge className={`rounded-full text-[13px] ${URGENCY_COLORS[urgency]}`}>
                   {URGENCY_LABELS[urgency]}
                 </Badge>
               )}
@@ -527,13 +527,13 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }: {
                   {task.startDate && (
                     <div className="flex items-center gap-1.5">
                       <span className="text-muted-foreground">بدء احتساب الأجل:</span>
-                      <DateDisplay value={task.startDate} className="font-medium" />
+                      <DateDisplay value={task.startDate} className="font-medium tabular-nums" />
                     </div>
                   )}
                   {task.legalDeadline && (
                     <div className="flex items-center gap-1.5">
                       <span className="text-muted-foreground">الأجل النهائي:</span>
-                      <DateDisplay value={task.legalDeadline} className="font-bold" />
+                      <DateDisplay value={task.legalDeadline} className="font-bold tabular-nums" />
                     </div>
                   )}
                 </>
@@ -541,15 +541,15 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }: {
                 task.dueDate && (
                   <div className="flex items-center gap-1.5">
                     <span className="text-muted-foreground">الاستحقاق:</span>
-                    <DateDisplay value={task.dueDate} className="font-medium" />
+                    <DateDisplay value={task.dueDate} className="font-medium tabular-nums" />
                   </div>
                 )
               )}
 
               {days !== null && task.status !== 'completed' && (
-                <span className={`text-[13px] font-bold ${
+                <span className={`text-[13px] font-bold tabular-nums ${
                   days < 0 ? 'text-red-600 dark:text-red-400'
-                  : days === 0 ? 'text-orange-600 dark:text-orange-400'
+                  : days === 0 ? 'text-red-600 dark:text-red-400'
                   : days <= 7 ? 'text-amber-600 dark:text-amber-400'
                   : 'text-muted-foreground'
                 }`}>
@@ -576,8 +576,8 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }: {
                   <Badge
                     key={i}
                     variant="outline"
-                    className={`text-[11px] ${
-                      r.status === 'today' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
+                    className={`rounded-full text-[11px] ${
+                      r.status === 'today' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                       : r.status === 'past' ? 'opacity-50'
                       : 'bg-muted'
                     }`}
@@ -611,18 +611,18 @@ function TaskTableView({ tasks, onEdit, onDelete, onStatusChange }: {
   onStatusChange: (t: TaskType, status: string) => void;
 }) {
   return (
-    <Card>
+    <Card className="overflow-hidden shadow-card">
       <CardContent className="p-0 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 border-b">
-            <tr className="text-right">
-              <th className="p-3 text-[13px] font-semibold">المهمة</th>
-              <th className="p-3 text-[13px] font-semibold">النوع</th>
-              <th className="p-3 text-[13px] font-semibold">الأولوية</th>
-              <th className="p-3 text-[13px] font-semibold">الحالة</th>
-              <th className="p-3 text-[13px] font-semibold">الاستحقاق</th>
-              <th className="p-3 text-[13px] font-semibold">القضية</th>
-              <th className="p-3 text-[13px] font-semibold">إجراءات</th>
+          <thead className="border-b border-gold/30 bg-primary/5">
+            <tr className="text-start">
+              <th className="px-3 py-2.5 text-[13px] font-bold text-primary">المهمة</th>
+              <th className="px-3 py-2.5 text-[13px] font-bold text-primary">النوع</th>
+              <th className="px-3 py-2.5 text-[13px] font-bold text-primary">الأولوية</th>
+              <th className="px-3 py-2.5 text-[13px] font-bold text-primary">الحالة</th>
+              <th className="px-3 py-2.5 text-[13px] font-bold text-primary">الاستحقاق</th>
+              <th className="px-3 py-2.5 text-[13px] font-bold text-primary">القضية</th>
+              <th className="px-3 py-2.5 text-[13px] font-bold text-primary">إجراءات</th>
             </tr>
           </thead>
           <tbody>
@@ -630,7 +630,7 @@ function TaskTableView({ tasks, onEdit, onDelete, onStatusChange }: {
               const urgency = getTaskUrgency(task);
               const days = daysRemaining(task.dueDate, task.legalDeadline);
               return (
-                <tr key={task.id} className={`border-b hover:bg-muted/30 ${URGENCY_COLORS[urgency]}`}>
+                <tr key={task.id} className={`border-b transition-colors hover:bg-gold/5 ${URGENCY_COLORS[urgency]}`}>
                   <td className="p-3"><div className="font-medium">{task.title}</div></td>
                   <td className="p-3">
                     <Badge variant="outline" className={TASK_TYPE_COLORS[task.taskType] || TASK_TYPE_COLORS.other}>
@@ -647,7 +647,7 @@ function TaskTableView({ tasks, onEdit, onDelete, onStatusChange }: {
                       value={task.status}
                       onValueChange={(v) => onStatusChange(task, v)}
                     >
-                      <SelectTrigger className="h-8 text-[13px] w-32">
+                      <SelectTrigger className="h-8 w-32 rounded-xl text-[13px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -664,7 +664,7 @@ function TaskTableView({ tasks, onEdit, onDelete, onStatusChange }: {
                     {days !== null && task.status !== 'completed' && (
                       <div className={`text-[12px] font-bold ${
                         days < 0 ? 'text-red-600 dark:text-red-400'
-                        : days === 0 ? 'text-orange-600 dark:text-orange-400'
+                        : days === 0 ? 'text-red-600 dark:text-red-400'
                         : days <= 7 ? 'text-amber-600 dark:text-amber-400'
                         : 'text-muted-foreground'
                       }`}>
@@ -718,27 +718,27 @@ function TaskKanbanView({ tasks, onEdit, onDelete, onStatusChange }: {
         const colTasks = tasks.filter((t) => t.status === col.id);
         return (
           <div key={col.id} className="space-y-3">
-            <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-              <h3 className="font-bold text-base">{col.label}</h3>
-              <Badge variant="outline" className="text-[13px]">{colTasks.length}</Badge>
+            <div className="flex items-center justify-between rounded-xl border border-gold/30 bg-gold/10 p-3">
+              <h3 className="font-display text-base font-bold text-primary">{col.label}</h3>
+              <Badge variant="outline" className="border-gold/40 bg-card text-[13px] tabular-nums text-primary rounded-full">{colTasks.length}</Badge>
             </div>
             <div className="space-y-2 min-h-[100px]">
               {colTasks.map((task) => (
                 <div
                   key={task.id}
-                  className={`p-3 rounded-lg border bg-card hover:shadow-sm transition-shadow cursor-pointer ${
+                  className={`cursor-pointer rounded-xl border bg-card p-3 transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40 ${
                     URGENCY_COLORS[getTaskUrgency(task)]
                   }`}
                   onClick={() => onEdit(task)}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h4 className="font-medium text-sm flex-1">{task.title}</h4>
+                    <h4 className="flex-1 text-sm font-semibold leading-snug">{task.title}</h4>
                   </div>
                   <div className="flex flex-wrap gap-1 mt-2">
-                    <Badge variant="outline" className={`text-[11px] ${TASK_TYPE_COLORS[task.taskType] || TASK_TYPE_COLORS.other}`}>
+                    <Badge variant="outline" className={`rounded-full text-[11px] ${TASK_TYPE_COLORS[task.taskType] || TASK_TYPE_COLORS.other}`}>
                       {TASK_TYPE_LABELS[task.taskType]}
                     </Badge>
-                    <Badge variant="outline" className={`text-[11px] ${PRIORITY_COLORS[task.priority] || PRIORITY_COLORS.medium}`}>
+                    <Badge variant="outline" className={`rounded-full text-[11px] ${PRIORITY_COLORS[task.priority] || PRIORITY_COLORS.medium}`}>
                       {PRIORITY_LABELS[task.priority]}
                     </Badge>
                   </div>
@@ -774,7 +774,7 @@ function TaskKanbanView({ tasks, onEdit, onDelete, onStatusChange }: {
                 </div>
               ))}
               {colTasks.length === 0 && (
-                <div className="text-center py-8 text-muted-foreground text-sm">لا توجد مهام</div>
+                <div className="rounded-xl border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">لا توجد مهام</div>
               )}
             </div>
           </div>
@@ -819,14 +819,15 @@ function TaskFormDialog({
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); else onOpenChange(o); }}>
       <DialogContent className="max-w-2xl max-h-[95vh] overflow-y-auto" dir="rtl">
         <DialogHeader>
-          <DialogTitle>{editingTask ? 'تعديل المهمة' : 'مهمة جديدة'}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />{editingTask ? 'تعديل المهمة' : 'مهمة جديدة'}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           {/* العنوان */}
           <div>
-            <Label>العنوان *</Label>
+            <Label className="text-xs font-semibold">العنوان *</Label>
             <Input
+              className="rounded-xl"
               value={(formData.title as string) || ''}
               onChange={(e) => update('title', e.target.value)}
               placeholder="مثال: إيداع مذكرة الاستئناف"
@@ -835,8 +836,9 @@ function TaskFormDialog({
 
           {/* الوصف */}
           <div>
-            <Label>الوصف</Label>
+            <Label className="text-xs font-semibold">الوصف</Label>
             <Textarea
+              className="rounded-xl"
               value={(formData.description as string) || ''}
               onChange={(e) => update('description', e.target.value)}
               placeholder="تفاصيل المهمة..."
@@ -847,9 +849,9 @@ function TaskFormDialog({
           {/* الصف: النوع + الأولوية + الحالة */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <Label>النوع</Label>
+              <Label className="text-xs font-semibold">النوع</Label>
               <Select value={(formData.taskType as string) || 'other'} onValueChange={(v) => update('taskType', v)}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {TASK_TYPES.map((t) => (
                     <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
@@ -858,9 +860,9 @@ function TaskFormDialog({
               </Select>
             </div>
             <div>
-              <Label>الأولوية</Label>
+              <Label className="text-xs font-semibold">الأولوية</Label>
               <Select value={(formData.priority as string) || 'medium'} onValueChange={(v) => update('priority', v)}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {TASK_PRIORITIES.map((p) => (
                     <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
@@ -869,9 +871,9 @@ function TaskFormDialog({
               </Select>
             </div>
             <div>
-              <Label>الحالة</Label>
+              <Label className="text-xs font-semibold">الحالة</Label>
               <Select value={(formData.status as string) || 'pending'} onValueChange={(v) => update('status', v)}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {TASK_STATUSES.map((s) => (
                     <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
@@ -883,22 +885,24 @@ function TaskFormDialog({
 
           {/* التواريخ — تختلف حسب النوع */}
           {isLegal ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900">
-              <div className="md:col-span-2 flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-                <Gavel className="w-4 h-4" />
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-gold/40 bg-gold/10 p-3 md:grid-cols-2">
+              <div className="flex items-center gap-2 text-primary md:col-span-2">
+                <Gavel className="h-4 w-4 text-gold" />
                 <span className="text-sm font-bold">إجراء قانوني — سجّل واقعة بدء الأجل وتاريخه النهائي</span>
               </div>
               <div>
-                <Label>تاريخ بدء احتساب الأجل</Label>
+                <Label className="text-xs font-semibold">تاريخ بدء احتساب الأجل</Label>
                 <Input
+                  className="rounded-xl"
                   type="date" dir="ltr"
                   value={toDateInputValue(formData.startDate as any)}
                   onChange={(e) => update('startDate', e.target.value)}
                 />
               </div>
               <div>
-                <Label>الأجل القانوني النهائي *</Label>
+                <Label className="text-xs font-semibold">الأجل القانوني النهائي *</Label>
                 <Input
+                  className="rounded-xl"
                   type="date" dir="ltr"
                   value={toDateInputValue(formData.legalDeadline as any)}
                   onChange={(e) => update('legalDeadline', e.target.value)}
@@ -907,8 +911,9 @@ function TaskFormDialog({
             </div>
           ) : (
             <div>
-              <Label>تاريخ الاستحقاق</Label>
+              <Label className="text-xs font-semibold">تاريخ الاستحقاق</Label>
               <Input
+                className="rounded-xl"
                 type="date" dir="ltr"
                 value={toDateInputValue(formData.dueDate as any)}
                 onChange={(e) => update('dueDate', e.target.value)}
@@ -918,7 +923,7 @@ function TaskFormDialog({
 
           {/* التذكيرات */}
           <div>
-            <Label>التذكيرات (تُحسب ديناميكياً من تاريخ الاستحقاق)</Label>
+            <Label className="text-xs font-semibold">التذكيرات (تُحسب ديناميكياً من تاريخ الاستحقاق)</Label>
             <div className="flex flex-wrap gap-2 mt-2">
               {reminderOptions.map((offset) => {
                 const active = ((formData.reminderOffsets as number[]) || []).includes(offset);
@@ -927,10 +932,10 @@ function TaskFormDialog({
                     key={offset}
                     type="button"
                     onClick={() => toggleReminderOffset(offset)}
-                    className={`px-3 py-1.5 rounded-lg text-sm border transition-colors ${
+                    className={`rounded-full border px-3 py-1.5 text-sm tabular-nums transition-colors ${
                       active
-                        ? 'bg-primary text-primary-foreground border-primary'
-                        : 'bg-background border-border hover:bg-accent'
+                        ? 'border-primary bg-primary text-gold shadow-soft'
+                        : 'border-border bg-background hover:border-gold/50 hover:bg-gold/10'
                     }`}
                   >
                     {offset === 0 ? 'يوم الاستحقاق'
@@ -948,12 +953,12 @@ function TaskFormDialog({
           {/* الارتباطات */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <Label>القضية المرتبطة (اختياري)</Label>
+              <Label className="text-xs font-semibold">القضية المرتبطة (اختياري)</Label>
               <Select
                 value={formData.relatedCaseId ? String(formData.relatedCaseId) : 'none'}
                 onValueChange={(v) => update('relatedCaseId', v === 'none' ? null : parseInt(v))}
               >
-                <SelectTrigger className="w-full"><SelectValue placeholder="بدون قضية" /></SelectTrigger>
+                <SelectTrigger className="w-full rounded-xl"><SelectValue placeholder="بدون قضية" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">بدون قضية</SelectItem>
                   {cases.map((c: any) => (
@@ -968,8 +973,9 @@ function TaskFormDialog({
 
           {/* ملاحظات */}
           <div>
-            <Label>{isLegal ? "واقعة بدء الأجل والسند القانوني ومصدر التبليغ" : "ملاحظات"}</Label>
+            <Label className="text-xs font-semibold">{isLegal ? "واقعة بدء الأجل والسند القانوني ومصدر التبليغ" : "ملاحظات"}</Label>
             <Textarea
+              className="rounded-xl"
               value={(formData.notes as string) || ''}
               onChange={(e) => update('notes', e.target.value)}
               rows={3}
@@ -980,7 +986,7 @@ function TaskFormDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>إلغاء</Button>
-          <Button onClick={onSave} className="bg-gradient-primary">
+          <Button onClick={onSave} className="shadow-soft">
             {editingTask ? 'تحديث' : 'إنشاء'}
           </Button>
         </DialogFooter>

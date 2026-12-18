@@ -29,14 +29,21 @@ export async function POST(request: NextRequest) {
 
 
     const parsedAmount = Number(amount);
-    if (amount === '' || amount === null || typeof amount === 'boolean' || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    if (amount === '' || amount === null || typeof amount === 'boolean' || !Number.isInteger(parsedAmount) || parsedAmount <= 0) {
       return NextResponse.json({ error: 'Invalid amount' }, { status: 400 });
+    }
+    if (type !== undefined && type !== null && !['income', 'expense'].includes(type)) {
+      return NextResponse.json({ error: 'Invalid payment type' }, { status: 400 });
+    }
+    const numericCaseId = caseId === undefined || caseId === null || caseId === '' ? null : parseInt(String(caseId), 10);
+    if (numericCaseId !== null && Number.isNaN(numericCaseId)) {
+      return NextResponse.json({ error: 'Invalid caseId' }, { status: 400 });
     }
 
     const payment = await prisma.$transaction(async (tx) => {
     const payment = await tx.payment.create({
       data: {
-        caseId: caseId ?? null,
+        caseId: numericCaseId,
         caseNumber: caseNumber ?? '',
         amount: parsedAmount,
         type: type ?? 'income',
@@ -47,16 +54,16 @@ export async function POST(request: NextRequest) {
     });
 
     // تحديث paidAmount في القضية عند إضافة دفعة من نوع income
-    if (caseId && payment.type === 'income') {
+    if (numericCaseId && payment.type === 'income') {
       const totalPaid = await tx.payment.aggregate({
         where: {
-          caseId: parseInt(String(caseId)),
+          caseId: numericCaseId,
           type: 'income',
         },
         _sum: { amount: true },
       });
       await tx.case.update({
-        where: { id: parseInt(String(caseId)) },
+        where: { id: numericCaseId },
         data: { paidAmount: totalPaid._sum.amount || 0 },
       });
     }

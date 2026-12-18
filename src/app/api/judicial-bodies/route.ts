@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     const { name, type, wilayaId, parentCouncilId, chambers, phones } = body;
 
     // كشف التكرارات - البحث عن هيئة بنفس الاسم والنوع والولاية
-    if (name?.trim() && type) {
+    if (typeof name === 'string' && name.trim() && type) {
       const existingBody = await prisma.judicialBody.findFirst({
         where: {
           name: { equals: name.trim(), mode: 'insensitive' },

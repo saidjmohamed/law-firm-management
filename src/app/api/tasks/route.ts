@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 
     // تنظيف وتحويل البيانات
     const data: Record<string, unknown> = {
-      title: (body.title || '').trim(),
+      title: typeof body.title === 'string' ? body.title.trim() : '',
       description: body.description ?? '',
       taskType: body.taskType || 'other',
       priority: body.priority || 'medium',

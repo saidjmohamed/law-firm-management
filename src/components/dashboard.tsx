@@ -231,75 +231,109 @@ export function Dashboard() {
 
   if (casesLoading) {
     return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-2">
-            <Skeleton className="h-7 w-48" />
-            <Skeleton className="h-4 w-64" />
+      <div className="space-y-6 sm:space-y-7">
+        {/* هيكل الترويسة */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#101d33] via-primary to-[#1d3357] px-5 py-6 shadow-soft ring-1 ring-white/10 sm:px-7 sm:py-8 dark:from-[#0a1424] dark:via-[#12233f] dark:to-[#16294a]">
+          <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-transparent via-gold to-transparent" />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-44 bg-white/15" />
+              <Skeleton className="h-9 w-64 bg-white/20" />
+              <Skeleton className="h-4 w-80 max-w-full bg-white/10" />
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Skeleton className="h-11 w-36 rounded-xl bg-gold/40" />
+              <Skeleton className="h-11 w-40 rounded-xl bg-white/15" />
+              <Skeleton className="h-11 w-32 rounded-xl bg-white/15" />
+            </div>
           </div>
-          <Skeleton className="h-10 w-36 rounded-xl" />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* هيكل بطاقات المؤشرات */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i}>
-              <CardContent className="p-5 flex items-center gap-3.5">
-                <Skeleton className="w-12 h-12 rounded-xl" />
-                <div className="space-y-2 flex-1">
+            <Card key={i} className="relative overflow-hidden rounded-2xl shadow-card">
+              <Skeleton className="absolute inset-x-0 top-0 h-1 rounded-none" />
+              <CardContent className="flex items-center gap-4 p-5 pt-6">
+                <Skeleton className="h-14 w-14 shrink-0 rounded-2xl" />
+                <div className="flex-1 space-y-2">
                   <Skeleton className="h-3.5 w-24" />
-                  <Skeleton className="h-6 w-28" />
+                  <Skeleton className="h-7 w-28" />
+                  <Skeleton className="h-3 w-32" />
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
-        <div className="grid md:grid-cols-2 gap-6">
-          <Skeleton className="h-72 rounded-xl" />
-          <Skeleton className="h-72 rounded-xl" />
+        <Skeleton className="h-48 rounded-2xl shadow-card" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-[76px] rounded-2xl shadow-card" />
+          ))}
+        </div>
+        <div className="grid gap-6 md:grid-cols-2">
+          <Skeleton className="h-80 rounded-2xl shadow-card" />
+          <Skeleton className="h-80 rounded-2xl shadow-card" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-7">
       <FlashNotifications />
 
       {/* الترويسة السياقية وأزرار الإجراء */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold text-primary">{todayFormatted}</p>
-          <h2 className="mt-1 text-xl font-bold text-foreground">ملخص نشاط المكتب</h2>
-          <p className="text-sm text-muted-foreground">
-            متابعة القضايا الجارية، المواعيد القادمة، والتحصيل المالي في نظرة واحدة
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            onClick={() => {
-              setSelectedCaseId(null);
-              setActiveSection('cases');
-            }}
-            className="bg-gradient-primary btn-luxe gap-2 rounded-xl px-4"
-          >
-            <Plus className="h-4 w-4" />
-            <span>قضية جديدة</span>
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setActiveSection('calendar')}
-            className="gap-2 rounded-xl"
-          >
-            <Calendar className="h-4 w-4" />
-            <span>التقويم والجلسات</span>
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setActiveSection('payments')}
-            className="gap-2 rounded-xl"
-          >
-            <Wallet className="h-4 w-4" />
-            <span>المدفوعات</span>
-          </Button>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#101d33] via-primary to-[#1d3357] px-5 py-6 shadow-soft ring-1 ring-white/10 sm:px-7 sm:py-8 dark:from-[#0a1424] dark:via-[#12233f] dark:to-[#16294a]">
+        {/* زخارف خفيفة */}
+        <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-transparent via-gold to-transparent" />
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:22px_22px]"
+        />
+        <div aria-hidden className="absolute -top-24 -start-24 h-64 w-64 rounded-full bg-gold/15 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-32 end-10 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
+        <Scale aria-hidden className="absolute -bottom-8 start-6 h-40 w-40 rotate-6 text-white/[0.04]" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <span aria-hidden className="h-px w-8 bg-gold" />
+              <p className="text-xs font-bold tracking-wide text-gold">{todayFormatted}</p>
+            </div>
+            <h2 className="mt-2 font-display text-3xl font-bold leading-snug text-white sm:text-4xl">
+              ملخص نشاط المكتب
+            </h2>
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-white/70">
+              متابعة القضايا الجارية، المواعيد القادمة، والتحصيل المالي في نظرة واحدة
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              onClick={() => {
+                setSelectedCaseId(null);
+                setActiveSection('cases');
+              }}
+              className="gap-2 rounded-xl bg-gold px-5 font-bold text-[#101d33] shadow-soft transition-all hover:bg-gold/90 hover:shadow-card motion-safe:hover:-translate-y-0.5"
+            >
+              <Plus className="h-4 w-4" />
+              <span>قضية جديدة</span>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setActiveSection('calendar')}
+              className="gap-2 rounded-xl border-white/25 bg-white/10 text-white backdrop-blur transition-all hover:border-gold/50 hover:bg-white/20 hover:text-white motion-safe:hover:-translate-y-0.5 dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
+            >
+              <Calendar className="h-4 w-4" />
+              <span>التقويم والجلسات</span>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setActiveSection('payments')}
+              className="gap-2 rounded-xl border-white/25 bg-white/10 text-white backdrop-blur transition-all hover:border-gold/50 hover:bg-white/20 hover:text-white motion-safe:hover:-translate-y-0.5 dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
+            >
+              <Wallet className="h-4 w-4" />
+              <span>المدفوعات</span>
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -356,51 +390,50 @@ export function Dashboard() {
       </div>
 
       {/* الملخص المالي */}
-      <Card className="border-primary/20 bg-card shadow-xs overflow-hidden">
-        <CardContent className="p-5">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <CircleDollarSign className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-foreground">الملخص المالي</h3>
-                <p className="text-xs text-muted-foreground">تتبع الأتعاب والمبالغ المحصّلة</p>
-              </div>
-            </div>
-            <Badge variant="secondary" className="tabular-nums font-bold">
-              نسبة التحصيل: {paymentRate.toLocaleString('en-US')}%
-            </Badge>
+      <Card className="relative overflow-hidden rounded-2xl border-gold/25 bg-card shadow-card">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-primary via-gold to-primary" />
+        <CardContent className="p-5 pt-6 sm:p-6 sm:pt-7">
+          <div className="mb-5">
+            <SectionHeader
+              icon={CircleDollarSign}
+              title="الملخص المالي"
+              description="تتبع الأتعاب والمبالغ المحصّلة"
+              chipClassName="bg-gradient-to-br from-primary to-[#1d3357] text-white ring-gold/40 shadow-soft"
+            >
+              <Badge variant="secondary" className="border-gold/30 bg-gold/10 font-bold tabular-nums text-foreground">
+                نسبة التحصيل: {paymentRate.toLocaleString('en-US')}%
+              </Badge>
+            </SectionHeader>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="rounded-xl bg-muted/40 p-3 text-center">
-              <p className="text-xs text-muted-foreground mb-1">إجمالي الأتعاب</p>
-              <p className="text-lg font-extrabold text-foreground tabular-nums">{formatCurrency(totalFees)}</p>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+            <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/50 to-muted/20 p-4 text-center shadow-xs">
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">إجمالي الأتعاب</p>
+              <p className="font-display text-xl font-bold tabular-nums text-foreground">{formatCurrency(totalFees)}</p>
             </div>
-            <div className="rounded-xl bg-emerald-500/5 p-3 text-center">
-              <p className="text-xs text-muted-foreground mb-1">المبالغ المحصّلة</p>
+            <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-emerald-500/10 to-emerald-500/[0.03] p-4 text-center shadow-xs">
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">المبالغ المحصّلة</p>
               <div className="flex items-center justify-center gap-1">
                 <ArrowUpLeft className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <p className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">{formatCurrency(totalPaid)}</p>
+                <p className="font-display text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{formatCurrency(totalPaid)}</p>
               </div>
             </div>
-            <div className="rounded-xl bg-amber-500/5 p-3 text-center">
-              <p className="text-xs text-muted-foreground mb-1">المتبقي للتحصيل</p>
+            <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-b from-amber-500/10 to-amber-500/[0.03] p-4 text-center shadow-xs">
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">المتبقي للتحصيل</p>
               <div className="flex items-center justify-center gap-1">
                 <ArrowDownLeft className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <p className={`text-lg font-extrabold tabular-nums ${totalRemaining > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                <p className={`font-display text-xl font-bold tabular-nums ${totalRemaining > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                   {formatCurrency(totalRemaining)}
                 </p>
               </div>
             </div>
-            <div className="rounded-xl bg-muted/40 p-3 flex flex-col justify-center">
+            <div className="flex flex-col justify-center rounded-2xl border border-gold/25 bg-gradient-to-b from-gold/10 to-gold/[0.02] p-4 shadow-xs">
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="text-muted-foreground">مؤشر التحصيل</span>
-                <span className="font-bold text-primary tabular-nums">{paymentRate.toLocaleString('en-US')}%</span>
+                <span className="font-display text-base font-bold tabular-nums text-primary dark:text-gold">{paymentRate.toLocaleString('en-US')}%</span>
               </div>
-              <div className="h-2.5 bg-primary/15 rounded-full overflow-hidden">
+              <div className="h-3 overflow-hidden rounded-full bg-primary/10 ring-1 ring-inset ring-border/50 dark:bg-white/10">
                 <div
-                  className="h-full bg-gradient-primary rounded-full transition-all duration-700 ease-out"
+                  className="h-full rounded-full bg-gradient-to-l from-gold via-amber-400 to-emerald-500 transition-all duration-700 ease-out motion-reduce:transition-none"
                   style={{ width: `${Math.min(paymentRate, 100)}%` }}
                 />
               </div>
@@ -410,7 +443,7 @@ export function Dashboard() {
       </Card>
 
       {/* مؤشرات المهام (شبكة متوازنة على الجوال والحاسوب) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         <TaskStatBox
           label="مهام متأخرة" value={taskStats.overdue}
           icon={AlertTriangle} color="red"
@@ -456,23 +489,25 @@ export function Dashboard() {
         if (urgentTasks.length === 0) return null;
 
         return (
-          <Card className="border-amber-200 dark:border-amber-900/40 bg-amber-50/30 dark:bg-amber-950/10">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-bold flex items-center gap-2">
-                <ListChecks className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                مهام تحتاج اهتمامك ({urgentTasks.length})
-              </CardTitle>
+          <Card className="relative overflow-hidden rounded-2xl border-amber-300/60 bg-gradient-to-b from-amber-50/70 to-card shadow-card dark:border-amber-500/25 dark:from-amber-950/25 dark:to-card">
+            <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-amber-500 via-gold to-amber-500" />
+            <CardHeader className="pb-3 pt-6">
+              <SectionHeader
+                icon={ListChecks}
+                title={`مهام تحتاج اهتمامك (${urgentTasks.length})`}
+                chipClassName="bg-amber-500/15 text-amber-600 ring-amber-500/30 dark:text-amber-400"
+              />
             </CardHeader>
             <CardContent className="space-y-2">
               {urgentTasks.map(({ t, urgency, days }) => (
                 <button
                   key={t.id}
                   onClick={() => { setSelectedCaseId(t.relatedCaseId || null); setActiveSection('tasks'); }}
-                  className={`w-full flex items-center justify-between gap-3 p-2.5 rounded-lg border text-right transition-colors hover:bg-accent/50 ${
-                    urgency === 'overdue' ? 'border-red-300 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20'
-                    : urgency === 'today' ? 'border-orange-300 dark:border-orange-900/50 bg-orange-50/50 dark:bg-orange-950/20'
-                    : urgency === 'urgent' ? 'border-rose-300 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-950/20'
-                    : 'border-amber-200 dark:border-amber-900/30'
+                  className={`flex w-full items-center justify-between gap-3 rounded-xl border border-s-4 bg-card p-3 text-start shadow-xs transition-all duration-200 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold motion-safe:hover:-translate-y-0.5 ${
+                    urgency === 'overdue' ? 'border-red-200 border-s-red-500 bg-red-50/60 hover:border-red-300 dark:border-red-500/25 dark:border-s-red-500 dark:bg-red-950/20 dark:hover:border-red-500/45'
+                    : urgency === 'today' ? 'border-orange-200 border-s-orange-500 bg-orange-50/60 hover:border-orange-300 dark:border-orange-500/25 dark:border-s-orange-500 dark:bg-orange-950/20 dark:hover:border-orange-500/45'
+                    : urgency === 'urgent' ? 'border-rose-200 border-s-rose-500 bg-rose-50/60 hover:border-rose-300 dark:border-rose-500/25 dark:border-s-rose-500 dark:bg-rose-950/20 dark:hover:border-rose-500/45'
+                    : 'border-amber-200 border-s-amber-500 bg-amber-50/50 hover:border-amber-300 dark:border-amber-500/25 dark:border-s-amber-500 dark:bg-amber-950/15 dark:hover:border-amber-500/45'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
@@ -484,10 +519,10 @@ export function Dashboard() {
                   </div>
                   <div className="shrink-0 text-left">
                     {days !== null && (
-                      <span className={`text-[13px] font-bold ${
-                        days < 0 ? 'text-red-600 dark:text-red-400'
-                        : days === 0 ? 'text-orange-600 dark:text-orange-400'
-                        : 'text-amber-700 dark:text-amber-400'
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[13px] font-bold tabular-nums ring-1 ${
+                        days < 0 ? 'bg-red-500/10 text-red-600 ring-red-500/30 dark:text-red-400'
+                        : days === 0 ? 'bg-orange-500/10 text-orange-600 ring-orange-500/30 dark:text-orange-400'
+                        : 'bg-amber-500/10 text-amber-700 ring-amber-500/30 dark:text-amber-400'
                       }`}>
                         {days < 0 ? `متأخرة ${Math.abs(days)} ي` : days === 0 ? 'اليوم' : days === 1 ? 'غداً' : `${days} ي`}
                       </span>
@@ -502,13 +537,13 @@ export function Dashboard() {
 
       {/* الرسوم البيانية التفاعلية (Recharts) */}
       <div className="grid md:grid-cols-2 gap-6">
-        <Card>
+        <Card className="rounded-2xl shadow-card">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-primary" />
-              القضايا حسب الطبيعة
-            </CardTitle>
-            <CardDescription>توزيع الملفات القضائية وفق التصنيف القانوني</CardDescription>
+            <SectionHeader
+              icon={BarChart3}
+              title="القضايا حسب الطبيعة"
+              description="توزيع الملفات القضائية وفق التصنيف القانوني"
+            />
           </CardHeader>
           <CardContent>
             {casesByNature.length > 0 ? (
@@ -560,13 +595,13 @@ export function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="rounded-2xl shadow-card">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <PieChartIcon className="h-4 w-4 text-primary" />
-              توزيع حالات القضايا
-            </CardTitle>
-            <CardDescription>نسبة القضايا الجارية والمؤرشفة والمفصول فيها</CardDescription>
+            <SectionHeader
+              icon={PieChartIcon}
+              title="توزيع حالات القضايا"
+              description="نسبة القضايا الجارية والمؤرشفة والمفصول فيها"
+            />
           </CardHeader>
           <CardContent>
             {statusDistribution.length > 0 ? (
@@ -601,7 +636,7 @@ export function Dashboard() {
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-2xl font-extrabold tabular-nums text-foreground">
+                    <span className="font-display text-3xl font-bold tabular-nums text-foreground">
                       {totalCases.toLocaleString('en-US')}
                     </span>
                     <span className="text-[11px] text-muted-foreground">قضية</span>
@@ -613,16 +648,16 @@ export function Dashboard() {
                     return (
                       <div
                         key={item.status}
-                        className="flex w-full items-center justify-between rounded-xl border border-border px-3 py-2 text-sm"
+                        className="flex w-full items-center justify-between rounded-xl border border-border/80 px-3 py-2.5 text-sm shadow-xs transition-colors hover:border-gold/40 hover:bg-gold/[0.04]"
                       >
                         <div className="flex items-center gap-2">
                           <span
-                            className="h-2.5 w-2.5 rounded-full"
+                            className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-border/40 ring-offset-1 ring-offset-card"
                             style={{ backgroundColor: STATUS_HEX[item.status] || '#64748b' }}
                           />
                           <span className="font-medium">{item.status}</span>
                         </div>
-                        <span className="font-bold tabular-nums">
+                        <span className="font-display text-base font-bold tabular-nums">
                           {item.count.toLocaleString('en-US')}{' '}
                           <span className="text-xs font-normal text-muted-foreground">({pct}%)</span>
                         </span>
@@ -644,15 +679,18 @@ export function Dashboard() {
 
       {/* القضايا القادمة في 7 أيام */}
       {allUpcoming.length > 0 ? (
-        <Card className="border-primary/20">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-primary" />
-              القضايا القادمة (7 أيام)
-              <Badge variant="secondary" className="text-xs">
+        <Card className="relative overflow-hidden rounded-2xl border-gold/25 shadow-card">
+          <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-primary via-gold to-primary" />
+          <CardHeader className="pb-3 pt-6">
+            <SectionHeader
+              icon={Calendar}
+              title="القضايا القادمة (7 أيام)"
+              chipClassName="bg-gradient-to-br from-primary to-[#1d3357] text-white ring-gold/40 shadow-soft"
+            >
+              <Badge variant="secondary" className="border-gold/30 bg-gold/10 font-bold tabular-nums text-foreground">
                 {allUpcoming.length.toLocaleString('en-US')}
               </Badge>
-            </CardTitle>
+            </SectionHeader>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -665,12 +703,12 @@ export function Dashboard() {
                 return (
                   <div
                     key={`${item.source}-${item.id}`}
-                    className={`p-5 rounded-xl border cursor-pointer transition-all duration-200 hover:shadow-md ${
+                    className={`relative cursor-pointer overflow-hidden rounded-2xl border p-5 pt-6 shadow-card transition-all duration-300 hover:shadow-soft motion-safe:hover:-translate-y-1 ${
                       isToday
-                        ? 'bg-destructive/5 border-destructive/35 hover:border-destructive/60'
+                        ? 'border-red-300/70 bg-gradient-to-b from-red-50/80 to-card hover:border-red-400 dark:border-red-500/35 dark:from-red-950/25 dark:to-card dark:hover:border-red-500/60'
                         : isTomorrow
-                          ? 'bg-secondary/60 border-border hover:border-primary/40'
-                          : 'bg-card border-border hover:border-primary/40'
+                          ? 'border-amber-300/70 bg-gradient-to-b from-amber-50/80 to-card hover:border-amber-400 dark:border-amber-500/35 dark:from-amber-950/25 dark:to-card dark:hover:border-amber-500/60'
+                          : 'border-border bg-card hover:border-gold/50'
                     }`}
                     onClick={() => {
                       if (item.caseId) {
@@ -679,44 +717,54 @@ export function Dashboard() {
                       }
                     }}
                   >
-                    <div className="flex items-center justify-between mb-3">
+                    <div
+                      aria-hidden
+                      className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-l ${
+                        isToday
+                          ? 'from-red-600 via-rose-400 to-red-600'
+                          : isTomorrow
+                            ? 'from-amber-500 via-gold to-amber-500'
+                            : 'from-primary via-gold to-primary'
+                      }`}
+                    />
+                    <div className="mb-3 flex items-center justify-between gap-2">
                       <Badge
-                        className={`text-xs font-medium px-3 py-1 ${
+                        className={`border-transparent px-3 py-1 text-xs font-bold shadow-soft ${
                           isToday
-                            ? 'bg-destructive text-destructive-foreground'
+                            ? 'bg-gradient-to-l from-red-600 to-rose-500 text-white'
                             : isTomorrow
-                              ? 'bg-secondary text-secondary-foreground'
-                              : 'bg-primary text-primary-foreground'
+                              ? 'bg-gradient-to-l from-amber-500 to-orange-500 text-white'
+                              : 'bg-gradient-to-l from-primary to-[#1d3357] text-white ring-1 ring-gold/40'
                         }`}
                       >
                         {formatDaysLabel(days)}
                       </Badge>
-                      <span className="text-sm font-bold tabular-nums text-muted-foreground">
+                      <span className="rounded-full bg-muted/60 px-2.5 py-1 text-[13px] font-bold tabular-nums text-muted-foreground ring-1 ring-border/60">
                         <DateDisplay value={dateStr} />
                       </span>
                     </div>
-                    <p className="text-lg font-extrabold truncate mb-1">
+                    <p className="mb-1 truncate font-display text-xl font-bold leading-snug text-foreground">
                       {caseData?.caseNumber || '—'}
                     </p>
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3 min-h-[2.5rem]">
+                    <p className="mb-3 line-clamp-2 min-h-[2.5rem] text-sm leading-relaxed text-muted-foreground">
                       {caseData?.subject || '—'}
                     </p>
                     {caseData?.caseNature && (
                       <div className="mb-2">
-                        <Badge variant="outline" className={`text-xs ${NATURE_BG_COLORS[caseData.caseNature] || ''}`}>
+                        <Badge variant="outline" className={`border-border/60 text-xs font-semibold ${NATURE_BG_COLORS[caseData.caseNature] || ''}`}>
                           {caseData.caseNature}
                         </Badge>
                       </div>
                     )}
                     {(item.reason || item.court) && (
                       <div className="flex items-center gap-1.5 text-sm mb-1">
-                        <Clock className="w-4 h-4 text-muted-foreground shrink-0" />
-                        <span className="truncate font-medium">{item.reason || item.court || '—'}</span>
+                        <Clock className="h-4 w-4 shrink-0 text-gold" />
+                        <span className="truncate font-semibold">{item.reason || item.court || '—'}</span>
                       </div>
                     )}
                     {caseData?.courtName && (
                       <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                        <Scale className="w-4 h-4 shrink-0" />
+                        <Scale className="h-4 w-4 shrink-0 text-primary/70 dark:text-gold/80" />
                         <span className="truncate">{caseData.courtName}</span>
                       </div>
                     )}
@@ -727,7 +775,7 @@ export function Dashboard() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="rounded-2xl border-dashed border-gold/35 bg-gold/[0.03] shadow-card">
           <CardContent className="p-0">
             <EmptyState
               icon={Calendar}
@@ -742,12 +790,13 @@ export function Dashboard() {
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* التأجيلات القادمة */}
-        <Card>
+        <Card className="rounded-2xl shadow-card">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Clock className="w-4 h-4 text-amber-500" />
-              التأجيلات القادمة
-            </CardTitle>
+            <SectionHeader
+              icon={Clock}
+              title="التأجيلات القادمة"
+              chipClassName="bg-amber-500/15 text-amber-600 ring-amber-500/30 dark:text-amber-400"
+            />
           </CardHeader>
           <CardContent>
             {upcomingDelays.length > 0 ? (
@@ -757,7 +806,7 @@ export function Dashboard() {
                   return (
                     <div
                       key={delay.id}
-                      className="flex items-center justify-between p-2.5 rounded-lg bg-amber-50/70 dark:bg-amber-900/20 cursor-pointer hover:bg-amber-100/80 dark:hover:bg-amber-900/30 transition-colors"
+                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-200/70 bg-gradient-to-l from-amber-50/80 to-transparent p-3 shadow-xs transition-all duration-200 hover:border-amber-300 hover:shadow-soft motion-safe:hover:-translate-y-0.5 dark:border-amber-500/20 dark:from-amber-500/10 dark:hover:border-amber-500/40"
                       onClick={() => {
                         if (delay.caseId) {
                           setSelectedCaseId(delay.caseId);
@@ -765,11 +814,14 @@ export function Dashboard() {
                         }
                       }}
                     >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/25 dark:text-amber-400">
+                        <Clock className="h-4 w-4" />
+                      </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">{caseData?.subject || '—'}</p>
+                        <p className="truncate text-sm font-semibold">{caseData?.subject || '—'}</p>
                         <p className="text-xs text-muted-foreground truncate">{delay.reason}</p>
                       </div>
-                      <Badge variant="outline" className="text-xs shrink-0 mr-2">
+                      <Badge variant="outline" className="shrink-0 border-amber-300/70 bg-amber-100/70 font-bold tabular-nums text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
                         <DateDisplay value={delay.delayDate} />
                       </Badge>
                     </div>
@@ -787,12 +839,9 @@ export function Dashboard() {
         </Card>
 
         {/* آخر القضايا */}
-        <Card>
+        <Card className="rounded-2xl shadow-card">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-primary" />
-              آخر القضايا المضافة
-            </CardTitle>
+            <SectionHeader icon={Briefcase} title="آخر القضايا المضافة" />
           </CardHeader>
           <CardContent>
             {cases.length > 0 ? (
@@ -803,7 +852,7 @@ export function Dashboard() {
                   .map((c: any) => (
                     <div
                       key={c.id}
-                      className="flex items-center justify-between p-2.5 rounded-lg border cursor-pointer hover:bg-muted/50 transition-colors"
+                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-border/80 bg-card p-3 shadow-xs transition-all duration-200 hover:border-gold/45 hover:bg-gold/[0.04] hover:shadow-soft motion-safe:hover:-translate-y-0.5"
                       onClick={() => {
                         if (c.id) {
                           setSelectedCaseId(c.id);
@@ -811,6 +860,9 @@ export function Dashboard() {
                         }
                       }}
                     >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-gold/25 dark:bg-primary/20">
+                        <Briefcase className="h-4 w-4" />
+                      </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-bold truncate">{c.caseNumber || '—'}</span>
@@ -820,8 +872,8 @@ export function Dashboard() {
                         </div>
                         <p className="text-xs text-muted-foreground truncate mt-0.5">{c.subject || '—'}</p>
                       </div>
-                      <div className="text-left mr-3 shrink-0">
-                        <p className="text-xs text-muted-foreground">{c.courtName || ''}</p>
+                      <div className="shrink-0 text-end">
+                        <p className="text-xs font-medium text-muted-foreground">{c.courtName || ''}</p>
                       </div>
                     </div>
                   ))}
@@ -845,6 +897,43 @@ export function Dashboard() {
   );
 }
 
+function SectionHeader({
+  icon: Icon,
+  title,
+  description,
+  chipClassName = 'bg-primary/10 text-primary ring-gold/25 dark:bg-primary/20',
+  children,
+}: {
+  icon: React.ElementType;
+  title: React.ReactNode;
+  description?: string;
+  chipClassName?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${chipClassName}`}>
+          <Icon className="h-5 w-5" />
+        </div>
+        <div>
+          <CardTitle className="font-display text-lg font-bold leading-snug text-foreground">
+            {title}
+          </CardTitle>
+          <span
+            aria-hidden
+            className="mt-1 block h-0.5 w-10 rounded-full bg-gradient-to-l from-gold to-gold/20"
+          />
+          {description && (
+            <CardDescription className="mt-1.5 text-xs leading-relaxed">{description}</CardDescription>
+          )}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 function EmptyState({
   icon: Icon,
   title,
@@ -859,14 +948,21 @@ function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-        <Icon className="h-6 w-6" />
+    <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-gold/40 bg-gold/[0.06] p-1.5">
+        <div className="flex h-full w-full items-center justify-center rounded-full bg-gold/10 text-primary ring-1 ring-gold/25 dark:text-gold">
+          <Icon className="h-6 w-6" />
+        </div>
       </div>
-      <p className="text-sm font-semibold text-foreground">{title}</p>
-      <p className="mt-1 text-xs text-muted-foreground max-w-xs">{description}</p>
+      <p className="font-display text-base font-bold text-foreground">{title}</p>
+      <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">{description}</p>
       {actionLabel && onAction && (
-        <Button variant="outline" size="sm" onClick={onAction} className="mt-4 rounded-xl">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onAction}
+          className="mt-5 rounded-xl transition-all hover:border-gold/50 hover:bg-gold/[0.06] motion-safe:hover:-translate-y-0.5"
+        >
           {actionLabel}
         </Button>
       )}
@@ -889,30 +985,68 @@ function StatCard({
   tone: 'primary' | 'blue' | 'emerald' | 'amber' | 'slate';
   onClick?: () => void;
 }) {
-  const toneClasses: Record<string, string> = {
-    primary: 'bg-primary/10 text-primary',
-    blue: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-    emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-    amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    slate: 'bg-slate-500/10 text-slate-600 dark:text-slate-400',
+  const tones: Record<
+    string,
+    { chip: string; accent: string; glow: string }
+  > = {
+    primary: {
+      chip: 'bg-gradient-to-br from-primary to-[#1d3357] text-white ring-gold/40',
+      accent: 'from-primary via-gold to-primary',
+      glow: 'bg-gold/15',
+    },
+    blue: {
+      chip: 'bg-gradient-to-br from-blue-500 to-blue-700 text-white ring-blue-500/30 dark:from-blue-600 dark:to-blue-800',
+      accent: 'from-blue-500 via-sky-400 to-blue-600',
+      glow: 'bg-blue-500/10',
+    },
+    emerald: {
+      chip: 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white ring-emerald-500/30 dark:from-emerald-600 dark:to-teal-800',
+      accent: 'from-emerald-500 via-emerald-300 to-teal-600',
+      glow: 'bg-emerald-500/10',
+    },
+    amber: {
+      chip: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white ring-amber-500/30 dark:from-amber-600 dark:to-orange-700',
+      accent: 'from-amber-500 via-gold to-orange-500',
+      glow: 'bg-amber-500/10',
+    },
+    slate: {
+      chip: 'bg-gradient-to-br from-slate-500 to-slate-700 text-white ring-slate-500/30 dark:from-slate-600 dark:to-slate-800',
+      accent: 'from-slate-400 via-slate-300 to-slate-500',
+      glow: 'bg-slate-500/10',
+    },
   };
+  const t = tones[tone];
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-start rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="group w-full rounded-2xl text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
     >
-      <Card className="stat-card-hover border-border shadow-xs hover:border-primary/40 h-full">
-        <CardContent className="p-5">
-          <div className="flex items-start gap-3.5">
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${toneClasses[tone]}`}>
-              <Icon className="w-6 h-6" />
+      <Card className="relative h-full overflow-hidden rounded-2xl border-border shadow-card transition-all duration-300 group-hover:border-gold/50 group-hover:shadow-soft motion-safe:group-hover:-translate-y-1">
+        <div
+          aria-hidden
+          className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-l opacity-90 ${t.accent}`}
+        />
+        <div
+          aria-hidden
+          className={`absolute -end-10 -top-10 h-28 w-28 rounded-full opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100 ${t.glow}`}
+        />
+        <CardContent className="relative p-5 pt-6">
+          <div className="flex items-start gap-4">
+            <div
+              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl shadow-soft ring-1 transition-transform duration-300 motion-safe:group-hover:scale-105 ${t.chip}`}
+            >
+              <Icon className="h-7 w-7" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-muted-foreground truncate mb-1">{title}</p>
-              <p className="text-xl font-extrabold truncate tabular-nums text-foreground leading-tight">{value}</p>
-              {subtitle && <p className="text-[11px] text-muted-foreground truncate mt-1">{subtitle}</p>}
+              <p className="mb-1 truncate text-[13px] font-semibold text-muted-foreground">{title}</p>
+              <p className="truncate font-display text-2xl font-bold leading-tight tabular-nums text-foreground sm:text-[27px]">
+                {value}
+              </p>
+              {subtitle && (
+                <p className="mt-1 truncate text-xs text-muted-foreground">{subtitle}</p>
+              )}
             </div>
           </div>
         </CardContent>
@@ -928,24 +1062,68 @@ function TaskStatBox({ label, value, icon: Icon, color, onClick }: {
   color: string;
   onClick?: () => void;
 }) {
-  const colors: Record<string, string> = {
-    red: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-    orange: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-    amber: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-    rose: 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400',
-    emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
+  const colors: Record<
+    string,
+    { chip: string; accent: string; value: string; border: string }
+  > = {
+    red: {
+      chip: 'bg-gradient-to-br from-red-500 to-rose-700 text-white ring-red-500/30 dark:from-red-600 dark:to-rose-800',
+      accent: 'from-red-500 via-rose-400 to-red-600',
+      value: 'text-red-600 dark:text-red-400',
+      border: 'group-hover:border-red-300 dark:group-hover:border-red-500/45',
+    },
+    orange: {
+      chip: 'bg-gradient-to-br from-orange-500 to-amber-600 text-white ring-orange-500/30 dark:from-orange-600 dark:to-amber-700',
+      accent: 'from-orange-500 via-amber-400 to-orange-600',
+      value: 'text-orange-600 dark:text-orange-400',
+      border: 'group-hover:border-orange-300 dark:group-hover:border-orange-500/45',
+    },
+    amber: {
+      chip: 'bg-gradient-to-br from-amber-500 to-yellow-600 text-white ring-amber-500/30 dark:from-amber-600 dark:to-yellow-700',
+      accent: 'from-amber-500 via-gold to-amber-600',
+      value: 'text-amber-600 dark:text-amber-400',
+      border: 'group-hover:border-amber-300 dark:group-hover:border-amber-500/45',
+    },
+    rose: {
+      chip: 'bg-gradient-to-br from-rose-500 to-pink-700 text-white ring-rose-500/30 dark:from-rose-600 dark:to-pink-800',
+      accent: 'from-rose-500 via-pink-400 to-rose-600',
+      value: 'text-rose-600 dark:text-rose-400',
+      border: 'group-hover:border-rose-300 dark:group-hover:border-rose-500/45',
+    },
+    emerald: {
+      chip: 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white ring-emerald-500/30 dark:from-emerald-600 dark:to-teal-800',
+      accent: 'from-emerald-500 via-emerald-300 to-teal-600',
+      value: 'text-emerald-600 dark:text-emerald-400',
+      border: 'group-hover:border-emerald-300 dark:group-hover:border-emerald-500/45',
+    },
   };
+  const c = colors[color];
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="w-full rounded-xl text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-      <Card className="stat-card-hover hover:shadow-elevated cursor-pointer">
-        <CardContent className="p-4">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="group w-full rounded-2xl text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
+    >
+      <Card
+        className={`relative h-full cursor-pointer overflow-hidden rounded-2xl shadow-card transition-all duration-300 group-hover:shadow-soft motion-safe:group-hover:-translate-y-0.5 ${c.border}`}
+      >
+        <div
+          aria-hidden
+          className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-l opacity-90 ${c.accent}`}
+        />
+        <CardContent className={`p-4 pt-5 ${value === 0 ? 'opacity-60' : ''}`}>
           <div className="flex items-center gap-3">
-            <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${colors[color]}`}>
-              <Icon className="w-5 h-5" />
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-soft ring-1 transition-transform duration-300 motion-safe:group-hover:scale-105 ${c.chip}`}
+            >
+              <Icon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[13px] text-muted-foreground truncate">{label}</p>
-              <p className="text-lg font-extrabold tabular-nums">{value.toLocaleString('en-US')}</p>
+              <p className="truncate text-[13px] font-medium text-muted-foreground">{label}</p>
+              <p className={`font-display text-2xl font-bold leading-tight tabular-nums ${c.value}`}>
+                {value.toLocaleString('en-US')}
+              </p>
             </div>
           </div>
         </CardContent>

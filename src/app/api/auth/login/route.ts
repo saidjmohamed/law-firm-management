@@ -13,9 +13,11 @@ const WINDOW_MS = 15 * 60 * 1000; // 15 دقيقة
 const attempts = new Map<string, { count: number; firstAttempt: number }>();
 
 function getClientKey(request: NextRequest): string {
+  // x-real-ip تضعه المنصة (Vercel) ولا يستطيع العميل تزويره، بينما أول قيمة
+  // في x-forwarded-for قد يرسلها العميل نفسه لتجاوز حد المحاولات
   return (
-    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
     request.headers.get('x-real-ip') ||
+    request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ||
     'unknown'
   );
 }
@@ -33,6 +35,11 @@ function isRateLimited(key: string): boolean {
 
 function recordFailedAttempt(key: string): void {
   const now = Date.now();
+  if (attempts.size > 1000) {
+    for (const [k, v] of attempts) {
+      if (now - v.firstAttempt > WINDOW_MS) attempts.delete(k);
+    }
+  }
   const record = attempts.get(key);
   if (!record || now - record.firstAttempt > WINDOW_MS) {
     attempts.set(key, { count: 1, firstAttempt: now });
@@ -59,7 +66,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { password } = body;
 
-    if (!password) {
+    if (typeof password !== 'string' || !password) {
       return NextResponse.json(
         { error: 'كلمة المرور مطلوبة' },
         { status: 400 }

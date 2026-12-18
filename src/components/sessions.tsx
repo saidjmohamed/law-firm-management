@@ -87,10 +87,10 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_BADGE_CLASSES: Record<string, string> = {
-  scheduled: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400',
+  scheduled: 'bg-primary/10 text-primary dark:bg-primary/20',
   completed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
   postponed: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  cancelled: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+  cancelled: 'bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-400',
 };
 
 const SOURCE_LABELS: Record<HearingSource, string> = {
@@ -101,10 +101,10 @@ const SOURCE_LABELS: Record<HearingSource, string> = {
 };
 
 const SOURCE_BADGE_CLASSES: Record<HearingSource, string> = {
-  session: 'bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800',
-  first_session: 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800',
+  session: 'bg-primary/10 text-primary border-primary/20 dark:bg-primary/20',
+  first_session: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800',
   delay: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
-  deliberation: 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800',
+  deliberation: 'bg-gold/10 text-primary border-gold/40 dark:bg-gold/15',
 };
 
 export function Sessions() {
@@ -332,31 +332,31 @@ export function Sessions() {
       {/* شريط الأدوات */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
         <div className="flex items-center gap-2 flex-wrap">
-          <Button onClick={openAddForm} className="bg-teal-600 hover:bg-teal-700 shrink-0 h-10">
-            <Plus className="w-4 h-4 ml-1" />
+          <Button onClick={openAddForm} className="shadow-soft shrink-0 h-10">
+            <Plus className="w-4 h-4 me-1" />
             إضافة جلسة
           </Button>
           <Button
             variant={showAll ? 'default' : 'outline'}
             size="sm"
             onClick={() => setShowAll(!showAll)}
-            className="h-10"
+            className="h-10 rounded-full px-3.5 shadow-soft"
           >
-            <Filter className="w-3 h-3 ml-1" />
+            <Filter className="w-3 h-3 me-1" />
             {showAll ? 'القادمة فقط' : 'عرض الكل'}
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={handleExportCsv}
-            className="h-10"
+            className="h-10 rounded-full px-3.5 shadow-soft"
           >
-            <Download className="w-3.5 h-3.5 ml-1" />
+            <Download className="w-3.5 h-3.5 me-1" />
             تصدير CSV
           </Button>
         </div>
         <div className="flex-1" />
-        <div className="text-sm text-muted-foreground">
+        <div className="rounded-full bg-gold/10 px-3 py-1 text-sm font-medium tabular-nums text-primary">
           {showAll
             ? `${displaySessions.length.toLocaleString('en-US')} موعد قضائي`
             : `${upcomingSessions.length.toLocaleString('en-US')} موعد قادم`}
@@ -376,7 +376,7 @@ export function Sessions() {
             key={tab.id}
             variant={sourceFilter === tab.id ? 'default' : 'outline'}
             size="sm"
-            className="h-8 text-xs"
+            className="h-8 rounded-full px-3.5 text-xs shadow-soft"
             onClick={() => setSourceFilter(tab.id)}
           >
             {tab.label}
@@ -386,11 +386,11 @@ export function Sessions() {
 
       {/* تنبيه جلسات اليوم */}
       {todaySessions.length > 0 && !showAll && (
-        <Card className="border-teal-300 dark:border-teal-700 bg-teal-50/50 dark:bg-teal-900/20">
+        <Card className="border-gold/50 bg-gold/10 shadow-card dark:bg-gold/5">
           <CardContent className="p-3">
             <div className="flex items-center gap-2 mb-2">
-              <Calendar className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span className="text-sm font-bold text-teal-700 dark:text-teal-300">
+              <Calendar className="h-8 w-8 shrink-0 rounded-lg bg-primary p-1.5 text-gold" />
+              <span className="font-display text-base font-bold tabular-nums text-primary">
                 مواعيد اليوم ({todaySessions.length.toLocaleString('en-US')})
               </span>
             </div>
@@ -401,7 +401,7 @@ export function Sessions() {
                   role="button"
                   tabIndex={item.caseId ? 0 : -1}
                   aria-label={`فتح القضية المرتبطة بالموعد ${item.caseNumber || ''}`}
-                  className="flex items-center justify-between rounded-lg bg-white p-3 text-right transition-shadow hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-background"
+                  className="flex items-center justify-between rounded-xl border border-border/60 bg-card p-3 text-start transition-all duration-200 hover:border-gold/50 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   onClick={() => {
                     if (item.caseId) {
                       setSelectedCaseId(item.caseId);
@@ -418,18 +418,18 @@ export function Sessions() {
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-medium">{item.caseNumber || '—'}</span>
-                      <Badge variant="outline" className={`text-[10px] ${SOURCE_BADGE_CLASSES[item.source]}`}>
+                      <span className="text-sm font-bold tabular-nums">{item.caseNumber || '—'}</span>
+                      <Badge variant="outline" className={`rounded-full text-[10px] ${SOURCE_BADGE_CLASSES[item.source]}`}>
                         {SOURCE_LABELS[item.source]}
                       </Badge>
                     </div>
                     <div className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5 flex-wrap">
                       {item.court && <span>{item.court}</span>}
                       {item.chamber && <span>• {item.chamber}</span>}
-                      {item.time && <span>• {item.time}</span>}
+                      {item.time && <span className="tabular-nums">• {item.time}</span>}
                     </div>
                   </div>
-                  <Badge className={`${STATUS_BADGE_CLASSES[item.status || 'scheduled'] || ''} text-xs`}>
+                  <Badge className={`rounded-full ${STATUS_BADGE_CLASSES[item.status || 'scheduled'] || ''} text-xs`}>
                     {STATUS_LABELS[item.status || 'scheduled']}
                   </Badge>
                 </div>
@@ -447,9 +447,9 @@ export function Sessions() {
           const isPast = date !== 'بدون تاريخ' && date < todayStr;
           return (
             <div key={date}>
-              <h3 className={`text-sm font-semibold mb-2 flex items-center gap-2 ${isToday ? 'text-teal-700 dark:text-teal-400' : isPast ? 'text-muted-foreground' : 'text-foreground'}`}>
+              <h3 className={`mb-2 flex items-center gap-2 font-display text-base font-bold tabular-nums ${isToday ? 'text-primary' : isPast ? 'text-muted-foreground' : 'text-foreground'}`}>
                 <span>{isToday ? 'اليوم' : sessionDate ? <DateDisplay value={sessionDate} /> : 'بدون تاريخ'}</span>
-                <Badge variant="outline" className="text-[10px]">{dateHearings.length.toLocaleString('en-US')}</Badge>
+                <Badge variant="outline" className="border-gold/40 bg-gold/10 text-[10px] tabular-nums text-primary rounded-full">{dateHearings.length.toLocaleString('en-US')}</Badge>
               </h3>
               <div className="space-y-2">
                 {dateHearings.map((item) => {
@@ -471,7 +471,7 @@ export function Sessions() {
                   return (
                     <Card
                       key={item.uid}
-                      className={`hover:shadow-sm transition-shadow ${isToday ? 'border-teal-200 dark:border-teal-800' : ''} ${item.caseId ? 'cursor-pointer' : ''}`}
+                      className={`transition-all duration-200 hover:shadow-card motion-safe:hover:-translate-y-0.5 hover:border-gold/40 ${isToday ? 'border-gold/60 bg-gold/5' : ''} ${item.caseId ? 'cursor-pointer' : ''}`}
                       onClick={() => {
                         if (item.caseId) {
                           setSelectedCaseId(item.caseId);
@@ -483,12 +483,12 @@ export function Sessions() {
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-sm font-bold">{item.caseNumber || '—'}</span>
-                              <Badge variant="outline" className={`text-[11px] ${SOURCE_BADGE_CLASSES[item.source]}`}>
+                              <span className="text-sm font-bold tabular-nums">{item.caseNumber || '—'}</span>
+                              <Badge variant="outline" className={`rounded-full text-[11px] ${SOURCE_BADGE_CLASSES[item.source]}`}>
                                 {SOURCE_LABELS[item.source]}
                               </Badge>
                               {item.source === 'session' && (
-                                <Badge className={`${STATUS_BADGE_CLASSES[item.status || 'scheduled'] || ''} text-xs`}>
+                                <Badge className={`rounded-full ${STATUS_BADGE_CLASSES[item.status || 'scheduled'] || ''} text-xs`}>
                                   {STATUS_LABELS[item.status || 'scheduled']}
                                 </Badge>
                               )}
@@ -501,7 +501,7 @@ export function Sessions() {
                             <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground flex-wrap">
                               {item.court && <span>{item.court}</span>}
                               {item.chamber && <span>• {item.chamber}</span>}
-                              {item.time && <span>• {item.time}</span>}
+                              {item.time && <span className="tabular-nums">• {item.time}</span>}
                               {item.roomNumber && <span>• قاعة {item.roomNumber}</span>}
                             </div>
                             {item.notes && (
@@ -522,7 +522,7 @@ export function Sessions() {
                                 asChild
                               >
                                 <a href={gcalUrl} target="_blank" rel="noopener noreferrer" title="إضافة إلى تقويم قوقل">
-                                  <CalendarPlus className="w-3.5 h-3.5 text-teal-600" />
+                                  <CalendarPlus className="w-3.5 h-3.5 text-gold" />
                                   <span className="hidden sm:inline">تقويم قوقل</span>
                                 </a>
                               </Button>
@@ -575,7 +575,7 @@ export function Sessions() {
         {displaySessions.length === 0 && (
           <Card>
             <CardContent className="p-8 text-center">
-              <Calendar className="w-12 h-12 mx-auto text-muted-foreground/30 mb-3" />
+              <Calendar className="mx-auto mb-3 h-14 w-14 rounded-full bg-gold/10 p-3.5 text-gold" />
               <p className="text-muted-foreground">
                 {showAll ? 'لا توجد مواعيد قضائية مسجلة' : 'لا توجد مواعيد قادمة'}
               </p>
@@ -593,14 +593,15 @@ export function Sessions() {
       <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) resetForm(); }}>
         <DialogContent className="max-w-lg" dir="rtl">
           <DialogHeader>
-            <DialogTitle>{editingSession ? 'تعديل الجلسة' : 'إضافة جلسة جديدة'}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />{editingSession ? 'تعديل الجلسة' : 'إضافة جلسة جديدة'}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">تاريخ الجلسة</Label>
+                <Label className="text-xs font-semibold">تاريخ الجلسة</Label>
                 <Input
+                  className="rounded-xl"
                   type="date"
                   dir="ltr"
                   value={toDateInputValue(formData.date as any)}
@@ -608,8 +609,9 @@ export function Sessions() {
                 />
               </div>
               <div>
-                <Label className="text-xs">الوقت</Label>
+                <Label className="text-xs font-semibold">الوقت</Label>
                 <Input
+                  className="rounded-xl"
                   type="time"
                   value={formData.time || ''}
                   onChange={(e) => setFormData({ ...formData, time: e.target.value })}
@@ -617,8 +619,9 @@ export function Sessions() {
               </div>
             </div>
             <div>
-              <Label className="text-xs">رقم القضية</Label>
+              <Label className="text-xs font-semibold">رقم القضية</Label>
               <Input
+                className="rounded-xl"
                 value={formData.caseNumber || ''}
                 onChange={(e) => setFormData({ ...formData, caseNumber: e.target.value })}
                 placeholder="رقم القضية"
@@ -626,7 +629,7 @@ export function Sessions() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">المحكمة</Label>
+                <Label className="text-xs font-semibold">المحكمة</Label>
                 <SelectWithCustom
                   field="sessionCourt"
                   value={formData.court || ''}
@@ -638,7 +641,7 @@ export function Sessions() {
                 />
               </div>
               <div>
-                <Label className="text-xs">الغرفة</Label>
+                <Label className="text-xs font-semibold">الغرفة</Label>
                 <SelectWithCustom
                   field="sessionChamber"
                   value={formData.chamber || ''}
@@ -672,15 +675,16 @@ export function Sessions() {
               </div>
             </div>
             <div>
-              <Label className="text-xs">رقم القاعة</Label>
+              <Label className="text-xs font-semibold">رقم القاعة</Label>
               <Input
+                className="rounded-xl"
                 value={formData.roomNumber || ''}
                 onChange={(e) => setFormData({ ...formData, roomNumber: e.target.value })}
                 placeholder="رقم القاعة"
               />
             </div>
             <div>
-              <Label className="text-xs">الحالة</Label>
+              <Label className="text-xs font-semibold">الحالة</Label>
               <SelectWithCustom
                 field="sessionStatus"
                 value={formData.status || 'scheduled'}
@@ -690,16 +694,18 @@ export function Sessions() {
               />
             </div>
             <div>
-              <Label className="text-xs">النتيجة</Label>
+              <Label className="text-xs font-semibold">النتيجة</Label>
               <Input
+                className="rounded-xl"
                 value={formData.result || ''}
                 onChange={(e) => setFormData({ ...formData, result: e.target.value })}
                 placeholder="نتيجة الجلسة"
               />
             </div>
             <div>
-              <Label className="text-xs">ملاحظات</Label>
+              <Label className="text-xs font-semibold">ملاحظات</Label>
               <Textarea
+                className="rounded-xl"
                 value={formData.notes || ''}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 placeholder="ملاحظات"
@@ -710,7 +716,7 @@ export function Sessions() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>إلغاء</Button>
-            <Button onClick={saveSession} className="bg-teal-600 hover:bg-teal-700">حفظ</Button>
+            <Button onClick={saveSession} className="shadow-soft">حفظ</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

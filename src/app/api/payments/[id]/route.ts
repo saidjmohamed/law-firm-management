@@ -50,7 +50,12 @@ export async function PUT(
     // جلب بيانات الدفعة قبل التحديث لإعادة حساب paidAmount
   
     // تنظيف البيانات - فقط الحقول المسموح بتحديثها
-    const { id: _id, createdAt: _ca, updatedAt: _ua, case: _case, ...updateData } = body;
+    const ALLOWED = ['caseId','caseNumber','amount','type','category','date','notes'];
+    const updateData: Record<string, any> = {};
+    for (const f of ALLOWED) if (body[f] !== undefined) updateData[f] = body[f];
+    if (updateData.type !== undefined && !['income','expense'].includes(updateData.type)) {
+      return NextResponse.json({ error: 'Invalid payment type' }, { status: 400 });
+    }
     if (updateData.amount !== undefined && updateData.amount !== null) {
       updateData.amount = parseInt(String(updateData.amount));
       if (isNaN(updateData.amount) || updateData.amount <= 0) {
@@ -61,7 +66,14 @@ export async function PUT(
       updateData.date = toDateOrNull(updateData.date);
     }
     if (updateData.caseId !== undefined) {
-      updateData.caseId = updateData.caseId === '' ? null : updateData.caseId;
+      if (updateData.caseId === '' || updateData.caseId === null) {
+        updateData.caseId = null;
+      } else {
+        updateData.caseId = parseInt(String(updateData.caseId), 10);
+        if (Number.isNaN(updateData.caseId)) {
+          return NextResponse.json({ error: 'Invalid caseId' }, { status: 400 });
+        }
+      }
     }
     const payment = await prisma.$transaction(async (tx) => {
       const oldPayment = await tx.payment.findUnique({

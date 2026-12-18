@@ -49,47 +49,51 @@ export function SettingsManager() {
     <div className="space-y-6">
       {/* معلومات المحامي */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <User className="w-4 h-4 text-teal-500" />
+        <CardHeader className="border-b border-gold/20 pb-3">
+          <CardTitle className="flex items-center gap-2 font-display text-lg font-bold">
+            <User className="h-9 w-9 shrink-0 rounded-xl bg-primary p-2 text-gold" />
             معلومات المحامي
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div>
-            <Label className="text-xs">الاسم واللقب</Label>
+            <Label className="text-xs font-semibold">الاسم واللقب</Label>
             <Input
+              className="rounded-xl"
               value={lawyerName}
               onChange={(e) => setLocalEdits((prev) => ({ ...prev, lawyerName: e.target.value }))}
               placeholder="الاسم واللقب"
             />
           </div>
           <div>
-            <Label className="text-xs">الصفة</Label>
+            <Label className="text-xs font-semibold">الصفة</Label>
             <Input
+              className="rounded-xl"
               value={lawyerTitle}
               onChange={(e) => setLocalEdits((prev) => ({ ...prev, lawyerTitle: e.target.value }))}
               placeholder="محام لدى المجلس"
             />
           </div>
           <div>
-            <Label className="text-xs">العنوان</Label>
+            <Label className="text-xs font-semibold">العنوان</Label>
             <Input
+              className="rounded-xl"
               value={lawyerAddress}
               onChange={(e) => setLocalEdits((prev) => ({ ...prev, lawyerAddress: e.target.value }))}
               placeholder="عنوان المكتب"
             />
           </div>
           <div>
-            <Label className="text-xs">الهاتف</Label>
+            <Label className="text-xs font-semibold">الهاتف</Label>
             <Input
+              className="rounded-xl"
               value={lawyerPhone}
               onChange={(e) => setLocalEdits((prev) => ({ ...prev, lawyerPhone: e.target.value }))}
               placeholder="رقم الهاتف"
             />
           </div>
-          <Button onClick={saveSettings} disabled={isSaving} className="bg-primary text-primary-foreground hover:bg-primary/90">
-            <Save className="w-4 h-4 ml-2" />
+          <Button onClick={saveSettings} disabled={isSaving} className="shadow-soft">
+            <Save className="w-4 h-4 me-2" />
             حفظ الإعدادات
           </Button>
         </CardContent>
@@ -97,9 +101,9 @@ export function SettingsManager() {
 
       {/* فحص التكرارات */}
       <Card className="border-amber-200 dark:border-amber-800">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Shield className="w-4 h-4 text-amber-500" />
+        <CardHeader className="border-b border-gold/20 pb-3">
+          <CardTitle className="flex items-center gap-2 font-display text-lg font-bold">
+            <Shield className="h-9 w-9 shrink-0 rounded-xl bg-amber-100 p-2 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400" />
             فحص التكرارات
           </CardTitle>
         </CardHeader>
@@ -113,8 +117,8 @@ export function SettingsManager() {
 
       {/* حول التطبيق */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">حول التطبيق</CardTitle>
+        <CardHeader className="border-b border-gold/20 pb-3">
+          <CardTitle className="flex items-center gap-2 font-display text-lg font-bold"><span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-gold" />حول التطبيق</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-2 text-sm text-muted-foreground">

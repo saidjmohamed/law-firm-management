@@ -28,10 +28,18 @@ export async function POST(request: NextRequest) {
     const { caseId, caseNumber, date, time, court, chamber, roomNumber, notes, status, result } = body;
 
     const sessionDate = toDateOrNull(date);
+    // تاريخ مُرسل لكنه غير صالح يُرفض (التاريخ الفارغ مسموح لتوافق استيراد النسخ القديمة)
+    if (date && !sessionDate) {
+      return NextResponse.json({ error: 'يرجى تحديد تاريخ صحيح للجلسة' }, { status: 400 });
+    }
+    const numericCaseId = caseId === undefined || caseId === null || caseId === '' ? null : parseInt(String(caseId), 10);
+    if (numericCaseId !== null && Number.isNaN(numericCaseId)) {
+      return NextResponse.json({ error: 'Invalid caseId' }, { status: 400 });
+    }
 
     const session = await prisma.session.create({
       data: {
-        caseId: caseId ?? null,
+        caseId: numericCaseId,
         caseNumber: caseNumber ?? '',
         date: sessionDate,
         time: time ?? '',
@@ -51,8 +59,8 @@ export async function POST(request: NextRequest) {
     // ========================================================================
     if (sessionDate && body.skipAutoTask !== true) {
       try {
-        const relatedCase = caseId
-          ? await prisma.case.findUnique({ where: { id: caseId }, select: { caseNumber: true, subject: true } })
+        const relatedCase = numericCaseId
+          ? await prisma.case.findUnique({ where: { id: numericCaseId }, select: { caseNumber: true, subject: true } })
           : null;
 
         await prisma.task.create({
@@ -66,7 +74,7 @@ export async function POST(request: NextRequest) {
             reminderOffsets: JSON.stringify([7, 1, 0]),
             sourceType: 'session',
             sourceId: session.id,
-            relatedCaseId: caseId ?? null,
+            relatedCaseId: numericCaseId,
             notes: notes || null,
           },
         });

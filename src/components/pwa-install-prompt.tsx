@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Download, X } from "lucide-react";
 
 type InstallPromptEvent = Event & {
@@ -8,22 +8,44 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
+const emptySubscribe = () => () => {};
+
 export function PwaInstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
   const [showHelp, setShowHelp] = useState(false);
-  const [installed, setInstalled] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const [isIos, setIsIos] = useState(false);
+  const [installedOverride, setInstalledOverride] = useState(false);
+  const [dismissedOverride, setDismissedOverride] = useState(false);
+  // قيم المتصفح تُقرأ عبر useSyncExternalStore لتفادي setState داخل effect
+  // وعدم تطابق الترطيب (hydration) مع الخادم
+  const isIos = useSyncExternalStore(
+    emptySubscribe,
+    () => /iphone|ipad|ipod/i.test(window.navigator.userAgent),
+    () => false
+  );
+  const dismissedStored = useSyncExternalStore(
+    emptySubscribe,
+    () => {
+      try {
+        return window.sessionStorage.getItem("pwa-prompt-dismissed") === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => false
+  );
+  const installedStored = useSyncExternalStore(
+    emptySubscribe,
+    () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone),
+    () => false
+  );
+  const installed = installedStored || installedOverride;
+  const dismissed = dismissedStored || dismissedOverride;
+  const setInstalled = setInstalledOverride;
+  const setDismissed = setDismissedOverride;
 
   useEffect(() => {
-    setIsIos(/iphone|ipad|ipod/i.test(window.navigator.userAgent));
-    if (window.sessionStorage.getItem("pwa-prompt-dismissed") === "1") {
-      setDismissed(true);
-    }
-    if (window.matchMedia("(display-mode: standalone)").matches ||
-        (window.navigator as Navigator & { standalone?: boolean }).standalone) {
-      setInstalled(true);
-    }
 
     const handleBeforeInstall = (event: Event) => {
       event.preventDefault();

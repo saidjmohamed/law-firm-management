@@ -25,7 +25,11 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { caseId, caseData, archiveDate, reason } = body;
+    const { caseId: rawCaseId, caseData, archiveDate, reason } = body;
+    const caseId = parseInt(String(rawCaseId), 10);
+    if (Number.isNaN(caseId)) {
+      return NextResponse.json({ error: 'Invalid caseId' }, { status: 400 });
+    }
 
     const archive = await prisma.archive.create({
       data: {

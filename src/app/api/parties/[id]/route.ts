@@ -39,8 +39,10 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
 
-    // تنظيف البيانات - تحويل الأرقام
-    const updateData: any = { ...body };
+    // تنظيف البيانات - الحقول المسموح بها فقط + تحويل الأرقام
+    const ALLOWED = ['caseId','role','side','name','phone','lawyerName','lawyerPhone','lawyerId','totalFees','paidAmount','phone2','address','wilaya','nationalId','contactNotes'];
+    const updateData: any = {};
+    for (const f of ALLOWED) if (body[f] !== undefined) updateData[f] = body[f];
     if (updateData.totalFees !== undefined) updateData.totalFees = parseInt(String(updateData.totalFees)) || 0;
     if (updateData.paidAmount !== undefined) updateData.paidAmount = parseInt(String(updateData.paidAmount)) || 0;
     if (updateData.caseId !== undefined) updateData.caseId = parseInt(String(updateData.caseId));
