@@ -55,7 +55,7 @@ export function DelaysManager() {
   const [showForm, setShowForm] = useState(false);
   const [editingDelay, setEditingDelay] = useState<Delay | null>(null);
   const [formData, setFormData] = useState<Partial<Delay>>({});
-  const [filterMode, setFilterMode] = useState<DelayFilterMode>('all');
+  const [filterMode, setFilterMode] = useState<DelayFilterMode>('upcoming');
 
   const { delays } = useDelays();
   const { cases } = useCases();
@@ -98,11 +98,16 @@ export function DelaysManager() {
     return filtered.sort((a, b) => {
       const aValid = isValidDate(a.delayDate);
       const bValid = isValidDate(b.delayDate);
-      if (!aValid && bValid) return -1;
-      if (aValid && !bValid) return 1;
+      if (!aValid && bValid) return 1;
+      if (aValid && !bValid) return -1;
       const da = a.delayDate ? new Date(a.delayDate as any).getTime() : 0;
       const db = b.delayDate ? new Date(b.delayDate as any).getTime() : 0;
-      return db - da;
+      const aUpcoming = da >= startOfToday.getTime();
+      const bUpcoming = db >= startOfToday.getTime();
+      // القادمة أولًا مرتبة بالأقرب، ثم الماضية من الأحدث
+      if (aUpcoming && !bUpcoming) return -1;
+      if (!aUpcoming && bUpcoming) return 1;
+      return aUpcoming ? da - db : db - da;
     });
   }, [delays, filterMode, startOfToday]);
 

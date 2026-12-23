@@ -251,7 +251,7 @@ function CasesSkeleton() {
   );
 }
 
-export function Cases() {
+export function Cases({ preset }: { preset?: 'complaints' }) {
   const { selectedCaseId, setSelectedCaseId } = useAppStore();
   const [view, setView] = useState<'list' | 'detail' | 'form'>('list');
   const [editingCase, setEditingCase] = useState<CaseType | null>(null);
@@ -268,7 +268,7 @@ export function Cases() {
   // فلاتر
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
-  const [filterNature, setFilterNature] = useState<string>('all');
+  const [filterNature, setFilterNature] = useState<string>(preset === 'complaints' ? 'شكوى' : 'all');
   const [filterStage, setFilterStage] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'active' | 'archived' | 'pending'>('active');
 
@@ -439,6 +439,21 @@ export function Cases() {
       return matchTab && matchSearch && matchNature && matchStage;
     });
   }, [cases, allParties, searchTerm, activeTab, filterNature, filterStage]);
+
+  // أقرب تأجيل قادم لكل قضية (للبطاقة والترتيب)
+  const nextDelayByCase = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const map = new Map<number, any>();
+    (allDelays || []).forEach((d: any) => {
+      if (!d.caseId || !d.delayDate) return;
+      const date = new Date(d.delayDate);
+      if (Number.isNaN(date.getTime()) || date < today) return;
+      const current = map.get(d.caseId);
+      if (!current || date.getTime() < new Date(current.delayDate).getTime()) map.set(d.caseId, d);
+    });
+    return map;
+  }, [allDelays]);
 
   // عدد القضايا لكل حالة (للفلاتر)
   const statusCounts = useMemo(() => {
@@ -1473,8 +1488,18 @@ export function Cases() {
       {/* قائمة القضايا */}
       <div className="space-y-2">
         {filteredCases.length > 0 ? (
-          filteredCases
-            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          [...filteredCases]
+            .sort((a, b) => {
+              // الجارية مرتبة بأقرب تأجيل قادم، ومن لا تأجيل له في الأخير
+              if (activeTab === 'active') {
+                const da = a.id ? nextDelayByCase.get(a.id) : undefined;
+                const db = b.id ? nextDelayByCase.get(b.id) : undefined;
+                if (da && !db) return -1;
+                if (!da && db) return 1;
+                if (da && db) return new Date(da.delayDate).getTime() - new Date(db.delayDate).getTime();
+              }
+              return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+            })
             .map((c, index) => {
               const casePartiesForCard = c.parties || allParties?.filter((p: any) => p.caseId === c.id) || [];
               const caseDelaysForCard = c.delays || allDelays?.filter((d: any) => d.caseId === c.id) || [];
@@ -1538,6 +1563,20 @@ export function Cases() {
                         </span>
                       )}
                     </div>
+
+                    {c.status === 'جارية' && (() => {
+                      const nextDelay = c.id ? nextDelayByCase.get(c.id) : undefined;
+                      return nextDelay ? (
+                        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3 py-2 text-base font-extrabold tabular-nums text-amber-800 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-300 sm:text-lg">
+                          التأجيل القادم: <DateDisplay value={nextDelay.delayDate} />
+                          {courtHierarchy.length ? <span>— {courtHierarchy.join(' / ')}</span> : null}
+                        </div>
+                      ) : (
+                        <div className="rounded-xl border border-dashed border-border px-3 py-2 text-sm font-bold text-muted-foreground">
+                          التأجيل القادم: لا تأجيل مسجل
+                        </div>
+                      );
+                    })()}
 
                     {c.subject?.trim() && (
                       <p className="line-clamp-2 text-sm font-semibold leading-relaxed text-foreground/85">

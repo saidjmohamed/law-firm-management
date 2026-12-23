@@ -22,6 +22,8 @@ import {
   FileText,
   Shield,
   CalendarDays,
+  Gavel,
+  FileWarning,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -44,10 +46,12 @@ const navGroups: NavGroup[] = [
     title: 'العمل القانوني',
     items: [
       { id: 'dashboard', label: 'لوحة التحكم', icon: LayoutDashboard },
+      { id: 'sessions-delays', label: 'الجلسات والتأجيلات', icon: Gavel },
       { id: 'cases', label: 'القضايا', icon: Briefcase },
+      { id: 'complaints', label: 'الشكاوى السارية', icon: FileWarning },
       { id: 'represented-parties', label: 'الأطراف الذين نمثلهم', icon: Users },
       { id: 'tasks', label: 'المهام', icon: ListChecks },
-      { id: 'calendar', label: 'التقويم والجلسات', icon: Calendar },
+      { id: 'calendar', label: 'التقويم العام', icon: Calendar },
     ],
   },
   {
@@ -98,7 +102,7 @@ export function AppShell({ children }: AppShellProps) {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   }).format(new Date());
   const bottomNavItems = allNavItems.filter((item) =>
-    ['dashboard', 'cases', 'calendar', 'tasks'].includes(item.id)
+    ['dashboard', 'sessions-delays', 'cases', 'complaints'].includes(item.id)
   );
 
   const sidebarContent = (
@@ -259,7 +263,7 @@ export function AppShell({ children }: AppShellProps) {
                   <span className="absolute inset-x-6 top-0 h-[3px] rounded-full bg-sidebar-primary" aria-hidden="true" />
                 )}
                 <Icon className={cn('h-5 w-5', isActive && 'text-sidebar-primary')} strokeWidth={1.8} />
-                <span className="max-w-full truncate">{item.label.replace('التقويم والجلسات', 'الجلسات')}</span>
+                <span className="max-w-full truncate">{item.label.replace('الجلسات والتأجيلات', 'الجلسات').replace('الشكاوى السارية', 'الشكاوى')}</span>
               </button>
             );
           })}

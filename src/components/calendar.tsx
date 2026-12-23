@@ -330,9 +330,9 @@ function CalendarMonthView() {
   );
 }
 
-export function CalendarView() {
+export function CalendarView({ initialTab = 'calendar' }: { initialTab?: 'calendar' | 'sessions' | 'deadlines' }) {
   return (
-    <Tabs defaultValue="calendar" dir="rtl" className="space-y-4">
+    <Tabs key={initialTab} defaultValue={initialTab} dir="rtl" className="space-y-4">
       <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl bg-muted/60 p-1 text-xs shadow-soft sm:text-sm">
         <TabsTrigger value="calendar" className="rounded-lg py-2">التقويم العام</TabsTrigger>
         <TabsTrigger value="sessions" className="rounded-lg py-2">الجلسات</TabsTrigger>

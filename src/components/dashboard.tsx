@@ -195,17 +195,19 @@ export function Dashboard() {
           const dd = new Date(c.delibDate);
           if (!isNaN(dd.getTime())) allDates.push({ date: dd, source: 'delib', label: 'مداولة', sourceData: c });
         }
-        if (allDates.length === 0) return;
-        const latest = allDates.sort((a, b) => b.date.getTime() - a.date.getTime())[0];
-        if (latest.date >= todayStart && latest.date <= nextWeekDate) {
+        // الأقرب القادم لا الأحدث: تأجيل قريب لا يختفي خلف تاريخ أبعد
+        const nearest = allDates
+          .filter((d) => d.date >= todayStart)
+          .sort((a, b) => a.date.getTime() - b.date.getTime())[0];
+        if (nearest && nearest.date <= nextWeekDate) {
           result.push({
-            id: latest.sourceData.id,
+            id: nearest.sourceData.id,
             caseId: c.id,
             caseData: c,
-            delayDate: latest.date,
-            date: latest.date,
-            reason: latest.label,
-            source: latest.source,
+            delayDate: nearest.date,
+            date: nearest.date,
+            reason: nearest.label,
+            source: nearest.source,
           });
         }
       });
@@ -319,11 +321,11 @@ export function Dashboard() {
             </Button>
             <Button
               variant="outline"
-              onClick={() => setActiveSection('calendar')}
+              onClick={() => setActiveSection('sessions-delays')}
               className="gap-2 rounded-xl border-white/25 bg-white/10 text-white backdrop-blur transition-all hover:border-gold/50 hover:bg-white/20 hover:text-white motion-safe:hover:-translate-y-0.5 dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
             >
               <Calendar className="h-4 w-4" />
-              <span>التقويم والجلسات</span>
+              <span>الجلسات والتأجيلات</span>
             </Button>
             <Button
               variant="outline"
@@ -336,6 +338,88 @@ export function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* اليوم وغدوة أولًا: أهم معلومة صباحًا قبل الأرقام والمالية */}
+      {(() => {
+        const todayItems = allUpcoming.filter((item: any) => daysUntil(item.delayDate) === 0);
+        const tomorrowItems = allUpcoming.filter((item: any) => daysUntil(item.delayDate) === 1);
+        const weekItems = allUpcoming.filter((item: any) => daysUntil(item.delayDate) > 1);
+        const tasbiqat = tomorrowItems.filter((item: any) => item.caseData?.caseNature === 'جنحة');
+        const renderItems = (items: any[], empty: string) =>
+          items.length ? (
+            <div className="space-y-2">
+              {items.map((item: any) => (
+                <button
+                  key={`${item.source}-${item.id}-${item.caseId}`}
+                  type="button"
+                  onClick={() => { setSelectedCaseId(item.caseId); setActiveSection('cases'); }}
+                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3 text-start shadow-xs transition-all hover:border-gold/50 hover:shadow-soft motion-safe:hover:-translate-y-0.5"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-bold">
+                      {item.caseData?.caseNumber || 'بدون رقم'} — {item.reason}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {[item.caseData?.councilName, item.caseData?.courtName, item.caseData?.chamber].filter(Boolean).join(' / ') || 'جهة غير محددة'}
+                      {item.caseData?.subject ? ` • ${item.caseData.subject}` : ''}
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-gold/10 px-2.5 py-1 text-[13px] font-bold tabular-nums text-foreground ring-1 ring-gold/30">
+                    {formatDaysLabel(daysUntil(item.delayDate))} • <DateDisplay value={item.delayDate} />
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-xl border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">{empty}</p>
+          );
+        return (
+          <div className="space-y-4">
+            {tasbiqat.length > 0 && (
+              <div role="alert" className="flex items-start gap-3 rounded-2xl border border-red-300/80 bg-red-50 p-4 shadow-card dark:border-red-500/35 dark:bg-red-950/25">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+                <div className="text-sm leading-relaxed">
+                  <p className="font-extrabold text-red-800 dark:text-red-300">تنبيه التسبيقات: غدًا جلسة جنح</p>
+                  <p className="text-red-700 dark:text-red-400">
+                    اتصل بالنقابة أو مندوبها اليوم قبل 12:00 لإدراج{' '}
+                    {tasbiqat.map((item: any) => item.caseData?.caseNumber || 'الملف').join('، ')}{' '}
+                    في قائمة التسبيقات.
+                  </p>
+                </div>
+              </div>
+            )}
+            <Card className="relative overflow-hidden rounded-2xl border-gold/25 shadow-card">
+              <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-primary via-gold to-primary" />
+              <CardHeader className="pb-3 pt-6">
+                <SectionHeader
+                  icon={Calendar}
+                  title="اليوم وغدوة"
+                  description="الجلسات والتأجيلات الأقرب، مرتبة بالتاريخ"
+                  chipClassName="bg-gradient-to-br from-primary to-[#1d3357] text-white ring-gold/40 shadow-soft"
+                >
+                  <Button variant="outline" size="sm" onClick={() => setActiveSection('sessions-delays')}>
+                    كل الجلسات والتأجيلات
+                  </Button>
+                </SectionHeader>
+              </CardHeader>
+              <CardContent className="grid gap-4 md:grid-cols-3">
+                <div>
+                  <h3 className="mb-2 text-sm font-extrabold">اليوم</h3>
+                  {renderItems(todayItems, 'لا جلسات ولا تأجيلات اليوم')}
+                </div>
+                <div>
+                  <h3 className="mb-2 text-sm font-extrabold">غدوة</h3>
+                  {renderItems(tomorrowItems, 'لا جلسات ولا تأجيلات غدًا')}
+                </div>
+                <div>
+                  <h3 className="mb-2 text-sm font-extrabold">باقي الأسبوع</h3>
+                  {renderItems(weekItems, 'لا مواعيد أخرى هذا الأسبوع')}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+      })()}
 
       {/* بطاقات المؤشرات الرئيسية */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

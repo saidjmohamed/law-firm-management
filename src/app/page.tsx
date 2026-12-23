@@ -114,7 +114,11 @@ function AppContent() {
       case 'dashboard':
         return <Dashboard />;
       case 'cases':
-        return <Cases />;
+        return <Cases key="cases" />;
+      case 'complaints':
+        return <Cases key="complaints" preset="complaints" />;
+      case 'sessions-delays':
+        return <CalendarView key="sessions-delays" initialTab="deadlines" />;
       case 'represented-parties':
         return <RepresentedParties />;
       case 'sessions':
