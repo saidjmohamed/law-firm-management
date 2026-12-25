@@ -62,15 +62,15 @@ export default function LoginPage() {
             متابعة شاملة للملفات القضائية، المواعيد والمهام الذكية، الأتعاب والمدفوعات، والجهات القضائية الجزائرية بواجهة سريعة وآمنة.
           </p>
           <div className="grid grid-cols-1 gap-3 pt-2">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm backdrop-blur-xs">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm">
               <Briefcase className="h-4 w-4 shrink-0 text-[#d9ab4e]" />
               <span>إدارة متكاملة لملفات القضايا والأطراف والطباعة الرسمية A4</span>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm backdrop-blur-xs">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm">
               <CalendarDays className="h-4 w-4 shrink-0 text-[#d9ab4e]" />
               <span>تقويم ذكي للجلسات والتأجيلات وتنبيهات الآجال القانونية</span>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm backdrop-blur-xs">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm">
               <FileCheck2 className="h-4 w-4 shrink-0 text-[#d9ab4e]" />
               <span>متابعة الأتعاب والتحصيل والنسخ الاحتياطي الآمن للبيانات</span>
             </div>

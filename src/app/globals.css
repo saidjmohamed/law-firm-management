@@ -146,11 +146,8 @@
   }
   body {
     min-height: 100vh;
-    background:
-      radial-gradient(1100px 480px at 85% -10%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 60%),
-      radial-gradient(900px 520px at -10% 0%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 55%),
-      var(--background);
-    background-attachment: fixed;
+    /* هوية تصاميم Gemini: خلفية عاجية دافئة صلبة، بلا تدرجات شعاعية ثقيلة */
+    background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
     line-height: 1.7;
@@ -162,23 +159,23 @@
     text-wrap: balance;
   }
   ::selection {
-    background: color-mix(in srgb, var(--gold) 35%, transparent);
+    background: #ecd9a8;
   }
   :focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--ring) 70%, transparent);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
   /* شريط تمرير رفيع بلون الهوية */
   * {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--gold) 45%, transparent) transparent;
+    scrollbar-color: #cdb27a transparent;
   }
   *::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   *::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--gold) 40%, transparent);
+    background: #cdb27a;
     border-radius: 999px;
   }
   *::-webkit-scrollbar-track {
@@ -221,25 +218,24 @@
     height: 3px;
     width: 44px;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 25%, transparent));
+    background: var(--gold);
   }
+  /* ثابت بلا حركة: ظل وحد ذهبي فقط عند المرور */
   .stat-card-hover {
-    transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+    transition: box-shadow 160ms ease, border-color 160ms ease;
   }
   .stat-card-hover:hover {
-    transform: translateY(-3px);
     box-shadow: var(--shadow-lifted);
-    border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+    border-color: var(--gold);
   }
   .hover\:shadow-elevated:hover {
     box-shadow: var(--shadow-lifted);
   }
   .btn-luxe {
-    transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, filter 150ms ease;
+    transition: box-shadow 150ms ease, background-color 150ms ease;
   }
   .btn-luxe:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.05);
+    box-shadow: var(--shadow-card);
   }
   .touch-target {
     min-height: 36px;
@@ -250,8 +246,15 @@
   }
   /* زخرفة هندسية خفيفة للوحات الكحلية */
   .pattern-navy {
-    background-image:
-      radial-gradient(circle at 1px 1px, rgb(217 171 78 / 0.16) 1px, transparent 0);
-    background-size: 22px 22px;
+    /* كحلي صلب كما في تصاميم Gemini، بلا زخرفة شعاعية */
+    background-color: var(--sidebar);
+  }
+  /* بطاقات دافئة بحدود واضحة في كل الشاشات */
+  [data-slot="card"] {
+    border-radius: 1rem;
+    box-shadow: var(--shadow-soft);
+  }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
   }
 }

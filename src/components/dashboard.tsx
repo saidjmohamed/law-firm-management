@@ -288,12 +288,6 @@ export function Dashboard() {
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#101d33] via-primary to-[#1d3357] px-5 py-6 shadow-soft ring-1 ring-white/10 sm:px-7 sm:py-8 dark:from-[#0a1424] dark:via-[#12233f] dark:to-[#16294a]">
         {/* زخارف خفيفة */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-transparent via-gold to-transparent" />
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:22px_22px]"
-        />
-        <div aria-hidden className="absolute -top-24 -start-24 h-64 w-64 rounded-full bg-gold/15 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-32 end-10 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
         <Scale aria-hidden className="absolute -bottom-8 start-6 h-40 w-40 rotate-6 text-white/[0.04]" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
@@ -314,7 +308,7 @@ export function Dashboard() {
                 setSelectedCaseId(null);
                 setActiveSection('cases');
               }}
-              className="gap-2 rounded-xl bg-gold px-5 font-bold text-[#101d33] shadow-soft transition-all hover:bg-gold/90 hover:shadow-card motion-safe:hover:-translate-y-0.5"
+              className="gap-2 rounded-xl bg-gold px-5 font-bold text-[#101d33] shadow-soft transition-all hover:bg-gold/90 hover:shadow-card"
             >
               <Plus className="h-4 w-4" />
               <span>قضية جديدة</span>
@@ -322,7 +316,7 @@ export function Dashboard() {
             <Button
               variant="outline"
               onClick={() => setActiveSection('sessions-delays')}
-              className="gap-2 rounded-xl border-white/25 bg-white/10 text-white backdrop-blur transition-all hover:border-gold/50 hover:bg-white/20 hover:text-white motion-safe:hover:-translate-y-0.5 dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
+              className="gap-2 rounded-xl border-white/25 bg-white/10 text-white transition-all hover:border-gold/50 hover:bg-white/20 hover:text-white dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
             >
               <Calendar className="h-4 w-4" />
               <span>الجلسات والتأجيلات</span>
@@ -330,7 +324,7 @@ export function Dashboard() {
             <Button
               variant="outline"
               onClick={() => setActiveSection('payments')}
-              className="gap-2 rounded-xl border-white/25 bg-white/10 text-white backdrop-blur transition-all hover:border-gold/50 hover:bg-white/20 hover:text-white motion-safe:hover:-translate-y-0.5 dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
+              className="gap-2 rounded-xl border-white/25 bg-white/10 text-white transition-all hover:border-gold/50 hover:bg-white/20 hover:text-white dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
             >
               <Wallet className="h-4 w-4" />
               <span>المدفوعات</span>
@@ -353,7 +347,7 @@ export function Dashboard() {
                   key={`${item.source}-${item.id}-${item.caseId}`}
                   type="button"
                   onClick={() => { setSelectedCaseId(item.caseId); setActiveSection('cases'); }}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3 text-start shadow-xs transition-all hover:border-gold/50 hover:shadow-soft motion-safe:hover:-translate-y-0.5"
+                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3 text-start shadow-xs transition-all hover:border-gold/50 hover:shadow-soft"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-bold">
@@ -587,7 +581,7 @@ export function Dashboard() {
                 <button
                   key={t.id}
                   onClick={() => { setSelectedCaseId(t.relatedCaseId || null); setActiveSection('tasks'); }}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl border border-s-4 bg-card p-3 text-start shadow-xs transition-all duration-200 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold motion-safe:hover:-translate-y-0.5 ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-xl border border-s-4 bg-card p-3 text-start shadow-xs transition-all duration-200 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                     urgency === 'overdue' ? 'border-red-200 border-s-red-500 bg-red-50/60 hover:border-red-300 dark:border-red-500/25 dark:border-s-red-500 dark:bg-red-950/20 dark:hover:border-red-500/45'
                     : urgency === 'today' ? 'border-orange-200 border-s-orange-500 bg-orange-50/60 hover:border-orange-300 dark:border-orange-500/25 dark:border-s-orange-500 dark:bg-orange-950/20 dark:hover:border-orange-500/45'
                     : urgency === 'urgent' ? 'border-rose-200 border-s-rose-500 bg-rose-50/60 hover:border-rose-300 dark:border-rose-500/25 dark:border-s-rose-500 dark:bg-rose-950/20 dark:hover:border-rose-500/45'
@@ -787,7 +781,7 @@ export function Dashboard() {
                 return (
                   <div
                     key={`${item.source}-${item.id}`}
-                    className={`relative cursor-pointer overflow-hidden rounded-2xl border p-5 pt-6 shadow-card transition-all duration-300 hover:shadow-soft motion-safe:hover:-translate-y-1 ${
+                    className={`relative cursor-pointer overflow-hidden rounded-2xl border p-5 pt-6 shadow-card transition-all duration-300 hover:shadow-soft ${
                       isToday
                         ? 'border-red-300/70 bg-gradient-to-b from-red-50/80 to-card hover:border-red-400 dark:border-red-500/35 dark:from-red-950/25 dark:to-card dark:hover:border-red-500/60'
                         : isTomorrow
@@ -890,7 +884,7 @@ export function Dashboard() {
                   return (
                     <div
                       key={delay.id}
-                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-200/70 bg-gradient-to-l from-amber-50/80 to-transparent p-3 shadow-xs transition-all duration-200 hover:border-amber-300 hover:shadow-soft motion-safe:hover:-translate-y-0.5 dark:border-amber-500/20 dark:from-amber-500/10 dark:hover:border-amber-500/40"
+                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-200/70 bg-gradient-to-l from-amber-50/80 to-transparent p-3 shadow-xs transition-all duration-200 hover:border-amber-300 hover:shadow-soft dark:border-amber-500/20 dark:from-amber-500/10 dark:hover:border-amber-500/40"
                       onClick={() => {
                         if (delay.caseId) {
                           setSelectedCaseId(delay.caseId);
@@ -936,7 +930,7 @@ export function Dashboard() {
                   .map((c: any) => (
                     <div
                       key={c.id}
-                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-border/80 bg-card p-3 shadow-xs transition-all duration-200 hover:border-gold/45 hover:bg-gold/[0.04] hover:shadow-soft motion-safe:hover:-translate-y-0.5"
+                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-border/80 bg-card p-3 shadow-xs transition-all duration-200 hover:border-gold/45 hover:bg-gold/[0.04] hover:shadow-soft"
                       onClick={() => {
                         if (c.id) {
                           setSelectedCaseId(c.id);
@@ -1045,7 +1039,7 @@ function EmptyState({
           variant="outline"
           size="sm"
           onClick={onAction}
-          className="mt-5 rounded-xl transition-all hover:border-gold/50 hover:bg-gold/[0.06] motion-safe:hover:-translate-y-0.5"
+          className="mt-5 rounded-xl transition-all hover:border-gold/50 hover:bg-gold/[0.06]"
         >
           {actionLabel}
         </Button>
@@ -1107,7 +1101,7 @@ function StatCard({
       onClick={onClick}
       className="group w-full rounded-2xl text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
     >
-      <Card className="relative h-full overflow-hidden rounded-2xl border-border shadow-card transition-all duration-300 group-hover:border-gold/50 group-hover:shadow-soft motion-safe:group-hover:-translate-y-1">
+      <Card className="relative h-full overflow-hidden rounded-2xl border-border shadow-card transition-all duration-300 group-hover:border-gold/50 group-hover:shadow-soft">
         <div
           aria-hidden
           className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-l opacity-90 ${t.accent}`}
@@ -1190,7 +1184,7 @@ function TaskStatBox({ label, value, icon: Icon, color, onClick }: {
       className="group w-full rounded-2xl text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
     >
       <Card
-        className={`relative h-full cursor-pointer overflow-hidden rounded-2xl shadow-card transition-all duration-300 group-hover:shadow-soft motion-safe:group-hover:-translate-y-0.5 ${c.border}`}
+        className={`relative h-full cursor-pointer overflow-hidden rounded-2xl shadow-card transition-all duration-300 group-hover:shadow-soft ${c.border}`}
       >
         <div
           aria-hidden

@@ -140,7 +140,7 @@ export function AppShell({ children }: AppShellProps) {
                     'group relative flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium transition-all duration-200',
                     isActive
                       ? 'bg-sidebar-accent font-bold text-white shadow-card ring-1 ring-sidebar-primary/40'
-                      : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-white motion-safe:hover:-translate-x-0.5'
+                      : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-white'
                   )}
                 >
                   <Icon
@@ -197,7 +197,7 @@ export function AppShell({ children }: AppShellProps) {
       </aside>
 
       <div className="flex min-h-screen flex-col lg:ms-[272px]">
-        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-gold/25 bg-card/85 px-4 shadow-soft backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b-2 border-gold/40 bg-card px-4 shadow-soft sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
@@ -242,7 +242,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* شريط تنقل سفلي للجوال */}
       <nav
         aria-label="التنقل السفلي"
-        className="pattern-navy fixed inset-x-0 bottom-0 z-40 border-t border-sidebar-border bg-sidebar/95 pb-[env(safe-area-inset-bottom)] shadow-lifted backdrop-blur-md lg:hidden"
+        className="pattern-navy fixed inset-x-0 bottom-0 z-40 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] shadow-lifted lg:hidden"
       >
         <div className="grid grid-cols-5">
           {bottomNavItems.map((item) => {
