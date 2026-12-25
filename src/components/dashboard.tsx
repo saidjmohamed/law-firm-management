@@ -316,7 +316,7 @@ export function Dashboard() {
             <Button
               variant="outline"
               onClick={() => setActiveSection('sessions-delays')}
-              className="gap-2 rounded-xl border-white/25 bg-white/10 text-white transition-all hover:border-gold/50 hover:bg-white/20 hover:text-white dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
+              className="gap-2 rounded-xl border-2 border-gold bg-gold/15 font-bold text-[#e5c476] transition-colors hover:bg-gold hover:text-[#0a1a33] hover:text-white dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
             >
               <Calendar className="h-4 w-4" />
               <span>الجلسات والتأجيلات</span>
@@ -324,7 +324,7 @@ export function Dashboard() {
             <Button
               variant="outline"
               onClick={() => setActiveSection('payments')}
-              className="gap-2 rounded-xl border-white/25 bg-white/10 text-white transition-all hover:border-gold/50 hover:bg-white/20 hover:text-white dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
+              className="gap-2 rounded-xl border-2 border-gold bg-gold/15 font-bold text-[#e5c476] transition-colors hover:bg-gold hover:text-[#0a1a33] hover:text-white dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:hover:text-white"
             >
               <Wallet className="h-4 w-4" />
               <span>المدفوعات</span>
@@ -370,7 +370,7 @@ export function Dashboard() {
         return (
           <div className="space-y-4">
             {tasbiqat.length > 0 && (
-              <div role="alert" className="flex items-start gap-3 rounded-2xl border border-red-300/80 bg-red-50 p-4 shadow-card dark:border-red-500/35 dark:bg-red-950/25">
+              <div role="alert" className="flex items-start gap-3 rounded-2xl border-2 border-amber-500 bg-amber-100 p-4 shadow-card dark:border-red-500/35 dark:bg-red-950/25">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
                 <div className="text-sm leading-relaxed">
                   <p className="font-extrabold text-red-800 dark:text-red-300">تنبيه التسبيقات: غدًا جلسة جنح</p>
@@ -382,7 +382,7 @@ export function Dashboard() {
                 </div>
               </div>
             )}
-            <Card className="relative overflow-hidden rounded-2xl border-gold/25 shadow-card">
+            <Card className="relative overflow-hidden rounded-2xl border-2 border-gold shadow-card">
               <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-primary via-gold to-primary" />
               <CardHeader className="pb-3 pt-6">
                 <SectionHeader
@@ -398,15 +398,15 @@ export function Dashboard() {
               </CardHeader>
               <CardContent className="grid gap-4 md:grid-cols-3">
                 <div>
-                  <h3 className="mb-2 text-sm font-extrabold">اليوم</h3>
+                  <h3 className="gold-rule mb-3 text-lg font-extrabold">اليوم</h3>
                   {renderItems(todayItems, 'لا جلسات ولا تأجيلات اليوم')}
                 </div>
                 <div>
-                  <h3 className="mb-2 text-sm font-extrabold">غدوة</h3>
+                  <h3 className="gold-rule mb-3 text-lg font-extrabold">غدوة</h3>
                   {renderItems(tomorrowItems, 'لا جلسات ولا تأجيلات غدًا')}
                 </div>
                 <div>
-                  <h3 className="mb-2 text-sm font-extrabold">باقي الأسبوع</h3>
+                  <h3 className="gold-rule mb-3 text-lg font-extrabold">باقي الأسبوع</h3>
                   {renderItems(weekItems, 'لا مواعيد أخرى هذا الأسبوع')}
                 </div>
               </CardContent>

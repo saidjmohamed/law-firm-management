@@ -55,9 +55,9 @@
 :root {
   color-scheme: light;
   /* هوية المكتب: كحلي الحبر، ذهبي النحاس، عاجي دافئ */
-  --background: #f6f3ec;
+  --background: #f1e7d0;
   --foreground: #182238;
-  --card: #fffdf8;
+  --card: #fffaf0;
   --card-foreground: #182238;
   --popover: #fffdf8;
   --popover-foreground: #182238;
@@ -71,10 +71,10 @@
   --accent-foreground: #16294d;
   --destructive: #b3372f;
   --destructive-foreground: #ffffff;
-  --border: #e3dcc9;
+  --border: #d9c48f;
   --input: #d8d0ba;
   --ring: #b98a2f;
-  --gold: #b98a2f;
+  --gold: #c9971c;
   --gold-foreground: #fffaf0;
   --chart-1: #16294d;
   --chart-2: #0f766e;
@@ -83,7 +83,7 @@
   --chart-5: #b3372f;
   --radius: 0.9rem;
   /* الشريط الجانبي كحلي دائمًا، حتى في الوضع الفاتح */
-  --sidebar: #101d36;
+  --sidebar: #0a1a33;
   --sidebar-foreground: #d7deee;
   --sidebar-primary: #d9ab4e;
   --sidebar-primary-foreground: #16294d;
@@ -252,8 +252,12 @@
   /* بطاقات دافئة بحدود واضحة في كل الشاشات */
   [data-slot="card"] {
     border-radius: 1rem;
-    box-shadow: var(--shadow-soft);
+    border: 1.5px solid #d9c48f;
+    background-color: var(--card);
+    box-shadow: 0 2px 6px rgb(20 33 61 / 0.08), 0 14px 30px -18px rgb(20 33 61 / 0.35);
   }
+  [data-slot="card"] h1, [data-slot="card"] h2, [data-slot="card"] h3 { color: #12294d; }
+  .dark [data-slot="card"] h1, .dark [data-slot="card"] h2, .dark [data-slot="card"] h3 { color: inherit; }
   @media (max-width: 640px) {
     body { font-size: 16px; }
   }

@@ -139,14 +139,14 @@ export function AppShell({ children }: AppShellProps) {
                   className={cn(
                     'group relative flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium transition-all duration-200',
                     isActive
-                      ? 'bg-sidebar-accent font-bold text-white shadow-card ring-1 ring-sidebar-primary/40'
+                      ? 'bg-sidebar-primary font-extrabold text-[#0a1a33] shadow-card ring-2 ring-white/30'
                       : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-white'
                   )}
                 >
                   <Icon
                     className={cn(
                       'h-[17px] w-[17px] shrink-0 transition-colors',
-                      isActive ? 'text-sidebar-primary' : 'text-sidebar-foreground/50 group-hover:text-sidebar-primary'
+                      isActive ? 'text-[#0a1a33]' : 'text-sidebar-foreground/50 group-hover:text-sidebar-primary'
                     )}
                     strokeWidth={1.8}
                   />
@@ -197,7 +197,7 @@ export function AppShell({ children }: AppShellProps) {
       </aside>
 
       <div className="flex min-h-screen flex-col lg:ms-[272px]">
-        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b-2 border-gold/40 bg-card px-4 shadow-soft sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b-4 border-gold bg-[#0a1a33] text-white px-4 shadow-soft sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
@@ -214,11 +214,11 @@ export function AppShell({ children }: AppShellProps) {
               </SheetContent>
             </Sheet>
             <div className="min-w-0">
-              <p className="hidden items-center gap-1.5 text-[11px] leading-4 text-muted-foreground sm:flex">
+              <p className="hidden items-center gap-1.5 text-[11px] leading-4 text-[#d9c48f] sm:flex">
                 <CalendarDays className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
                 {todayLabel}
               </p>
-              <h2 className="font-display truncate text-[20px] font-bold leading-7 text-foreground">
+              <h2 className="font-display truncate text-[22px] font-extrabold leading-7 text-white">
                 {currentLabel}
               </h2>
             </div>
@@ -256,13 +256,13 @@ export function AppShell({ children }: AppShellProps) {
                 onClick={() => setActiveSection(item.id)}
                 className={cn(
                   'relative flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-colors',
-                  isActive ? 'font-bold text-white' : 'text-sidebar-foreground/65 hover:text-white'
+                  isActive ? 'font-extrabold text-[#e5c476]' : 'text-sidebar-foreground/65 hover:text-white'
                 )}
               >
                 {isActive && (
                   <span className="absolute inset-x-6 top-0 h-[3px] rounded-full bg-sidebar-primary" aria-hidden="true" />
                 )}
-                <Icon className={cn('h-5 w-5', isActive && 'text-sidebar-primary')} strokeWidth={1.8} />
+                <span className={cn('flex h-9 w-14 items-center justify-center rounded-full', isActive && 'bg-sidebar-primary')}><Icon className={cn('h-5 w-5', isActive && 'text-[#0a1a33]')} strokeWidth={1.8} /></span>
                 <span className="max-w-full truncate">{item.label.replace('الجلسات والتأجيلات', 'الجلسات').replace('الشكاوى السارية', 'الشكاوى')}</span>
               </button>
             );

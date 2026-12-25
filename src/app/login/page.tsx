@@ -41,8 +41,8 @@ export default function LoginPage() {
     <main dir="rtl" className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-2">
       {/* لوحة الهوية القانونية */}
       <aside className="pattern-navy relative hidden flex-col justify-between overflow-hidden bg-[#101d36] p-12 text-[#f7f3e8] lg:flex">
-        <div className="pointer-events-none absolute -bottom-24 -start-24 h-80 w-80 rounded-full bg-white/5 blur-2xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -top-20 -end-20 h-72 w-72 rounded-full bg-amber-300/10 blur-2xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-24 -start-24 h-80 w-80 rounded-full bg-white/5 " aria-hidden="true" />
+        <div className="pointer-events-none absolute -top-20 -end-20 h-72 w-72 rounded-full bg-amber-300/10 " aria-hidden="true" />
 
         <div className="relative z-10 flex items-center gap-3">
           <div className="bg-gradient-gold flex h-14 w-14 items-center justify-center rounded-2xl shadow-lifted ring-1 ring-white/25">
@@ -83,7 +83,7 @@ export default function LoginPage() {
       </aside>
 
       {/* نموذج تسجيل الدخول */}
-      <div className="relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-8">
+      <div className="relative flex min-h-screen items-center justify-center bg-[#0a1a33] px-4 py-10 sm:px-8 lg:bg-background">
         <div className="bg-gradient-gold pointer-events-none absolute inset-x-0 top-0 h-1.5 lg:hidden" aria-hidden="true" />
         <div className="w-full max-w-[420px]">
           <div className="mb-8 text-center lg:text-start">
@@ -91,15 +91,15 @@ export default function LoginPage() {
               <Scale className="h-7 w-7" strokeWidth={1.6} />
             </div>
             <p className="mb-1.5 text-xs font-bold tracking-wide text-gold">مكتب الأستاذ سايج محمد — محامٍ لدى المجلس</p>
-            <h1 className="font-display text-3xl font-bold leading-snug text-foreground">
+            <h1 className="font-display text-3xl font-bold leading-snug text-white lg:text-foreground">
               مرحباً بعودتك
             </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-1.5 text-sm text-[#d7deee] lg:text-muted-foreground">
               أدخل كلمة المرور للوصول إلى لوحة إدارة المكتب
             </p>
           </div>
 
-          <section className="rounded-3xl border border-gold/30 bg-card p-6 shadow-lifted sm:p-8">
+          <section className="rounded-3xl border-2 border-gold bg-[#fffaf0] p-6 shadow-lifted sm:p-8">
             <div className="mb-6 flex items-center gap-3 border-b border-border pb-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-gold ring-1 ring-gold/30">
                 <Lock className="h-5 w-5" />
@@ -149,7 +149,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-luxe bg-gradient-primary flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold shadow-card disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-luxe bg-gradient-gold flex h-12 text-base font-extrabold w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold shadow-card disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -166,7 +166,7 @@ export default function LoginPage() {
             </form>
           </section>
 
-          <p className="mt-6 text-center text-xs text-muted-foreground">
+          <p className="mt-6 text-center text-xs text-[#d7deee]/80 lg:text-muted-foreground">
             نظام داخلي لتنظيم أعمال المكتب ومتابعة الملفات القضائية
           </p>
         </div>
