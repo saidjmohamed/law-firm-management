@@ -21,6 +21,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import AdjournDialog from '@/components/adjourn-dialog';
 import {
   Plus,
   Calendar,
@@ -30,6 +31,7 @@ import {
   Download,
   CalendarPlus,
   ExternalLink,
+  CalendarClock,
 } from 'lucide-react';
 
 interface Session {
@@ -114,6 +116,7 @@ export function Sessions() {
   const [formData, setFormData] = useState<Partial<Session>>({});
   const [showAll, setShowAll] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<'all' | HearingSource>('all');
+  const [adjourning, setAdjourning] = useState<Session | null>(null);
 
   const { sessions } = useSessions();
   const { cases } = useCases();
@@ -301,6 +304,28 @@ export function Sessions() {
       console.error('Delete session error:', error);
       toast.error('فشل في حذف الجلسة');
     }
+  }
+
+  async function handleAdjourn(newDate: string, reason: string) {
+    if (!adjourning?.id) return;
+    const now = new Date();
+    const { id: _oldId, createdAt: _c, updatedAt: _u, ...rest } = adjourning;
+    await createSession({
+      ...rest,
+      date: newDate,
+      status: 'scheduled',
+      result: '',
+      notes: reason ? `أُجّلت من ${adjourning.date?.slice(0, 10) || ''} — ${reason}` : `أُجّلت من ${adjourning.date?.slice(0, 10) || ''}`,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await updateSession(adjourning.id, {
+      status: 'postponed',
+      result: reason ? `أُجّلت إلى ${newDate} — ${reason}` : `أُجّلت إلى ${newDate}`,
+      updatedAt: now,
+    });
+    toast.success(`أُجّلت الجلسة إلى ${newDate}`);
+    setAdjourning(null);
   }
 
   function handleExportCsv() {
@@ -541,6 +566,18 @@ export function Sessions() {
                                 <ExternalLink className="w-3.5 h-3.5" />
                               </Button>
                             )}
+                            {item.rawSession && item.status !== 'completed' && item.status !== 'cancelled' && item.status !== 'postponed' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-2 text-[11px] gap-1"
+                                title="تأجيل هذه الجلسة إلى تاريخ جديد"
+                                onClick={() => setAdjourning(item.rawSession!)}
+                              >
+                                <CalendarClock className="w-3.5 h-3.5 text-gold" />
+                                <span className="hidden sm:inline">أُجّلت إلى…</span>
+                              </Button>
+                            )}
                             {item.rawSession && (
                               <>
                                 <Button
@@ -720,6 +757,14 @@ export function Sessions() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AdjournDialog
+        open={!!adjourning}
+        onOpenChange={(open) => { if (!open) setAdjourning(null); }}
+        caseNumber={adjourning?.caseNumber}
+        currentDate={adjourning?.date?.slice(0, 10)}
+        onConfirm={handleAdjourn}
+      />
     </div>
   );
 }
